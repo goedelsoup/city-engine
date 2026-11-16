@@ -160,3 +160,19 @@ thousand to 55,000, a coefficient per thousand times an income in thousands to t
 enum string still deserializes and round-trips. The pinned pack at 3f879794 predates them, so
 none of the four values reaches the engine until travel-demand's generator emits them and the
 engine re-pins.
+
+At ca8bf504 the unit enum adds CCF, "100 cubic feet, as of water an account uses a month,
+converted to m³", which the loader held before the schema did, and lane-mi, "a lane-mile of
+street, as the lane-miles a city maintains, converted to lane-metres", both entering the list for a
+rate line's design points. The revenue definition gains design_points, an array of one or more
+designPoint, optional, "a line whose source prints none leaves it out, and nothing here is a
+rate": each requires key, value (minimum 0), unit, tier and source, allows year matching
+^(FY)?(19|20)[0-9]{2}$, and refuses other fields; unit is anyOf revenueUnit, unit and moneyUnit;
+tier is "The point's own claim tag, which may differ from the line's"; source may sit on another
+node than the line's. The loader mirrors it as PointUnit (Rate, Quantity, Money) and DesignPoint,
+refuses a duplicate key, a rate unit other than the line's and a year beside dated money, cites
+each point's span at its own tier and lists an inference point on a verified line among the
+inference uses. Tests round-trip USD/100 USD, %, CCF, lane-mi, USD2025/lane-mi, 1000
+USD2025/lane-mi and USD2025/CCF as point units, reject USD, lane-miles, USD2025 and percent, and
+hold a lane-mile to 1609.344 lane-metres. The pinned civic-infrastructure pack at 9db9476c carries
+no point.

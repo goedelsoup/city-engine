@@ -52,6 +52,14 @@ description: |
   [the schema](../../catalog/ce-engine-pack-schema.md), re-read at cb44e0e6. The pinned pack at
   3f879794 predates them, so none of the four values reaches the engine until travel-demand
   emits them and the engine re-pins. [inference]
+  From ca8bf504 it holds CCF, 100 cubic feet of water as an account uses a month, converted to m³,
+  which the loader held before the schema did and a pack could state only inside a rate's unit,
+  and lane-mi, a lane-mile of street as the lane-miles a city maintains, converted to lane-metres;
+  both enter the list so a rate line's design points, a typical account's use and the stock a
+  ceiling is spread over, can be stated in them (see [the pack](../component/pack.yml)). [verified]
+  Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at ca8bf504. The pinned
+  pack at 9db9476c carries no design point, so neither reaches the engine until
+  civic-infrastructure fills the field and the engine re-pins. [inference]
 properties:
   schema_pointer: /$defs/unit
 links:

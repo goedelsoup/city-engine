@@ -1063,3 +1063,10 @@ the target and not the split achieved; its rationale names it a comparator for t
 charge's share of the game's bill and of a pooled block's. Both used_by name
 binding::game_water_use_shape, refused together, through game::WaterUseShapeDefaults::load and the
 water bill probe. check-spans holds 31 unexported spans in the file.
+
+Re-read at e6ba169b. No entry moves; check-spans still holds 31 unexported spans. The used_by of
+property-tax-rate-split and water-use-per-account now say the binding refuses them the day the
+pack's line carries a design point read from their node, and the rationales of the seven
+comparators and the billed average say the entry stands until the pack carries the figure as a
+design point of its rate line, when the binding refuses it; street-paygo-per-lane-mile's says the
+portion and the lane-miles together.

@@ -89,6 +89,9 @@ pub fn cited(pack: &Pack) -> Vec<Cited<'_>> {
         for b in r.blocks.iter().flatten() {
             out.push(Cited { location: format!("{} revenue/from {}", r.node, b.from), source: &b.source, tier: Some(r.tier) });
         }
+        for p in r.design_points.iter().flatten() {
+            out.push(Cited { location: format!("{} revenue/point {}", r.node, p.key), source: &p.source, tier: Some(p.tier) });
+        }
     }
     for v in &pack.values {
         out.push(Cited { location: format!("{} value", v.node), source: &v.source, tier: Some(v.tier) });

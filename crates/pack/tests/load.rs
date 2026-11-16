@@ -1,7 +1,7 @@
 //! The loader against the committed packs, and against packs broken on purpose.
 
 use pack::defaults::{corpora_names, load_choices};
-use pack::{inference_uses, load_str, LoadError, Tier};
+use pack::{inference_uses, load_str, LoadError, Tier, Unit};
 use serde_json::{json, Value};
 
 fn root() -> std::path::PathBuf {
@@ -395,6 +395,89 @@ fn a_revenue_rate_s_unit_fits_its_component_and_its_blocks_join() {
     r["year_note"] = json!("a test note");
     let pack = load(&v).unwrap();
     assert!((pack.revenues[0].unit.to_si(pack.revenues[0].value.unwrap()) - 0.0228).abs() < 1e-12);
+}
+
+/// Design points on the test rate, cited to the IDM model's own sources: a cap in the line's own
+/// unit, a use in CCF, a stock in lane-miles and a ceiling in dated money, one of them at
+/// inference on a verified line's node.
+fn with_points(mut v: Value) -> Value {
+    let source = v["revenues"][0]["source"].clone();
+    v["revenues"][0]["design_points"] = json!([
+        {"key": "a cap", "value": 5.37, "unit": "USD2025/CCF", "tier": "verified", "source": source},
+        {"key": "a typical use", "value": 6.0, "unit": "CCF", "year": "FY2025", "tier": "verified", "source": source},
+        {"key": "lane-miles maintained", "value": 8622.0, "unit": "lane-mi", "tier": "verified", "source": source},
+        {"key": "a ceiling", "value": 10_000.0, "unit": "USD2025/lane-mi", "tier": "inference", "source": source},
+    ]);
+    v
+}
+
+#[test]
+fn a_rate_s_design_points_are_keyed_in_their_own_units_each_with_its_own_tier_cited_and_surfaced() {
+    let pack = load(&with_points(with_revenue(traffic_design()))).unwrap();
+    let r = &pack.revenues[0];
+    let points = r.design_points.as_deref().unwrap();
+    assert_eq!(points.len(), 4);
+    let cap = r.point("a cap").unwrap();
+    assert_eq!(cap.unit, pack::PointUnit::Rate(r.unit));
+    assert!((cap.unit.to_si(cap.value) - r.unit.to_si(5.37)).abs() < 1e-12);
+    let use_ = r.point("a typical use").unwrap();
+    assert_eq!((use_.unit, use_.year.as_deref()), (pack::PointUnit::Quantity(Unit::HundredCubicFeet), Some("FY2025")));
+    assert!((use_.unit.to_si(6.0) - 6.0 * 100.0 * 0.3048f64.powi(3)).abs() < 1e-9);
+    let lanes = r.point("lane-miles maintained").unwrap();
+    assert!((lanes.unit.to_si(lanes.value) - 8622.0 * 1609.344).abs() < 1e-6);
+    let ceiling = r.point("a ceiling").unwrap();
+    assert_eq!((ceiling.tier, ceiling.unit.year()), (Tier::Inference, Some(2025)));
+    assert!((ceiling.unit.to_si(10_000.0) * 1609.344 - 10_000.0).abs() < 1e-9);
+    assert!(r.point("a portion").is_none());
+    // Each point is cited at its own tier, not the line's.
+    let cited = pack::spans::cited(&pack);
+    assert!(cited.iter().any(|c| c.location == format!("{} revenue/point a cap", r.node) && c.tier == Some(Tier::Verified)));
+    assert!(cited.iter().any(|c| c.location == format!("{} revenue/point a ceiling", r.node) && c.tier == Some(Tier::Inference)));
+    // A point at inference is surfaced whatever its line's tier.
+    let mut v = with_points(with_revenue(traffic_design()));
+    v["revenues"][0]["tier"] = json!("verified");
+    v["revenues"][0].as_object_mut().unwrap().remove("blocks");
+    v["revenues"][0]["value"] = json!(2.28);
+    let pack = load(&v).unwrap();
+    let uses = inference_uses(&pack);
+    assert!(uses.iter().any(|u| u.location == format!("revenue/{}/point a ceiling", pack.revenues[0].node) && u.value == Some(10_000.0)));
+    assert!(!uses.iter().any(|u| u.location.contains("point a cap")));
+    // The span check holds a point's span to its node, and its tier to the governing text.
+    let src = &pack.revenues[0].source;
+    let body = format!("{} {}\n", src.span, src.tier_span.as_deref().unwrap_or("[verified]"));
+    let bodies = std::collections::BTreeMap::from([(src.node.clone(), body)]);
+    let problems = pack::spans::check(&pack, &bodies);
+    assert!(problems.iter().any(|p| p.contains("revenue/point a ceiling") && p.contains("recorded tier [inference]")), "{problems:?}");
+    assert!(!problems.iter().any(|p| p.contains("revenue/point a cap")), "{problems:?}");
+    // A line without points still loads and reads none.
+    let plain = load(&with_revenue(traffic_design())).unwrap();
+    assert!(plain.revenues[0].design_points.is_none() && plain.revenues[0].point("a cap").is_none());
+}
+
+#[test]
+fn a_design_point_has_a_key_a_unit_the_schema_knows_its_own_tier_and_a_source_and_fits_its_line() {
+    let schema = |f: &dyn Fn(&mut Value)| {
+        let mut v = with_points(with_revenue(traffic_design()));
+        f(&mut v["revenues"][0]["design_points"]);
+        matches!(load(&v), Err(LoadError::Schema(_)))
+    };
+    assert!(schema(&|p| p[0]["unit"] = json!("lane-miles")));
+    assert!(schema(&|p| p[0]["unit"] = json!("USD")));
+    assert!(schema(&|p| p[1]["year"] = json!("25")));
+    assert!(schema(&|p| p[0]["value"] = json!(-1.0)));
+    assert!(schema(&|p| p[0].as_object_mut().unwrap().remove("tier").map(drop).unwrap()));
+    assert!(schema(&|p| p[0].as_object_mut().unwrap().remove("source").map(drop).unwrap()));
+    assert!(schema(&|p| p[0]["note"] = json!("no field for one")));
+    assert!(schema(&|p| *p = json!([])));
+    let invalid = |f: &dyn Fn(&mut Value)| {
+        let mut v = with_points(with_revenue(traffic_design()));
+        f(&mut v["revenues"][0]["design_points"]);
+        matches!(load(&v), Err(LoadError::Invalid(_)))
+    };
+    assert!(invalid(&|p| p[1]["key"] = json!("a cap")));
+    assert!(invalid(&|p| p[0]["unit"] = json!("USD/100 USD")));
+    assert!(invalid(&|p| p[0]["unit"] = json!("USD2024/CCF")));
+    assert!(invalid(&|p| p[3]["year"] = json!("2025")));
 }
 
 /// A dwelling's market value by jurisdiction, cited to the IDM model's own sources; only the

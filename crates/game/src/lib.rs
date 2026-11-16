@@ -2631,6 +2631,22 @@ impl SignalDefaults {
         Ok(SignalDefaults { set, webster })
     }
 }
+/// `civic` with `key` carried as a design point of its first revenue line whose node is `node`,
+/// read from that node, so the gameplay default read around it is refused.
+#[cfg(test)]
+fn carrying_point(root: &Path, node: &str, key: &str) -> Pack {
+    let mut civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+    let r = civic.revenues.iter_mut().find(|r| r.node == node).expect("the line");
+    r.design_points = Some(vec![pack::DesignPoint {
+        key: key.to_owned(),
+        value: 1.0,
+        unit: pack::PointUnit::Rate(r.unit),
+        year: None,
+        tier: pack::Tier::Verified,
+        source: r.source.clone(),
+    }]);
+    civic
+}
 
 /// traffic-design's pack and the gameplay defaults, under `root`.
 fn traffic_design(root: &Path) -> Result<(Pack, ChoicesFile), String> {
@@ -7757,6 +7773,17 @@ mod tests {
         assert_eq!(s.meters[9], ("10\"".to_owned(), 2142.8));
         // The indoor volume fills the first block exactly.
         assert!((c.account_year_at(s.indoor) - 12.0 * (13.75 + 6.0 * 2.28)).abs() < 1e-9);
+        // A pack whose lines carry design points read from their nodes refuses the defaults read
+        // around them: the use billed, the winter volume, the fixed share.
+        let (_, defaults) = traffic_design(&root).unwrap();
+        let volume = carrying_point(&root, binding::WATER_VOLUME_RATE_NODE, "typical use");
+        let e = binding::game_water_charge(&volume, &defaults).unwrap_err();
+        assert!(e.contains("[\"typical use\"]") && e.contains("delete water-use-per-account"), "{e}");
+        let e = binding::game_water_use_shape(&volume, &defaults).unwrap_err();
+        assert!(e.contains("[\"typical use\"]") && e.contains("delete water-indoor-use-per-account"), "{e}");
+        let fixed = carrying_point(&root, binding::WATER_SERVICE_CHARGE_NODE, "fixed share");
+        let e = binding::game_water_use_shape(&fixed, &defaults).unwrap_err();
+        assert!(e.contains("[\"fixed share\"]") && e.contains("delete water-fixed-revenue-share"), "{e}");
         assert!((c.fixed_share_at(c.used) - 13.75 / c.tariff.monthly_bill(c.used)).abs() < 1e-12);
         // Three winter months at the indoor volume and nine raised to keep the year's mean at the
         // billed average all lie in the 6 to 18 CCF block, so the year bills as the flat one does.
@@ -7997,6 +8024,24 @@ mod tests {
         let (_, defaults) = traffic_design(&root).unwrap();
         let e = binding::game_debt_service_rates(&civic, &defaults).unwrap_err();
         assert!(e.contains("2 ad-valorem rates") && e.contains("delete property-tax-rate-split"), "{e}");
+        // So does one carrying a design point read from the rate's node, or the instrument's.
+        let e =
+            binding::game_debt_service_rates(&carrying_point(&root, binding::PROPERTY_TAX_RATE_NODE, "operating"), &defaults).unwrap_err();
+        assert!(e.contains("[\"operating\"]") && e.contains("delete property-tax-rate-split"), "{e}");
+        let mut civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+        let line = civic.revenues.iter_mut().find(|r| r.node == binding::PROPERTY_TAX_RATE_NODE).unwrap();
+        let mut source = line.source.clone();
+        source.node = binding::PROPERTY_TAX_INSTRUMENT_NODE.to_owned();
+        line.design_points = Some(vec![pack::DesignPoint {
+            key: "charter cap".to_owned(),
+            value: 1.9,
+            unit: pack::PointUnit::Rate(line.unit),
+            year: None,
+            tier: pack::Tier::Verified,
+            source,
+        }]);
+        let e = binding::game_debt_service_rates(&civic, &defaults).unwrap_err();
+        assert!(e.contains("[\"charter cap\"]") && e.contains("delete property-tax-rate-cap"), "{e}");
         // The starter city's ledger reads nothing until a budget year closes, then its latest year.
         let budget = BudgetDefaults::load(&root).unwrap();
         let b = StreetBuildingDefaults::load(&root).unwrap();
@@ -8042,6 +8087,9 @@ mod tests {
         let (_, defaults) = traffic_design(&root).unwrap();
         let e = binding::game_street_revenue(&civic, &defaults).unwrap_err();
         assert!(e.contains("2 ad-valorem rates") && e.contains("delete street-paygo-rate"), "{e}");
+        // So does one carrying a design point read from the rate's node.
+        let e = binding::game_street_revenue(&carrying_point(&root, binding::PROPERTY_TAX_RATE_NODE, "paygo"), &defaults).unwrap_err();
+        assert!(e.contains("[\"paygo\"]") && e.contains("delete street-paygo-rate"), "{e}");
         // The starter city's street line beside its levy.
         let mut game = Game::load(&root).unwrap();
         let budget = BudgetDefaults::load(&root).unwrap();

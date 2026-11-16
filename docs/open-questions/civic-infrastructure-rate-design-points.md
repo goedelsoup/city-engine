@@ -10,9 +10,10 @@ city-engine never writes to a corpus.
 fiscal 2025 ad-valorem rate, the residential volume blocks and the service charge by meter size
 as rate lines and none of the figures those nodes hold beside them.
 **Status:** drafted in city-engine's budget-comparators Synthesis, from main at `bb72f4ab`. The
-question has an engine half, a field the pack's schema does not yet carry, so it waits on the
-engine's schema before it can be carried over, as traffic-design's ft/s and mph items do. Not yet
-carried over.
+question had an engine half, a field the pack's schema did not carry; the field exists from
+city-engine `ca8bf504`, `design_points` on a revenue line, and from `e6ba169b` the binding refuses
+each default below the day a line carries a point read from its node. Ready to carry over. Not
+yet carried over.
 
 ---
 
@@ -59,11 +60,27 @@ as a line with its unit, year and source, and none of these figures.
    revenue target, 30 percent. The engine would read each from the pack where it now reads it
    around the pack, and the entry that stands in for each would be deleted.
 
-The engine's half comes first. city-engine's pack schema gives a revenue line a value, values by
-key or by block, a unit, a year note, a tier, a source and a scope, and no field for a design
-point; the engine would add one, as it added the `price_indices` section at `65040e9d` and the
-traveller's units for travel-demand, and the corpus would fill it. Until the field exists this
-draft is the engine's own item, not a question the corpus can answer.
+The engine's half is done. From city-engine `ca8bf504` a revenue line may carry `design_points`,
+a list of one or more, each with a `key` as the source names the figure, a `value` of 0 or more, a
+`unit`, its `tier` and its `source`; the schema is `schema/engine-pack.schema.json`,
+`$defs/designPoint`, and the contract [docs/corpus-contract.md](../corpus-contract.md). The unit
+is the line's own (`USD/100 USD` for the rate's parts, the portion and the cap; `CCF` is not a
+rate's unit, so a volume point on the volume line is in `CCF`), a listed unit such as `CCF` or
+`lane-mi`, or dated money such as `USD2025/lane-mi`; a point whose unit carries no year may give
+one as `year`, `FY2025` or `2025`, and a point in a rate's unit must be in the line's. A point's
+tier is its own, so the portion's `[inference]` reading for FY2025 may sit beside the split's
+`[verified]` on one line, and its source may be another node than the line's, as the Charter's
+cap is the instrument node's. Nothing a point carries is a rate; the pack's loader refuses a
+duplicate key, a negative value, a rate unit other than the line's and a year given twice. Where
+`engine-pack.py` builds a line it would add the list from the node's own fields; which fields of
+the rate nodes hold these figures as values rather than prose is the corpus's to decide, and a
+figure printed with thousands separators keeps its span rule.
+
+The engine's side of the exchange is wired. From `e6ba169b` the binding refuses a gameplay default
+read around the pack the day any line carries a design point whose source is the default's node,
+naming the keys carried and the entry to delete, so the pack cannot carry a figure while the
+engine still stands in for it; the corpus fills the field, the engine re-pins, deletes the entry
+and reads the point by its key.
 
 What the field would close: the six comparator defaults the engine reads around the pack from
 these nodes, `property-tax-rate-split`, `property-tax-rate-cap`, `street-paygo-rate`,

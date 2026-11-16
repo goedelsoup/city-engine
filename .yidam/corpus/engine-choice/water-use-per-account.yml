@@ -18,6 +18,12 @@ description: |
   7.50. [verified] Source: the probe at a0ef8b93. So the understatement is bounded by how often
   an account's month crosses 18 CCF, which the node's word that the vast majority of residential
   use is in the first two tiers says is seldom. [inference]
+  From e6ba169b binding::game_water_charge refuses it the day the volume rate's line carries a
+  design point read from its node, the field [the gathered
+  draft](../../catalog/oq-ci-rate-design-points.md) asks for existing from ca8bf504 with CCF among
+  its units, so the use the game plays by retires with the six comparators when
+  civic-infrastructure fills it. [verified] Source: [the binding crate](../../catalog/ce-binding.md)
+  at e6ba169b.
 properties:
   choice_kind: gameplay-default
   key: water-use-per-account

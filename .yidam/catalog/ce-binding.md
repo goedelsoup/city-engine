@@ -643,3 +643,13 @@ water-fixed-revenue-share by read_around in Percent, to_si giving a ratio, above
 one; meters is the fixed rate's by_key as (key, to_si(value)) in the pack's order, refused when the
 rate has no by_key; tier the higher Tier of the two, Tier being Ord with Verified lowest, so the
 lower of the two tiers. Read by game::WaterUseShapeDefaults::load.
+
+Re-read at e6ba169b. read_around(pack, defaults, id, node, unit, as_) takes the pack and, after its
+unexported-gap, span and unit checks, calls refuse_carried_points(pack, id, node), which collects
+the keys of every design point on any revenue line whose source.node is the node and, if any,
+returns "the pack carries design points read from {node}, {keys}; delete {id} from
+gameplay-defaults.toml and read it from them". Its five callers, the water shape's two, the debt
+service closure and the street revenue's two, pass civic. game_water_charge calls
+refuse_carried_points for water-use-per-account against the volume rate's node before its
+positive() reads. Three game tests push a point onto the pack's lines and read the refusals, the
+cap's with its source moved to the instrument node.
