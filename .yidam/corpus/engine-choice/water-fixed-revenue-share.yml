@@ -1,0 +1,55 @@
+class: engine-choice
+label: "Water fixed revenue share: 30 percent, the utility's target for its fixed charges, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from a0ef8b93 the engine reads 30 percent as the share
+  of water revenue Fort Worth's utility means to take through its fixed charges. The service
+  charge node holds the target, "The utility targets water revenue "30 percent fixed to 70
+  percent variable" (p. 3)", at verified, and the instrument node says it is the target and not
+  the split achieved; the pack exports the service charge by meter size and the residential
+  volume blocks as two rate lines and nothing of how their yields are meant to divide, so the
+  entry is of the unexported kind, its span held by check-spans, and stands until the pack
+  carries the target. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  and [the binding crate](../../catalog/ce-binding.md) at a0ef8b93, and [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md). The figure is the node's; reading it around
+  the pack is the engine's doing. [verified] Source: the entry.
+  **What it does.** Nothing in play: the game bills [one account a
+  dwelling](water-accounts-per-dwelling.yml) on [the smallest meter](water-meter-size.yml) at
+  the billed average, and those choices stand. The share lets [the water bill
+  probe](../../catalog/ce-water-bill-probe.md) say that the 13.75 dollar service charge is 34.0%
+  of the game's 40.48 dollar bill, above the target, and 50.1% of the bill at the indoor volume;
+  and that a block of 240 dwellings pooled on one master meter would pay 155.5 thousand 2025
+  dollars a year on a 5/8" x 3/4" meter and 181.1 thousand on a 10", a third to a half more than
+  the 116.6 thousand its 240 accounts pay, the service charge 0.1% to 14.2% of it. [verified]
+  Source: the probe at a0ef8b93. The game's accounts sit above the target because every one of
+  them uses the average and the average lies low in the blocks; a utility's split is over
+  accounts whose use is spread, most of it in the first two tiers as the node says, so the
+  target is a bound the game's flat use cannot be held to. [inference] The pooled figures run
+  the residential blocks over pooled use, where Fort Worth bills a master-metered building on a
+  class whose rate is no node, so they are what the engine's own rate charges such a building,
+  not what the city would; which dwellings are so billed, and on what meter, the node holds
+  open, so the sizes are swept and none is chosen. [inference] The figures are evidence about
+  the engine, never about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: water-fixed-revenue-share
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: water-meter-size.yml
+    relationship: related-to
+  - target: water-accounts-per-dwelling.yml
+    relationship: related-to
+  - target: water-indoor-use-per-account.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
