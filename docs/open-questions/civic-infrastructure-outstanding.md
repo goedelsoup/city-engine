@@ -6,7 +6,8 @@ city-engine never writes to a corpus.
 main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15 parameter sets,
 2 effects, 49 cost lines, 3 revenue rates and 3 price indices.
 **Status:** this prompt gathers what is still open, refreshed at city-engine `a0ef8b93`, items 1
-and 3 at `8ba96f4c`, item 1 again at `c06c2a4a`, its engine half done.
+and 3 at `8ba96f4c`, item 1 again at `c06c2a4a`, its engine half done, and item 3's subgrade at
+`3a74251f`, the psi in the schema and the binding ready to pick a modulus from the pack.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -53,9 +54,13 @@ claim about infrastructure.
    is designed again, SUDAS's analysis period or any other, that the design-ESAL node could
    carry beside Y and G? The 15-year initial life assumes 0 % growth in its node; a G for that
    life, at SUDAS's formula over a stated rate, would let the engine design to a rate the
-   corpus holds rather than its own regional growth, which gives 1.0708. Nothing gives a city's subgrade: the two seasonally adjusted moduli
-   held are FHWA's baseline soils, and they leave the pack for want of a psi unit
-   (`pavement-subgrade-resilient-modulus-psi`). SUDAS gives terminal serviceability by city
+   corpus holds rather than its own regional growth, which gives 1.0708. Nothing gives a city's
+   subgrade: the two seasonally adjusted moduli held are FHWA's baseline soils, 7,500 psi silty
+   clay and 3,800 psi soft clay, and they leave the pack at `9db9476` for want of a psi unit,
+   which the engine's schema holds from `00053a55`; from `3a74251f` the engine reads its
+   `pavement-subgrade-resilient-modulus-psi` in psi and, the day the pack carries the two, must
+   name one of them in place of its figure ([the thickness and modulus
+   prompt](civic-infrastructure-thickness-export.md), ask 2). SUDAS gives terminal serviceability by city
    street class, and the engine takes the major collector or arterial's 2.5 for every street
    until a street has a class (item 4; `pavement-terminal-serviceability`).
 4. HERS exports levels by functional class, and nothing places a street in one: no volume or

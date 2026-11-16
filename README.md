@@ -357,7 +357,14 @@ its own traffic: its ESALs over a weekday's 24 assignments, times 365 and a 15-y
 period with no growth, as civic-infrastructure's design-ESAL model accumulates them, and the
 structural number the pack's AASHTO 1993 flexible equation gives for them, on a 7,500 psi
 subgrade at mean reliability, worn out at serviceability 2.5. The starter city's streets take
-2.89 to 3.41 (`--example street-design-probe`). The factors are the pack's, at `[inference]`
+2.89 to 3.41 (`--example street-design-probe`). The subgrade is a gameplay default
+(`pavement-subgrade-resilient-modulus-psi`), FHWA's baseline silty clay: civic-infrastructure
+holds that soil and a 3,800 psi soft clay, both out of the pack at `9db9476c` for want of a psi
+unit, which the schema holds from `00053a55`; from `3a74251f` the binding reads the default in
+psi, the unit the equation's regression takes, and the day the pack carries the two moduli the
+default must name one of them, a figure beside them refused. On the soft clay the same streets
+would take 3.75 to 4.38 (`--example street-design-probe -- 15 3800`), still under HERS's
+floors. The factors are the pack's, at `[inference]`
 for their unit, and so are the period, a flexible pavement's initial service life, the
 reliability and the terminal serviceability, Iowa SUDAS's for a major collector or arterial,
 each picked by a gameplay default; that the upper class's serviceability serves every street,
