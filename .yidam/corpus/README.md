@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 21v / 0i / 0o | 2v / 0i / 0o | 124 |
-| [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 7v / 0i / 0o | 13v / 0i / 0o | 79 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 74v / 7i / 0o | 9v / 0i / 0o | 378 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 22v / 0i / 0o | 2v / 0i / 0o | 135 |
+| [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 75v / 7i / 0o | 9v / 0i / 0o | 395 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -42,19 +42,19 @@ Sorted by: kind, then alphabetically.
 | [sim-core-pedestrian.yml](component/sim-core-pedestrian.yml) | component | sim-core::pedestrian — speed–density and bottleneck capacity | 5 | 2v / 0i / 0o | 4v / 0i / 0o | 31 |
 | [sim-core-proforma.yml](component/sim-core-proforma.yml) | component | sim-core::proforma — whether new floor pays for its land, by block | 1 | 4v / 1i / 0o | — | 37 |
 | [sim-core-social-force.yml](component/sim-core-social-force.yml) | component | sim-core::social_force — the micro tier's walkers | 1 | 9v / 3i / 0o | — | 45 |
-| [sim-core-transformer.yml](component/sim-core-transformer.yml) | component | sim-core::transformer — IEEE C57.91's insulation aging at a steady load | 1 | 5v / 1i / 0o | — | 39 |
+| [sim-core-transformer.yml](component/sim-core-transformer.yml) | component | sim-core::transformer — IEEE C57.91's insulation aging at a steady load or over a day | 1 | 7v / 1i / 0o | — | 56 |
 | [sim-core-ttc.yml](component/sim-core-ttc.yml) | component | sim-core::ttc — walkers that steer by time to collision | 1 | 4v / 1i / 0o | — | 34 |
 | [sim-core-walkway.yml](component/sim-core-walkway.yml) | component | sim-core::walkway — the micro tier's walkers' routes | 2 | 5v / 0i / 0o | 1v / 0i / 0o | 30 |
 | [sim-core-water.yml](component/sim-core-water.yml) | component | sim-core::water — Shamir and Howard's break rate as a main ages | 1 | 4v / 1i / 0o | — | 29 |
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 6v / 2i / 0o | — | 44 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 5v / 1i / 0o | — | 37 |
-| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 22v / 0i / 0o | 3v / 0i / 0o | 111 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 29v / 2i / 0o | 4v / 0i / 0o | 141 |
+| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 23v / 0i / 0o | 3v / 0i / 0o | 113 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 30v / 2i / 0o | 4v / 0i / 0o | 144 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 11v / 2i / 0o | 1v / 0i / 0o | 63 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 49v / 9i / 0o | 2v / 0i / 0o | 201 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 52v / 9i / 0o | 2v / 0i / 0o | 220 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
@@ -302,9 +302,15 @@ Sorted by: kind, then alphabetically.
 | [street-build-cost.yml](engine-choice/street-build-cost.yml) | engine-choice | Street build cost: FDOT's U01 two-lane undivided arterial, shared over its two lanes | 4 | 3v / 2i / 0o | 3v / 0i / 0o | 41 |
 | [street-construction-days.yml](engine-choice/street-construction-days.yml) | engine-choice | Street construction days: a built street opens a game day after its works start | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
-| [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
+| [transformer-initial-peak-load-triangle.yml](engine-choice/transformer-initial-peak-load-triangle.yml) | engine-choice | Transformer initial peak load: DOE's triangle, 50, 75 and 130 percent, the node's | 8 | 5v / 1i / 0o | 3v / 0i / 0o | 56 |
+| [transformer-load-cycle.yml](engine-choice/transformer-load-cycle.yml) | engine-choice | Transformer load cycle: steady, or the block's trip ends by hour | 9 | 5v / 3i / 0o | 4v / 0i / 0o | 74 |
+| [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 6 | 6v / 1i / 0o | 3v / 0i / 0o | 54 |
 | [transformer-load-share.yml](engine-choice/transformer-load-share.yml) | engine-choice | Transformer load: rated for the founding trip ends, loaded by today's | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
-| [transformer-loss-ratio-draw.yml](engine-choice/transformer-loss-ratio-draw.yml) | engine-choice | Transformer loss ratio: drawn uniformly per transformer | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 35 |
+| [transformer-loss-ratio-draw.yml](engine-choice/transformer-loss-ratio-draw.yml) | engine-choice | Transformer loss ratio: drawn uniformly per transformer | 6 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
+| [transformer-measured-peak-mode.yml](engine-choice/transformer-measured-peak-mode.yml) | engine-choice | Transformer measured peak: Dominion's mode of 0.46 of nameplate, a comparator | 5 | 4v / 2i / 0o | 2v / 0i / 0o | 45 |
+| [transformer-oil-time-constant-draw.yml](engine-choice/transformer-oil-time-constant-draw.yml) | engine-choice | Transformer oil time constant: drawn uniformly per transformer | 6 | 4v / 2i / 0o | 3v / 0i / 0o | 44 |
+| [transformer-peak-load-draw.yml](engine-choice/transformer-peak-load-draw.yml) | engine-choice | Transformer founding peak: DOE's median for every unit, or a draw from its triangle | 7 | 3v / 2i / 0o | 3v / 0i / 0o | 49 |
+| [transformer-per-unit-load-range.yml](engine-choice/transformer-per-unit-load-range.yml) | engine-choice | Transformer per-unit load: DOE's 0.27 to 0.32 of nameplate, a comparator | 5 | 4v / 2i / 0o | 2v / 0i / 0o | 47 |
 | [trip-distribution-feedback.yml](engine-choice/trip-distribution-feedback.yml) | engine-choice | Trip distribution feedback: settled when a pass would move less than 0.001 of the hour's block-to-block trips | 3 | 5v / 1i / 0o | 2v / 0i / 0o | 38 |
 | [ttc-driving-relaxation.yml](engine-choice/ttc-driving-relaxation.yml) | engine-choice | TTC driving relaxation: the 2000 body-force set's τ | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 31 |
 | [ttc-interaction-strength.yml](engine-choice/ttc-interaction-strength.yml) | engine-choice | TTC interaction strength: the node's k of 1.5, read as m² | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
