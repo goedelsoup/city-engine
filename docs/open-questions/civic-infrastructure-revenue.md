@@ -14,7 +14,9 @@ decision `0682d27` set. The billed residential average of 10.09 CCF a month leav
 volume rate's scope. The rates are 2025 money beside the 2023 replacement cost, so question 1's
 hope of no deflator is not met; use by dwelling type, the streets' share of the levy and a state
 fuel-tax distribution stay open. The game bills its dwellings the water charge from `0587bc6f`.
-city-engine wrote nothing to civic-infrastructure.
+city-engine wrote nothing to civic-infrastructure. Followed up at city-engine `387c9d91`: the
+streets' share is read around the pack from the rate node's PAYGo portion, as comparators; see
+the follow-up below.
 
 ---
 
@@ -74,3 +76,57 @@ Corrected at `978ac358`: the draft as carried over said the nine blocks hold 11,
 and the mains ask about 12.5 2023 dollars a dwelling a year. That count added the 10,200
 dwellings at the trip sites beyond the city's gates, which lie off the map; the blocks hold
 1,560.
+
+## Follow-up at city-engine `387c9d91`: the streets' share, read around the pack
+
+Question 3 is answered in part. civic-infrastructure's
+`revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml` holds, at verified, that "the portion
+of the tax rate dedicated to PAYGo remained at 7.25 cents ($0.0725 per $100 of assessed value) to
+continue providing funding for street maintenance and other capital needs" in FY2026, read back
+to FY2025 at inference from "remained"; at inference, that spread over the 8,622 lane-miles the
+city maintained in FY2025 that is at most about $10,000 a lane-mile a year, and only if all of it
+went to streets; and, at verified, that in FY2023 the General Fund transferred $48,903,276 to the
+General Capital Fund as PAYGo and the capital appropriation carried Contract Street Maintenance at
+$25,980,460, FY2023 dollars under a 71.25-cent rate, the street line drawing on the transfer at
+inference. What share of the portion goes to streets is `[open]` in the node, and the pack carries
+the portion as a source note, not a line.
+
+The engine reads the portion and the ceiling around the pack as two gameplay defaults
+(`street-paygo-rate`, 0.0725 per $100 at inference; `street-paygo-per-lane-mile`, 10 thousand
+dollars at inference), labelled as not corpus claims and refused the day the pack carries more
+than one ad-valorem rate. The FY2023 figures are not read: the engine's span rule cannot quote a
+number with thousands separators, and the ratio they give, Contract Street Maintenance at 53.1%
+of the PAYGo transfer, is this draft's arithmetic on the node's figures, not a value the engine
+holds. Nothing in play moves; the budget readout and the `street-revenue-probe` example set the
+street improvements line beside the portion.
+
+What the engine asks, beyond question 3 as it stands:
+
+5. Would the corpus hold the PAYGo portion as a revenue-rate line the pack exports, with its
+   fiscal year, so the engine reads it from the pack and not around it? The node reads FY2026's
+   7.25 cents back to FY2025; a FY2025 figure from the FY2025 budget would lift that inference.
+6. Would the corpus hold what the portion spent on streets in a year, as a line or as a share of
+   the transfer, with the lane-miles it maintained, so the ceiling a lane-mile becomes a figure?
+   The FY2023 pair gives a share of 53.1% of the transfer for one street line in one year; whether
+   that is the streets' share, or one line among several, the node leaves open.
+7. Would the corpus hold the street rental fees the Water and Sewer and Solid Waste Funds paid the
+   General Fund for streets, $28,755,000 and $7,519,000 in FY2025, as revenue instruments? They
+   are the other street revenue the corpus names and the engine has nothing to set them beside.
+
+## Engine evidence, at `387c9d91`
+
+Carried into 2025 dollars by CPI-U, the starter city as founded spends 465.6 thousand a year on
+street improvements over 100 years, 16.2% of its property tax levy of 2,871.2 thousand, 0.1090
+per $100 of its taxable base against the portion's 0.0725; the portion would raise 309.5 thousand
+a year on the city's base, 0.66 of what the streets spend; and over 20.68 lane-miles the streets
+spend 22.5 thousand a lane-mile a year, 2.25 times the ceiling. With the ring round the grid
+open the city has 29.53 lane-miles and spends 328.3 thousand on them, 11.4% of the levy, 0.0769
+per $100 and 11.1 thousand a lane-mile, 1.11 times the ceiling: the ring draws load off the
+grid's arterials, which then need fewer treatments over the horizon. Building the ring charged
+14,172.7 thousand as capital, 45.8 years of the portion's take on the city's base, and the portion
+falls 18.7 thousand a year short of the street line alone. The engine's streets are HERS-ST's
+2002 costs a lane-mile carried by CPI-U; that they cost more a lane-mile than a Fort Worth
+earmark could carry says what the engine's costs are, not what a city's streets cost. A budget
+read right after a build with no works time sees the works' lane closures and no ring until a
+frame runs: the street line is then 376.7 thousand over 16.70 lane-miles. These figures are
+evidence about the engine and its defaults, not about any city.
