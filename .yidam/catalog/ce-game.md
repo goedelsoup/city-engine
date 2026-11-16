@@ -1580,3 +1580,10 @@ without tax lines, the works' state with fewer lane-metres and less spending, an
 with more lane-metres, a levy within 0.1% and less spending a lane-metre. The street revenue probe
 (crates/game/examples/street-revenue-probe.rs, in the probe list) reads the three states. The new
 test passes in release with the crate's others filtered; the rest run in CI.
+
+Re-read at 9c308378. Game::run_works(&mut self) saves the speed, sets it to 1.0, frames by 0.01 real
+seconds while works() or street_works() is non-empty, and restores the speed; its doc says why:
+build with no construction time leaves the works' state until a frame runs, and a ledger open
+meanwhile accrues the few game seconds it takes. The street revenue test and the borrowing, debt
+service and street revenue probes call it in place of their own loops; the other probes' loops
+are untouched. The 5 budget tests pass in release; clippy is clean on the crate's targets.

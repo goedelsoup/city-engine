@@ -29,6 +29,10 @@ description: |
   60d4cc01. Serviced at Fort Worth's share of the levy the ring would take 58.8 budget years at
   4%, so the rate matters little to the engine's city only because it repays in five years what
   a city would repay in decades; a term would make the rate count. [inference]
+  Those figures read the works' state; read with the ring open from 9c308378, the ring is paid off
+  in 5.06 budget years at 4% with 1449.4 of interest, against 4.59 at 0% and 5.66 at 8%, the
+  first year's split 504.9 and 2583.3, and 58.7 budget years at Fort Worth's share. [verified]
+  Source: [the debt service probe](../../catalog/ce-debt-service-probe.md) at 9c308378.
 properties:
   choice_kind: gameplay-default
   key: ledger-borrowing-rate

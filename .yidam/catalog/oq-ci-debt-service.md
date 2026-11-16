@@ -21,3 +21,10 @@ whole-surplus repayment is 107.9% of the levy a year, 0.7255 per $100 against Fo
 0.1475, spending and service together 0.85 per $100 under the 1.90 cap, and at Fort Worth's share
 of the levy the ring would take 58.8 budget years at 4%. city-engine wrote nothing to
 civic-infrastructure; its status says it is drafted and not yet carried over.
+
+Re-read at 1a0bb0e6. Its status says the engine evidence was re-read with the ring open at
+city-engine 9c308378, and the evidence section now carries that read: 3,629.6 taken, 2,871.9 the
+levy, 541.4 spent, 3,088.2 to the debt, 5.06 budget years at 4% with 1,449.4 of interest, 107.5%
+of the levy and 0.7232 per $100 beside Fort Worth's 0.1475, 0.8499 under the 1.90 cap, 58.7
+budget years at Fort Worth's share; the works' figures it read at 60d4cc01 stand beside it with
+the note that nothing moved by as much as half a percent. The questions are unchanged.

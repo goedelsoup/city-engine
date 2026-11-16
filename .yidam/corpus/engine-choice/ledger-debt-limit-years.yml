@@ -27,7 +27,9 @@ description: |
   With the tax on floor for work a budget line from 9799a3c9 the founded city takes 3629.0
   thousand carried and may owe up to 18144.8, so the ring leaves room for two crosses after it,
   and with a limit of one budget year's takings the city must save 3.51 budget years. [verified]
-  Source: the borrowing probe at 60d4cc01. The limit is five years of takings where Fort Worth's
+  Source: the borrowing probe at 60d4cc01. Read with the ring open from 9c308378 the limit after the
+  build is 18148.0 and the two crosses and the 3.51 budget years hold. [verified] Source: [the
+  borrowing probe](../../catalog/ce-borrowing-probe.md) at 9c308378. The limit is five years of takings where Fort Worth's
   Charter caps the rate and not the debt, and no bound corpus holds a debt limit; [the draft
   question](../../catalog/oq-ci-debt-service.md) at 8b46d5db asks whether Texas law or the
   Charter caps what the city may owe. [verified] Source: the draft at 8b46d5db.

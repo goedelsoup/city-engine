@@ -49,3 +49,8 @@ from 22.5 to 11.1 thousand. And the portion falls short of the street line alone
 so nothing of it would be left for the capital the node says it also funds; the ring's capital is
 45.8 years of its whole take. The figures are HERS-ST's 2002 costs carried by CPI-U over the
 engine's lanes, evidence about the engine and nothing about any city.
+
+Re-read at 9c308378. Its frame loop is now Game::run_works, and it prints the same as at 387c9d91.
+The borrowing and debt service probes now read the ring open too, so the first of the three
+things above is no longer true of them: it stands as a property of Game::build with no
+construction time, which the game's doc on run_works now records.
