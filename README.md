@@ -45,7 +45,12 @@ slice of traffic:
   converted into each other in a pack, and only the game carries a line by a price index, as its own choice. Its revenue section carries a
   rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
   a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
-  with the year levied as a note. Its value section carries what an asset is worth, a market,
+  with the year levied as a note; from `ca8bf504` a line may carry the design points its source
+  prints beside the rate, a part of it by purpose, a portion earmarked, a cap, a typical account's
+  use, a revenue share targeted or the stock a figure is spread over, each keyed as the source
+  names it, in the unit it prints, with its own tier and span, and from `e6ba169b` the binding
+  refuses a gameplay default read around the pack the day a line carries a design point read from
+  the default's node. Its value section carries what an asset is worth, a market,
   appraised or taxable value or a sale price, in dated dollars per dwelling or per square foot of
   floor, as `USD2024/dwelling` or `USD2024/ft^2`, naming the measure it is; a cost may be per
   square foot of floor too. Its price index section carries a series as its publisher prints
@@ -664,7 +669,8 @@ and the budget readout gives the latest closed year's debt service as a share of
 levy and as a rate per $100 of the taxable base, beside Fort Worth's own rate split read around
 civic-infrastructure's pack: $0.5250 of its $0.6725 for general operating and $0.1475 for debt
 service, with the City Charter's $1.90 cap on the whole, both gameplay defaults the binding
-refuses the day the pack carries the split, and both comparators the game plays nothing by. The
+refuses the day the pack carries the split, as lines or as design points of the rate line, and
+both comparators the game plays nothing by. The
 city levies the whole rate and repays with its whole surplus, so with the ring built and open its
 debt service is 107.5% of the levy a year, 0.7232 per $100 against Fort Worth's 0.1475, and
 spending and service together would take 0.85 per $100 under the cap; at Fort Worth's share of the
@@ -672,7 +678,8 @@ levy the ring would take 58.7 budget years to pay down at 4% (`--example debt-se
 The same pack's rate node holds the 7.25-cent pay-as-you-go portion of the rate that Fort Worth
 dedicates to street maintenance and other capital needs, and its own ceiling of about $10,000 a
 lane-mile a year if all of it went to streets; both are read around the pack as gameplay defaults
-the binding refuses the day the pack carries the portion, and the budget readout sets the street
+the binding refuses the day the pack carries the portion, as a line or as a design point of the
+rate line, and the budget readout sets the street
 improvements line beside them: as founded the streets take 16.2% of the levy, 0.1090 per $100 of
 the taxable base against the portion's 0.0725, and 22.5 thousand a lane-mile against the ceiling's
 10.0; with the ring open, 11.4%, 0.0769 and 11.1 thousand over 29.5 lane-miles, the ring drawing
