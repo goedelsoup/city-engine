@@ -1150,3 +1150,12 @@ a slice of temperatures. The test a_day_s_aging_follows_the_hours_through_the_ti
 holds that a steady day equals the closed form at every step, that a day peaking at rated load
 with a trough stays under 110 °C and gives F_EQA below 1, and that a shorter winding constant
 reaches a higher hottest spot sooner. The crate's 28 tests pass.
+
+Re-read at 8ba96f4c. pavement::Improvement::over_raising(pavement, esals, periods, sn_floor)
+runs the period loop as over did and, after each improvement, sets the condition's
+structure.sn to its max with sn_floor; over calls it with 0.0. The test
+raised_to_a_floor_above_its_design_at_its_first_improvement_a_street_is_not_improved_again_for_decades
+designs a street for 500 ESALs a day over 20 years at the worked example's constants, holds that
+the schedule raised to 4.5 shares its first improvement with the plain one and has one in 60
+years where the plain has more, and that a floor one below the structure returns the plain
+schedule. The crate's tests pass.

@@ -22,6 +22,12 @@ description: |
   [the design period](pavement-design-period-years.yml) and
   [the growth factor](pavement-design-growth-factor.yml). [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the game crate](../../catalog/ce-game.md) at f08e97f.
+  From 8ba96f4c the floor HERS's Eq. 4.1 would raise the starter city's streets to at their
+  first improvement, 4.5 or 5.25, lies about where the retired 4.61 did, and a street raised so
+  lasts 146 to 423 years at its day's ESALs, as the one pavement lasted 93 to 2,158: the borrowed
+  pavement was, by accident, near what HERS's thickening would build (see [the 4.0 inch
+  band](pavement-hers-thickness-to-2000000-esal.yml)). [verified] Source: [the street redesign
+  probe](../../catalog/ce-street-redesign-probe.md) at 8ba96f4c.
 properties:
   choice_kind: gameplay-default
   key: pavement-structural-number

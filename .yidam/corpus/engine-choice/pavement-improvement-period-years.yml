@@ -12,6 +12,14 @@ description: |
   thicknesses are not exported, so an improvement restores serviceability only and leaves the
   structural number as it was. [verified] Source: the entry's rationale. A longer period would
   resurface some streets sooner than they need. [inference]
+  From 8ba96f4c HERS's overlay thicknesses are read around the pack as six gameplay defaults
+  (see [the 4.0 inch band](pavement-hers-thickness-to-2000000-esal.yml)), and the improvement
+  still restores serviceability only: no longer for want of the figures but because a floor built
+  for a national section's forecast stands 1.37 to 2.12 above every street the game designs for
+  its own ESALs, and would make the first improvement the last for 193 to 547 years. [verified]
+  Source: [the street redesign probe](../../catalog/ce-street-redesign-probe.md) at 8ba96f4c.
+  Whether HERS's step holds for such a street is asked of the corpus, not decided here (see [the
+  design load](pavement-design-load.yml)). [inference]
 properties:
   choice_kind: gameplay-default
   key: pavement-improvement-period-years

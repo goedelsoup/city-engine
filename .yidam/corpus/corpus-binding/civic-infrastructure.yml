@@ -282,6 +282,23 @@ description: |
   nothing moves in the engine until the corpus fills the field and the engine re-pins; nothing is
   written to the sibling. [verified] Source: [the pack crate](../component/pack.yml) and [the
   binding crate](../../catalog/ce-binding.md) at e6ba169b, and the draft at 3e810dea.
+  **Read around the pack at 8ba96f4c: HERS's thickening at an improvement.** The pin's HERS node,
+  model/hers-pavement-improvement.yml, holds at verified that either improvement sets SN to
+  max(SN, NEWSNC1 + NEWSNC2 · D_f), D_f from Table 4-9 by the ESALs forecast over the design life
+  in inches, and holds open whether D_f is the overlay or the pavement after improvement; its six
+  Table 4-9 nodes, parameter/hers-pavement-improvement-df-flexible-*-esal.yml, stand verified at
+  1.5, 2.5, 3.0, 4.0, 5.0 and 5.5 inches and leave the pack for want of an inch unit. The engine
+  reads the six around the pack as gameplay defaults, each quoting its node's sentence (see [the
+  4.0 inch band](../engine-choice/pavement-hers-thickness-to-2000000-esal.yml)), the binding
+  refusing them the day the set carries a df_ parameter, and runs the step beside its own
+  improvements for a probe and nothing in play (see [the design
+  load](../engine-choice/pavement-design-load.yml)). The pack's y_initial_service_life_flexible
+  node assumes 0 % growth, and no growth factor is held for that life; the outstanding prompt's
+  item 3 now asks whether HERS's step holds for a city street designed for its own ESALs and
+  when a street is designed again, and item 1 says the thicknesses are read. Nothing is written
+  to the sibling. [verified] Source: [the pack](../../catalog/pack-civic-infrastructure.md), [the
+  street redesign probe](../../catalog/ce-street-redesign-probe.md) and [the outstanding
+  prompt](../../catalog/oq-ci-outstanding.md) at 8ba96f4c.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

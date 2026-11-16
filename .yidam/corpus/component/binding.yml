@@ -154,6 +154,13 @@ description: |
   crate](pack.yml) carries from ca8bf504, and the pack cannot carry a figure while the engine still
   stands in for it. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
   e6ba169b.
+  From 8ba96f4c HersThickness holds Eq. 4.1's coefficients from civic-infrastructure's HERS set
+  and Table 4-9's bands from the six gameplay defaults HERS_THICKNESS_BANDS names, read around
+  the pack (see [the 4.0 inch band](../engine-choice/pavement-hers-thickness-to-2000000-esal.yml)),
+  with thickness(esals) and sn_floor(esals); game_hers_thickness reads them, refuses a set that
+  carries a df_ parameter, a thickness that is not positive and bands that thin, and converts the
+  inches to metres, the inch unit the schema lacks being the reason the pack omits them.
+  [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 8ba96f4c.
 properties:
   crate: binding
   source_path: crates/binding

@@ -31,3 +31,7 @@ holds no deflator, and would bring Maryland's layer prices in first, then HERS's
 FDOT's U18 estimate and the mains. The status says city-engine's schema carries that shape from
 07cdbe3, "a money unit naming its year, as `USD2002/lane-mi*in` or `1000 USD2008/lane-mi`, and
 a cost section whose every line needs its scope and may give values by key."
+
+Re-read at 3dd96de1. The status adds, after the overlay thicknesses staying out for want of an
+inch unit, that from city-engine 8ba96f4c the engine reads the six around the pack as gameplay
+defaults, for a probe and nothing in play. The questions are unchanged.

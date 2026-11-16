@@ -1622,3 +1622,19 @@ above it; and 240 dwellings pooled on a 10" meter bill 12 × (2142.8 + 6 × 2.28
 4.29 + (2421.6 − 30) × 5.37). The water bill probe (crates/game/examples/water-bill-probe.rs, in
 the probe list) reads the shape beside the game's bill. The crate's tests pass in release;
 clippy is clean on the crate's targets.
+
+Re-read at 8ba96f4c. PavementDefaults::improvements_raising(design, a_day, arterial, years,
+sn_floor) runs the class's rule by Improvement::over_raising with the floor, and improvements
+is that at 0.0. ThicknessDefaults { set, rule: binding::HersThickness } loads through
+binding::game_hers_thickness from gameplay-defaults.toml and packs/civic-infrastructure.json.
+Game::hers_floors(p, t) -> Vec<f64> maps esals_a_day through p.design.1.esals and t.sn_floor;
+Game::improvements_raising(p, t, years) -> Vec<Vec<(f64, Treatment)>> runs each link's design
+ESALs, ESALs a day and class through improvements_raising at its floor. The test
+hers_s_floor_would_thicken_every_starter_street_at_its_first_improvement_and_end_its_resurfacing
+holds the thicknesses at 50,000 and 100 million ESALs, the floors at 150,000 and 150,001, that
+every floor exceeds its link's designed structural number, that each raised schedule shares its
+first improvement with the game's, has one improvement in 60 years where the game's has more,
+and that pushing a df_flexible_150000_esal parameter onto the pack's HERS set makes the binding
+refuse with the name and the entries to delete. The street redesign probe
+(crates/game/examples/street-redesign-probe.rs, in the probe list after street-design-probe)
+reads them. The crate's tests pass in release; clippy is clean on the crate's targets.

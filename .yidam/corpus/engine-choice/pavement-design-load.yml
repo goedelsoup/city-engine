@@ -29,6 +29,22 @@ description: |
   probe](../../catalog/ce-development-budget-probe.md), re-run at a0b80ff1. The default still
   carries development's load onto the streets it loads; the starter city's one growing block
   adds too little for the budget to show it. [inference]
+  From 8ba96f4c the stand-in stands beside a corpus rule on the second half of its question.
+  civic-infrastructure's HERS node holds, at verified, that every resurfacing or reconstruction
+  raises the structural number to at least NEWSNC1 + NEWSNC2 · D_f, Table 4-9's thickness for the
+  ESALs forecast over the design life, so under HERS a street is rebuilt thicker at its first
+  improvement, to what its forecast calls for, and the design-ESAL node still says nothing of
+  when a street is designed again. The engine reads the six thicknesses around the pack (see [the
+  4.0 inch band](pavement-hers-thickness-to-2000000-esal.yml)) and runs the rule beside its own
+  without changing play: on the starter city the floor is 4.5 for 49 streets and 5.25 for 31,
+  1.37 to 2.12 above every designed structural number, a street raised so lasts 146 to 423 years
+  at its day's ESALs and is next improved in year 193 to 547, and at 1.5 or 2 times the founding
+  load the game improves a street 5 to 8 times in 60 years and HERS's rule once. [verified]
+  Source: [the street redesign probe](../../catalog/ce-street-redesign-probe.md) at 8ba96f4c.
+  The default keeps its improvements at serviceability only: a floor built for a national
+  section's forecast, applied to a street designed by the AASHTO equation for its own ESALs,
+  would end resurfacing in the game, and whether the step holds for such a street is the question
+  the outstanding prompt's item 3 now asks. [inference]
 properties:
   choice_kind: gameplay-default
   key: pavement-design-load
