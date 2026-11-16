@@ -183,3 +183,10 @@ after lane-mi. The loader mirrors it as Unit::Inch with factor 0.0254 and symbol
 that every schema unit deserializes covers it, and the conversion tests hold 1.5 in to 0.0381 m
 and 1/in × in to the dimensionless product. The pinned civic-infrastructure pack at 9db9476c
 states no value in it.
+
+At 00053a55 the unit enum adds psi, "a pressure or modulus in pounds-force a square inch, as a
+subgrade's resilient modulus the AASHTO 1993 equation takes, converted to Pa (×6894.757293168)",
+after in. The loader mirrors it as Unit::Psi with factor 4.4482216152605 / 0.0254² and symbol
+"psi"; the test that every schema unit deserializes covers it, and the conversion tests hold
+1 psi to 6894.757293168362 Pa and 3800 psi through SI and back. The pinned civic-infrastructure
+pack at 9db9476c states no value in it.

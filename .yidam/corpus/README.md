@@ -20,10 +20,10 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 29v / 0i / 0o | 2v / 0i / 0o | 186 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 30v / 0i / 0o | 2v / 0i / 0o | 196 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 82v / 7i / 0o | 9v / 0i / 0o | 463 |
-| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 47 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 83v / 7i / 0o | 9v / 0i / 0o | 472 |
+| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 52 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 18v / 4i / 0o | 2v / 0i / 0o | 110 |
@@ -53,8 +53,8 @@ Sorted by: kind, then alphabetically.
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 13v / 4i / 0o | 1v / 0i / 0o | 79 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 64v / 9i / 0o | 2v / 0i / 0o | 329 |
+| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 14v / 5i / 0o | 1v / 0i / 0o | 87 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 65v / 9i / 0o | 2v / 0i / 0o | 344 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
@@ -274,7 +274,7 @@ Sorted by: kind, then alphabetically.
 | [pavement-improvement-period-years.yml](engine-choice/pavement-improvement-period-years.yml) | engine-choice | Pavement improvement period: 1 year | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: the pack's 0 at 50 percent | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 48 |
-| [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 33 |
+| [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 44 |
 | [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: SUDAS's 2.5 for a major collector or arterial | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s | 4 | 4v / 1i / 0o | 2v / 0i / 0o | 35 |

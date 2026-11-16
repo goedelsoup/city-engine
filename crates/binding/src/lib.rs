@@ -1249,12 +1249,16 @@ pub fn aashto_93(set: &ParameterSet) -> Result<Aashto93, String> {
 /// parameter the gameplay default `pavement-reliability-z-r` names, the terminal serviceability
 /// the `<set>/<parameter>` that `pavement-terminal-serviceability` names, and the design period the parameter
 /// `pavement-design-period-years` names in the design-ESAL set `pavement-esal-heavy-factor`
-/// picks. The subgrade modulus and the growth factor are gameplay defaults
-/// (`pavement-subgrade-resilient-modulus-psi`, `pavement-design-growth-factor`), and so is the
-/// load a street is designed for, its weekday ESALs as the city is founded
-/// (`pavement-design-load`). A street starts at the equation's reference initial serviceability,
-/// which is the engine's reading. The pack gives S0 only as a range, so a Z_R other than 0 is
-/// refused: it would need a pick of S0 as well.
+/// picks. The growth factor is a gameplay default (`pavement-design-growth-factor`), and so is
+/// the load a street is designed for, its weekday ESALs as the city is founded
+/// (`pavement-design-load`). The subgrade modulus `pavement-subgrade-resilient-modulus-psi` is a
+/// number in psi while the equation set carries no modulus, as the pinned pack carries none, and
+/// the name of one of the set's `m_r_*` parameters, in psi, the day it does; a number beside a
+/// carried modulus is refused, naming the moduli to pick from, and so is a modulus in any other
+/// unit. The equation takes M_R in psi, so the design keeps it in psi whatever it was read
+/// through. A street starts at the equation's reference initial serviceability, which is the
+/// engine's reading. The pack gives S0 only as a range, so a Z_R other than 0 is refused: it
+/// would need a pick of S0 as well.
 pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Design), String> {
     let model = pack.models.iter().find(|m| m.node == AASHTO_93_NODE).ok_or("pack has no AASHTO 1993 flexible model")?;
     let carrying: Vec<_> = model.parameter_sets.iter().filter(|s| aashto_93(s).is_ok()).collect();
@@ -1276,8 +1280,42 @@ pub fn game_pavement(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, Des
         let model = pack.models.iter().find(|m| m.node == DESIGN_ESAL_NODE).ok_or("pack has no design-ESAL model")?;
         model.parameter_set(name).ok_or_else(|| format!("the design-ESAL model has no parameter set {name}"))?
     };
-    let (mr_psi, z_r, years, growth) = (
-        get("pavement-subgrade-resilient-modulus-psi")?,
+    let mr_psi = {
+        let id = "pavement-subgrade-resilient-modulus-psi";
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        let carried: Vec<&str> = set.parameters.iter().map(|p| p.name.as_str()).filter(|n| n.starts_with("m_r_")).collect();
+        let in_psi = |unit: Unit, what: &str| {
+            if unit == Unit::Psi {
+                Ok(())
+            } else {
+                Err(format!("{what} is in {}; the AASHTO 1993 equation takes M_R in psi", unit.symbol()))
+            }
+        };
+        let pa = match (c.as_f64(), c.as_str()) {
+            (Some(v), _) => {
+                if !carried.is_empty() {
+                    return Err(format!(
+                        "the equation set {} carries moduli {carried:?}; {id} must name one of them, not give {v}",
+                        set.id
+                    ));
+                }
+                let unit = c.unit.ok_or_else(|| format!("{id} gives {v} with no unit; the AASHTO 1993 equation takes M_R in psi"))?;
+                in_psi(unit, id)?;
+                unit.to_si(v)
+            }
+            (None, Some(name)) => {
+                let p = set
+                    .get(name)
+                    .filter(|_| carried.contains(&name))
+                    .ok_or_else(|| format!("{id} names {name}; the equation set {} carries moduli {carried:?}", set.id))?;
+                in_psi(p.unit, &format!("{}/{name}", set.id))?;
+                si(set, name)?
+            }
+            (None, None) => return Err(format!("{id} must be a modulus in psi or the name of one the equation set carries")),
+        };
+        Unit::Psi.from_si(pa)
+    };
+    let (z_r, years, growth) = (
         si(set, choice_str(defaults, "pavement-reliability-z-r")?)?,
         si(esal_set, choice_str(defaults, "pavement-design-period-years")?)? / Unit::Year.to_si(1.0),
         get("pavement-design-growth-factor")?,

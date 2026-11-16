@@ -68,6 +68,14 @@ description: |
   it. [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 7f56928c.
   The pinned pack at 9db9476c predates it, so none of the six reaches the engine until the corpus
   maps the unit and the engine re-pins. [inference]
+  From 00053a55 it holds psi, a pressure or modulus in pounds-force a square inch as the
+  subgrade's resilient modulus the AASHTO 1993 equation takes, converted to Pa by 6894.757293168.
+  It enters because the same omissions file leaves the equation's two FHWA baseline moduli out
+  for "unit 'psi' has no engine unit", and the thickness draft now asks the corpus to map it too.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 00053a55.
+  The pinned pack at 9db9476c predates it; with in and psi both mapped one of the nine parameters
+  the omissions file lists would stay out, the design-ESAL node's N(t0), for its open standing.
+  [inference]
 properties:
   schema_pointer: /$defs/unit
 links:

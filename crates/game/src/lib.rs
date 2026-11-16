@@ -7785,6 +7785,63 @@ mod tests {
     }
 
     #[test]
+    fn the_subgrade_modulus_is_read_in_psi_and_picked_from_the_pack_the_day_it_carries_one() {
+        let root = pack::repo_root().expect("repo root");
+        let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
+        let (_, mut defaults) = traffic_design(&root).expect("defaults");
+        let id = "pavement-subgrade-resilient-modulus-psi";
+        let (_, as_default) = binding::game_pavement(&ci, &defaults).expect("design");
+        assert_eq!(as_default.mr_psi, 7500.0);
+        fn aashto(ci: &mut pack::Pack) -> &mut pack::model::ParameterSet {
+            ci.models
+                .iter_mut()
+                .find(|m| m.node == binding::AASHTO_93_NODE)
+                .expect("AASHTO")
+                .parameter_sets
+                .iter_mut()
+                .find(|s| s.get("mr_coefficient").is_some())
+                .expect("the equation's set")
+        }
+        fn entry<'a>(defaults: &'a mut pack::defaults::ChoicesFile, id: &str) -> &'a mut pack::defaults::Choice {
+            defaults.entries.iter_mut().find(|c| c.id == id).expect("entry")
+        }
+        // A default in another unit, or in none, is refused before any pack modulus exists.
+        entry(&mut defaults, id).unit = Some(pack::units::Unit::PerInch);
+        let e = binding::game_pavement(&ci, &defaults).expect_err("per inch");
+        assert!(e.contains("is in 1/in") && e.contains("takes M_R in psi"), "{e}");
+        entry(&mut defaults, id).unit = None;
+        let e = binding::game_pavement(&ci, &defaults).expect_err("no unit");
+        assert!(e.contains("with no unit"), "{e}");
+        entry(&mut defaults, id).unit = Some(pack::units::Unit::Psi);
+        // The pack carries FHWA's two moduli as the sibling's generator would name them.
+        let template = aashto(&mut ci).get("mr_coefficient").unwrap().clone();
+        for (name, psi) in [("m_r_silty_clay", 7500.0), ("m_r_soft_clay", 3800.0)] {
+            let mut p = template.clone();
+            p.name = name.into();
+            p.value = Some(psi);
+            p.unit = pack::units::Unit::Psi;
+            aashto(&mut ci).parameters.push(p);
+        }
+        let e = binding::game_pavement(&ci, &defaults).expect_err("figure beside the pack's");
+        assert!(e.contains("carries moduli [\"m_r_silty_clay\", \"m_r_soft_clay\"]") && e.contains("must name one of them"), "{e}");
+        entry(&mut defaults, id).value = toml::Value::String("m_r_silty_clay".into());
+        let (_, from_pack) = binding::game_pavement(&ci, &defaults).expect("picked");
+        assert_eq!(from_pack.mr_psi, as_default.mr_psi);
+        entry(&mut defaults, id).value = toml::Value::String("m_r_soft_clay".into());
+        let (_, soft) = binding::game_pavement(&ci, &defaults).expect("soft");
+        assert!((soft.mr_psi - 3800.0).abs() < 1e-9, "{}", soft.mr_psi);
+        // A weaker subgrade needs a thicker pavement for the same traffic.
+        assert!(soft.pavement(500.0).structure.sn > as_default.pavement(500.0).structure.sn);
+        entry(&mut defaults, id).value = toml::Value::String("m_r_granite".into());
+        let e = binding::game_pavement(&ci, &defaults).expect_err("not carried");
+        assert!(e.contains("names m_r_granite") && e.contains("carries moduli"), "{e}");
+        entry(&mut defaults, id).value = toml::Value::String("m_r_soft_clay".into());
+        aashto(&mut ci).parameters.iter_mut().find(|p| p.name == "m_r_soft_clay").unwrap().unit = pack::units::Unit::PerInch;
+        let e = binding::game_pavement(&ci, &defaults).expect_err("per inch in the pack");
+        assert!(e.contains("/m_r_soft_clay is in 1/in"), "{e}");
+    }
+
+    #[test]
     fn each_street_is_resurfaced_near_its_design_period_and_none_is_reconstructed() {
         let root = pack::repo_root().expect("repo root");
         let g = Game::load(&root).expect("starter city");

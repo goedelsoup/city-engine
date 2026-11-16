@@ -1647,3 +1647,14 @@ table pushed in pack::units::Unit::Inch at the defaults' inch values reads a Her
 to the defaults' rule; and the last band set to Unit::PerInch refuses with
 "df_flexible_over_7000000_esal is in 1/in". ThicknessDefaults::load is unchanged. The crate's
 tests pass in release.
+
+Re-read at 3a74251f. A new test,
+the_subgrade_modulus_is_read_in_psi_and_picked_from_the_pack_the_day_it_carries_one, loads the
+pack and the defaults, holds mr_psi 7500 as they stand, sets the entry's unit to PerInch and to
+none and holds the two refusals ("is in 1/in" with "takes M_R in psi"; "with no unit"), pushes
+m_r_silty_clay 7500 and m_r_soft_clay 3800 in Unit::Psi into the set carrying mr_coefficient
+(clones of that parameter renamed), holds the figure refused naming both and "must name one of
+them", the entry as the string m_r_silty_clay reading 7500, m_r_soft_clay reading 3800 with a
+larger structural number at 500 ESALs a day, m_r_granite refused naming the two carried, and
+the soft clay turned to PerInch refused "/m_r_soft_clay is in 1/in". The crate's tests pass in
+release.

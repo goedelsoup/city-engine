@@ -419,6 +419,15 @@ description: |
   same rule from it as from the defaults; one band alone refuses naming the five missing, the
   table beside the defaults refuses naming the entries to delete, and a band in 1/in refuses by
   name. [verified] Source: [the game crate](../../catalog/ce-game.md) at c06c2a4a.
+  From 3a74251f a test holds that the subgrade is read in psi, 7500 as the default stands, and
+  picked from the pack the day it carries one: the entry in 1/in refuses "is in 1/in" and "takes
+  M_R in psi", with no unit "with no unit"; the two FHWA moduli pushed into the AASHTO set in
+  psi, a figure refuses naming them, "m_r_silty_clay" reads 7500 and "m_r_soft_clay" 3800 with a
+  larger structural number at 500 ESALs a day, "m_r_granite" refuses naming the moduli carried,
+  and the soft clay set to 1/in refuses by set id and name. The street-design probe takes a
+  modulus in psi as its second argument and prints the subgrade it designs on (see
+  [the probe](../../catalog/ce-street-design-probe.md)). [verified] Source:
+  [the game crate](../../catalog/ce-game.md) at 3a74251f.
 properties:
   crate: game
   source_path: crates/game

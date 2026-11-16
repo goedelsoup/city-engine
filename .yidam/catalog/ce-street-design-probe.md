@@ -46,3 +46,14 @@ Read again at 6864e01c, with the design period the pack's 15 years in place of 2
 run from 0.2560 to 3.0687 million, quartiles 0.6175, 1.0491 and 1.6154, and structural numbers
 from 2.2227 to 3.3580, quartiles 2.5743, 2.8112 and 3.0200, against 2.3322 to 3.5202 at 20
 years. The weekday ESALs are unchanged.
+
+Read again at 3a74251f. The example takes an optional second argument, the modulus in psi,
+set into the design's mr_psi, and its first line ends "on a {mr_psi} psi subgrade"; the rest of
+the output without it is as at c184440f. As the game designs, 15 years at growth 1 on 7500 psi:
+80 of 80 links carry ESALs in a day, from 226.1712 to 611.0786, quartiles 235.6246 / 310.4025 /
+406.3100; design ESALs 1.2383 to 3.3457 million, quartiles 1.2900 / 1.6995 / 2.2245; structural
+numbers 2.8897 to 3.4061, quartiles 2.9094 / 3.0455 / 3.1844. These differ from the 6864e01c
+reading above by the engine's changes between, the traveller and heavy share among them, not by
+this one [inference]. At `-- 15 3800`, the soft clay, the ESALs are the same and the structural
+numbers run 3.7454 to 4.3768, quartiles 3.7701 / 3.9397 / 4.1101, 0.86 to 0.97 above the 7500
+figures and under HERS's 4.5 floor.

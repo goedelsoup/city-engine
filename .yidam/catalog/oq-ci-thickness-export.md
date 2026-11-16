@@ -29,3 +29,17 @@ in psi stay out for a unit the engine does not ask for. Its engine evidence is t
 redesign probe's figures at 8ba96f4c and the game's test at c06c2a4a, which carries the six into
 the pack in `in` with the defaults deleted and reads the same rule, and refuses them per inch,
 one band alone, or beside the defaults.
+
+Re-read at 5c527a8e. Retitled to the inch and the psi, Table 4-9's thicknesses and the
+baseline moduli. Read against adds the AASHTO model node and its two m_r nodes; the status adds
+the psi-unit Extraction from c184440f and says the engine's half of both is done, psi in the
+schema from 00053a55 and the binding picking the modulus from the pack from 3a74251f. The
+opening counts eight parameters out for a unit and N(t0) as the one that would remain. "What the
+corpus already says" gains the two moduli, verified, psi, point, chosen, 7,500 silty clay and
+3,800 soft clay, the silty-clay node's open city subgrade, and that the equation takes log10 of
+M_R in psi. Ask 2 asks for "psi" in UNITS, exporting m_r_silty_clay and m_r_soft_clay, the
+engine's entry then reading value = "m_r_silty_clay" and its 7,500 going. What the psi would
+close: the figure in the subgrade entry and the modulus half of item 3; what not: a city's
+subgrade, open and absent, so the entry stays a default and nothing in play moves. The engine
+evidence adds the street-design probe at 3,800 psi, 3.75 to 4.38 median 3.94 against 2.89 to
+3.41 median 3.05, under HERS's floors, and the game's test carrying both moduli into the set.
