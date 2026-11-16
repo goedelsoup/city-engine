@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 23v / 0i / 0o | 2v / 0i / 0o | 143 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 24v / 0i / 0o | 2v / 0i / 0o | 149 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 76v / 7i / 0o | 9v / 0i / 0o | 409 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 77v / 7i / 0o | 9v / 0i / 0o | 421 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -49,12 +49,12 @@ Sorted by: kind, then alphabetically.
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 6v / 2i / 0o | — | 44 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 5v / 1i / 0o | — | 37 |
 | [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 23v / 0i / 0o | 3v / 0i / 0o | 113 |
-| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 31v / 2i / 0o | 4v / 0i / 0o | 151 |
+| [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 32v / 2i / 0o | 4v / 0i / 0o | 157 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 11v / 2i / 0o | 1v / 0i / 0o | 63 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 54v / 9i / 0o | 2v / 0i / 0o | 235 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 56v / 9i / 0o | 2v / 0i / 0o | 251 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
@@ -277,7 +277,7 @@ Sorted by: kind, then alphabetically.
 | [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost | 4 | 13v / 6i / 0o | 3v / 0i / 0o | 95 |
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 7 | 8v / 3i / 0o | 3v / 0i / 0o | 71 |
 | [property-tax-rate-cap.yml](engine-choice/property-tax-rate-cap.yml) | engine-choice | Property tax rate cap: Fort Worth's City Charter cap of $1.90 per $100, debt service included, a comparator | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 45 |
-| [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator | 8 | 6v / 1i / 0o | 4v / 0i / 0o | 64 |
+| [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator | 9 | 6v / 1i / 0o | 4v / 0i / 0o | 66 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: Dallas–Fort Worth's payroll jobs, 0.97% a year, compounded over a round | 5 | 9v / 6i / 0o | 3v / 0i / 0o | 67 |
 | [retail-floor-value.yml](engine-choice/retail-floor-value.yml) | engine-choice | Retail floor value: the Fort Worth retail appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |
@@ -304,6 +304,8 @@ Sorted by: kind, then alphabetically.
 | [street-build-cost.yml](engine-choice/street-build-cost.yml) | engine-choice | Street build cost: FDOT's U01 two-lane undivided arterial, shared over its two lanes | 4 | 3v / 2i / 0o | 3v / 0i / 0o | 41 |
 | [street-construction-days.yml](engine-choice/street-construction-days.yml) | engine-choice | Street construction days: a built street opens a game day after its works start | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
+| [street-paygo-per-lane-mile.yml](engine-choice/street-paygo-per-lane-mile.yml) | engine-choice | Street PAYGo ceiling a lane-mile: at most about $10,000 a lane-mile a year, the rate node's own inference, a comparator | 8 | 5v / 1i / 0o | 4v / 0i / 0o | 61 |
+| [street-paygo-rate.yml](engine-choice/street-paygo-rate.yml) | engine-choice | Street PAYGo rate: Fort Worth's 7.25-cent pay-as-you-go portion of its $0.6725, a comparator for the street line | 9 | 4v / 1i / 0o | 4v / 0i / 0o | 63 |
 | [transformer-initial-peak-load-triangle.yml](engine-choice/transformer-initial-peak-load-triangle.yml) | engine-choice | Transformer initial peak load: DOE's triangle, 50, 75 and 130 percent, the node's | 8 | 5v / 1i / 0o | 3v / 0i / 0o | 56 |
 | [transformer-load-cycle.yml](engine-choice/transformer-load-cycle.yml) | engine-choice | Transformer load cycle: steady, or the block's trip ends by hour | 9 | 5v / 3i / 0o | 4v / 0i / 0o | 74 |
 | [transformer-load-per-unit.yml](engine-choice/transformer-load-per-unit.yml) | engine-choice | Distribution transformer load: a steady 0.85 of rating | 6 | 6v / 1i / 0o | 3v / 0i / 0o | 54 |

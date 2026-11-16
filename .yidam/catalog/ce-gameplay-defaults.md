@@ -1023,3 +1023,13 @@ once the pack carries more than one ad-valorem rate, through game::DebtServiceDe
 printed by the viewer's budget readout and the debt service probe; neither is read by anything in
 play. ledger-borrowing-rate's gap now names the split and that no interest rate, term or debt
 stock stands behind it. check-spans holds 27 unexported spans in the file.
+
+Re-read at 387c9d91. Two entries follow property-tax-rate-cap, both unexported on
+revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml at tier inference: street-paygo-rate,
+0.0725 in "%", quoting the node's PAYGo sentence with its FY2025 read-back; and
+street-paygo-per-lane-mile, 10 in "thousands", quoting the node's ceiling sentence, "$10,000"
+being quotable as 10 thousand where "$48,903,276" and "$25,980,460" are not under the span rule,
+which is why the FY2023 transfer and street line stay in the draft. Both are read by
+binding::game_street_revenue through game::StreetRevenueDefaults::load and printed by the viewer's
+budget readout and the street revenue probe; neither is read by anything in play. check-spans
+holds 29 unexported spans in the file.

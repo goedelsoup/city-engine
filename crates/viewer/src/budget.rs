@@ -14,13 +14,17 @@
 //! ([`closes`]), and, once a budget year has closed, what the ledger paid on its debt over the
 //! latest one as a share of the property tax levy and as a rate per $100 of the taxable base,
 //! beside Fort Worth's debt service rate and the City Charter's cap read around
-//! civic-infrastructure's pack ([`DebtServiceDefaults`]), comparators and nothing in play. On a map the game saved, the ledger carries on
+//! civic-infrastructure's pack ([`DebtServiceDefaults`]), comparators and nothing in play. Under
+//! the carried totals it gives what the budget spends on its streets as a share of the levy and as
+//! a rate per $100 beside Fort Worth's PAYGo portion, what that portion would raise on the city's
+//! base, and the spending a lane-mile beside the most the portion could put on one, read around
+//! the same pack ([`StreetRevenueDefaults`]), comparators too. On a map the game saved, the ledger carries on
 //! from what it had booked when it was saved.
 
 use bevy::prelude::*;
 use game::{
     by_price_year, carried, BorrowingDefaults, BudgetDefaults, BudgetLine, DebtServiceDefaults, Game, Ledger, LedgerDefaults, PriceCarry,
-    Side, StreetBuildingDefaults,
+    Side, StreetBuildingDefaults, StreetRevenueDefaults,
 };
 
 use crate::City;
@@ -33,6 +37,7 @@ pub struct Budget {
     defaults: BudgetDefaults,
     carry: PriceCarry,
     debt: DebtServiceDefaults,
+    streets: StreetRevenueDefaults,
     pub lines: Vec<BudgetLine>,
     /// The city's dwellings, its workers, its links and the cordon's charge when the lines were
     /// worked out.
@@ -63,7 +68,15 @@ impl Budget {
         let mut ledger = Ledger::new(lines.clone(), &b, &d);
         ledger.borrow(BorrowingDefaults::load(root)?);
         game.open_ledger(ledger);
-        Ok(Budget { defaults, carry: PriceCarry::load(root)?, debt: DebtServiceDefaults::load(root)?, lines, held: held(game), on: false })
+        Ok(Budget {
+            defaults,
+            carry: PriceCarry::load(root)?,
+            debt: DebtServiceDefaults::load(root)?,
+            streets: StreetRevenueDefaults::load(root)?,
+            lines,
+            held: held(game),
+            on: false,
+        })
     }
 
     /// Works the lines out again if `game`'s dwellings, workers, links or cordon charge have
@@ -100,6 +113,23 @@ impl Budget {
                 "\n  all carried into {to} dollars by {by}, the game's choice, not the corpus's: spends {:.1}, takes {:.1}{note}",
                 spends / 1e3,
                 takes / 1e3
+            ));
+        }
+        let r = &self.streets.rates;
+        if let Some(y) = self.streets.read(&self.lines, game.lane_metres().iter().sum()) {
+            let lane_miles = y.lane_metres / 1609.344;
+            s.push_str(&format!(
+                "\n  streets: {:.1} a year carried, {:.1}% of a levy of {:.1}, {:.4} per $100 of the taxable base beside Fort Worth's PAYGo portion {:.4} of {:.4}, read around the pack, which would raise {:.1} on the city's base; {:.2} a lane-mile over {:.1} lane-miles, beside at most {:.1} a lane-mile if all of the portion went to streets",
+                y.streets / 1e3,
+                100.0 * y.share_of_levy(),
+                y.levy / 1e3,
+                100.0 * y.as_rate(r.levy),
+                100.0 * r.paygo,
+                100.0 * r.levy,
+                y.portion_raises(r.paygo_share()) / 1e3,
+                y.streets / 1e3 / lane_miles,
+                lane_miles,
+                r.per_lane_mile / 1e3
             ));
         }
         if let Some(l) = game.ledger() {
@@ -211,6 +241,11 @@ mod tests {
             "{text}"
         );
         assert!(text.contains("the Charter's cap 1.90"), "{text}");
+        assert!(
+            text.contains("beside Fort Worth's PAYGo portion 0.0725 of 0.6725, read around the pack")
+                && text.contains("beside at most 10.0 a lane-mile"),
+            "{text}"
+        );
         budget.refresh(&mut game);
         assert_eq!(budget.lines[3].a_year, tax);
         crate::price::Prices::load(&root, &mut game).expect("prices").develop(&mut game);

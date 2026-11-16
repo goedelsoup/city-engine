@@ -219,6 +219,22 @@ description: |
   question](../../catalog/oq-ci-debt-service.md) asks for the split as lines, an interest rate
   and term, the debt stock the $0.1475 services and any limit on the debt; nothing is written to
   the sibling. [verified] Source: the draft at 8b46d5db.
+  **Read around the pack at 387c9d91.** The same rate node holds the 7.25-cent pay-as-you-go
+  portion of the rate, dedicated to street maintenance and other capital needs, at verified for
+  FY2026 and at inference for FY2025, and its own inference that spread over the lane-miles the
+  city maintained the portion could put at most about $10,000 a lane-mile a year on streets; the
+  pack notes that the portion is not carried as a line, and what share of it goes to streets is
+  open in the node. The engine reads [the portion](../engine-choice/street-paygo-rate.yml) and
+  [the ceiling](../engine-choice/street-paygo-per-lane-mile.yml) around the pack as gameplay
+  defaults of gap unexported, comparators the street improvements line is set beside and the game
+  plays nothing by, refused with the same rule as the split; the node's FY2023 PAYGo transfer and
+  Contract Street Maintenance line carry thousands separators the span rule cannot quote and are
+  read by nothing. [verified] Source: [the rate node](../../catalog/ci-fort-worth-property-tax-rate-2025.md)
+  read at the pin, [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 387c9d91. [The revenue draft](../../catalog/oq-ci-revenue.md)
+  is followed up with three questions: the portion as a line, what it spent on streets with the
+  lane-miles maintained, and the street rental fees as instruments. [verified] Source: the draft
+  at 9df90229.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

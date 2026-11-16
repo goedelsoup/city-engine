@@ -29,3 +29,17 @@ exports the node as one ad-valorem revenue of 0.6725 USD/100 USD whose source no
 "$0.5250 general operating and $0.1475 debt service. The 7.25-cent PAYGo portion is not carried
 as a line." Its figures are civic-infrastructure's claims; this corpus cites them only for what
 the engine reads around the pack.
+
+Re-read at the same pin for the streets' share, at city-engine 387c9d91. The node also holds, as
+verified, "the portion of the tax rate dedicated to PAYGo remained at 7.25 cents ($0.0725 per
+$100 of assessed value) to continue providing funding for street maintenance and other capital
+needs" in FY2026 (p. 18), and as inference from "remained" that it was 7.25 cents in FY2025; as
+inference, that at FY2025's taxable value of $121.9 billion the portion is about $88 million a
+year before collection losses, and spread over the 8,622 lane-miles the city maintained in FY2025
+(Table 30, p. 239, verified) "at most about $10,000 a lane-mile a year, and only if all of it went
+to streets, which the ACFR does not say"; as open, what share goes to streets; and as verified,
+that in FY2023 the General Fund transferred $48,903,276 to the General Capital Fund as PAYGo and
+the capital appropriation carried Contract Street Maintenance at $25,980,460, FY2023 dollars
+under a 71.25-cent rate, the street line drawing on the transfer at inference. Its rate_basis
+says the portion is stated for FY2026 and read back to FY2025 at inference. The engine reads the
+portion and the ceiling around the pack; the FY2023 figures it does not read.

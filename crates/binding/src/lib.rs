@@ -1728,33 +1728,8 @@ impl DebtServiceRates {
 /// and the cap be at or above it. Refused the day the pack carries more than one ad-valorem
 /// rate, the split then being the pack's to export as lines.
 pub fn game_debt_service_rates(civic: &Pack, defaults: &ChoicesFile) -> Result<DebtServiceRates, String> {
-    let rates: Vec<_> = civic.revenues.iter().filter(|r| r.component == pack::Component::AdValorem).collect();
-    let [rate] = rates[..] else {
-        return Err(format!(
-            "the pack has {} ad-valorem rates; delete property-tax-rate-split and property-tax-rate-cap from gameplay-defaults.toml and read the split from them",
-            rates.len()
-        ));
-    };
-    if rate.node != PROPERTY_TAX_RATE_NODE {
-        return Err(format!(
-            "the pack's ad-valorem rate is {}'s, not {PROPERTY_TAX_RATE_NODE}'s, which property-tax-rate-split is read around",
-            rate.node
-        ));
-    }
-    let levy = rate.unit.to_si(rate.value.ok_or_else(|| format!("{} has no single value", rate.node))?);
-    let read = |id: &str, node: &str| -> Result<(&pack::defaults::Choice, Tier), String> {
-        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-        if c.gap_kind != pack::defaults::GapKind::Unexported || c.omitted_node.as_deref() != Some(node) {
-            return Err(format!("{id} must be a gap of kind Unexported on {node}"));
-        }
-        let (Some(_), Some(tier)) = (&c.span, c.tier) else {
-            return Err(format!("{id} must quote the span it is read from, with its tier"));
-        };
-        if c.unit != Some(Unit::Percent) {
-            return Err(format!("{id} must be in %, dollars per $100 of value"));
-        }
-        Ok((c, tier))
-    };
+    let (rate, levy) = the_ad_valorem_rate(civic, "property-tax-rate-split and property-tax-rate-cap", "the split")?;
+    let read = |id: &str, node: &str| read_around(defaults, id, node, Unit::Percent, "%, dollars per $100 of value");
     let (split, split_tier) = read("property-tax-rate-split", PROPERTY_TAX_RATE_NODE)?;
     let [operating, debt_service] = match split.as_f64s().as_deref() {
         Some(&[o, d]) if o > 0.0 && d >= 0.0 => [o, d].map(|v| Unit::Percent.to_si(v)),
@@ -1783,6 +1758,109 @@ pub fn game_debt_service_rates(civic: &Pack, defaults: &ChoicesFile) -> Result<D
         nodes: [PROPERTY_TAX_RATE_NODE.to_owned(), PROPERTY_TAX_INSTRUMENT_NODE.to_owned()],
         tier: split_tier.max(cap_tier),
     })
+}
+
+/// The pack's one ad-valorem rate, which must be [`PROPERTY_TAX_RATE_NODE`]'s, with its value as
+/// dollars per dollar of assessed value; refused the day the pack carries more than one, naming
+/// the gameplay defaults `delete` to drop and `what` the pack would then export in their place.
+fn the_ad_valorem_rate<'a>(civic: &'a Pack, delete: &str, what: &str) -> Result<(&'a pack::Revenue, f64), String> {
+    let rates: Vec<_> = civic.revenues.iter().filter(|r| r.component == pack::Component::AdValorem).collect();
+    let [rate] = rates[..] else {
+        return Err(format!(
+            "the pack has {} ad-valorem rates; delete {delete} from gameplay-defaults.toml and read {what} from them",
+            rates.len()
+        ));
+    };
+    if rate.node != PROPERTY_TAX_RATE_NODE {
+        return Err(format!(
+            "the pack's ad-valorem rate is {}'s, not {PROPERTY_TAX_RATE_NODE}'s, which {delete} are read around",
+            rate.node
+        ));
+    }
+    let levy = rate.unit.to_si(rate.value.ok_or_else(|| format!("{} has no single value", rate.node))?);
+    Ok((rate, levy))
+}
+
+/// Gameplay default `id` as a value read around a pack from `node`: a gap of kind unexported on
+/// that node, quoting its span with its tier, in `unit`, described as `as_`; the choice and its
+/// tier.
+fn read_around<'a>(
+    defaults: &'a ChoicesFile,
+    id: &str,
+    node: &str,
+    unit: Unit,
+    as_: &str,
+) -> Result<(&'a pack::defaults::Choice, Tier), String> {
+    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+    if c.gap_kind != pack::defaults::GapKind::Unexported || c.omitted_node.as_deref() != Some(node) {
+        return Err(format!("{id} must be a gap of kind Unexported on {node}"));
+    }
+    let (Some(_), Some(tier)) = (&c.span, c.tier) else {
+        return Err(format!("{id} must quote the span it is read from, with its tier"));
+    };
+    if c.unit != Some(unit) {
+        return Err(format!("{id} must be in {as_}"));
+    }
+    Ok((c, tier))
+}
+
+/// Fort Worth's pay-as-you-go portion of its property tax rate and the most that portion could
+/// put on a lane-mile of street, read around civic-infrastructure's pack as comparators for what
+/// the city's budget spends on its streets beside its levy: the levied rate as the pack exports
+/// it and the PAYGo portion dedicated to street maintenance and other capital needs (gameplay
+/// default `street-paygo-rate`, read around the pack from [`PROPERTY_TAX_RATE_NODE`]), each as
+/// dollars per dollar of assessed value; what the portion could spend on a lane-mile a year at
+/// most, dollars, reached only if all of it went to streets (`street-paygo-per-lane-mile`, the
+/// same node); the node and the lower of the two defaults' tiers. Read by nothing in play.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StreetRevenueRates {
+    pub levy: f64,
+    pub paygo: f64,
+    pub per_lane_mile: f64,
+    pub node: String,
+    pub tier: Tier,
+}
+
+impl StreetRevenueRates {
+    /// The PAYGo portion's share of the levied rate.
+    pub fn paygo_share(&self) -> f64 {
+        self.paygo / self.levy
+    }
+
+    /// The ceiling a lane-metre a year, dollars.
+    pub fn per_lane_metre(&self) -> f64 {
+        self.per_lane_mile / Unit::Mile.to_si(1.0)
+    }
+}
+
+/// Fort Worth's PAYGo portion and its ceiling a lane-mile, read around civic-infrastructure's
+/// pack: the pack's one ad-valorem rate, which must be [`PROPERTY_TAX_RATE_NODE`]'s, and the two
+/// gameplay defaults, each a gap of kind unexported on that node with its span and tier, the
+/// portion in percent, a rate per $100 being a percent of the value, and below the pack's rate,
+/// the ceiling in thousands of dollars and above nothing. Refused the day the pack carries more
+/// than one ad-valorem rate, the portion then being the pack's to export as a line.
+pub fn game_street_revenue(civic: &Pack, defaults: &ChoicesFile) -> Result<StreetRevenueRates, String> {
+    let (rate, levy) = the_ad_valorem_rate(civic, "street-paygo-rate and street-paygo-per-lane-mile", "the portion")?;
+    let (paygo, paygo_tier) =
+        read_around(defaults, "street-paygo-rate", PROPERTY_TAX_RATE_NODE, Unit::Percent, "%, dollars per $100 of value")?;
+    let paygo = paygo
+        .as_f64()
+        .map(|v| Unit::Percent.to_si(v))
+        .filter(|v| *v > 0.0 && *v < levy)
+        .ok_or_else(|| format!("street-paygo-rate must be a portion of the pack's {:.4} per $100, above nothing", 100.0 * levy))?;
+    let (ceiling, ceiling_tier) = read_around(
+        defaults,
+        "street-paygo-per-lane-mile",
+        PROPERTY_TAX_RATE_NODE,
+        Unit::Thousands,
+        "thousands, of dollars a lane-mile a year",
+    )?;
+    let per_lane_mile = ceiling
+        .as_f64()
+        .map(|v| Unit::Thousands.to_si(v))
+        .filter(|v| *v > 0.0)
+        .ok_or_else(|| "street-paygo-per-lane-mile must be above nothing".to_owned())?;
+    Ok(StreetRevenueRates { levy, paygo, per_lane_mile, node: rate.node.clone(), tier: paygo_tier.max(ceiling_tier) })
 }
 
 /// The value a dwelling, in dollars of its year, of the line of urban-land-markets' pack whose

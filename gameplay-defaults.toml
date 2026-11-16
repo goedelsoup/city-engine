@@ -886,6 +886,34 @@ rationale = "The City Charter's cap on the whole rate, debt service included, in
 used_by = "binding::game_debt_service_rates, refused with property-tax-rate-split, through game::DebtServiceDefaults::load; the viewer's budget readout and the debt service probe print it."
 
 [[entry]]
+id = "street-paygo-rate"
+not_a_corpus_claim = true
+value = 0.0725
+unit = "%"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml"
+span = "Of the rate, \"the portion of the tax rate dedicated to PAYGo remained at 7.25 cents ($0.0725 per $100 of assessed value) to continue providing funding for street maintenance and other capital needs\" in FY2026 (p. 18) [verified]. That it was also 7.25 cents in FY2025 is [inference] from \"remained\"."
+tier = "inference"
+gap = "civic-infrastructure's pack exports Fort Worth's fiscal 2025 rate of $0.6725 per $100 as one ad-valorem line and notes that the 7.25-cent PAYGo portion is not carried as a line; the rate node holds the portion at verified for FY2026 and reads it back to FY2025 at inference, and the pack's revenue section has no field for a portion of a rate. What share of the portion goes to streets is open in the node and is not read."
+rationale = "Fort Worth's pay-as-you-go portion of its property tax rate, dedicated to street maintenance and other capital needs, in dollars per $100 of assessed value, a percent of it, at the lower of the node's two tiers: a comparator, read by nothing in play. The game's budget spends on its streets what HERS-ST's costs say their resurfacing and reconstruction take a year and levies the pack's whole rate; the budget readout and the street revenue probe give the street line as a share of the levy and as a rate per $100 of the taxable base beside the 0.0725, and what the portion would raise on the city's base beside what the streets spend, so a player can see whether a city that funded its streets as Fort Worth earmarks them would cover what the engine's streets cost. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the portion as a line."
+used_by = "binding::game_street_revenue, refused with street-paygo-per-lane-mile, through game::StreetRevenueDefaults::load; the viewer's budget readout and the street revenue probe print it."
+
+[[entry]]
+id = "street-paygo-per-lane-mile"
+not_a_corpus_claim = true
+value = 10
+unit = "thousands"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml"
+span = "Spread over the 8,622 lane-miles the city maintained in FY2025 (Table 30, p. 239) [verified], that is at most about $10,000 a lane-mile a year, and only if all of it went to streets, which the ACFR does not say [inference]."
+tier = "inference"
+gap = "civic-infrastructure's rate node spreads what the PAYGo portion raises on FY2025's taxable value over the lane-miles Fort Worth maintained, at inference, as a ceiling on what the portion could put on a lane-mile a year; the pack exports the rate and neither the taxable value, the lane-miles nor the ceiling, and the engine's schema has no unit for dollars a lane-mile a year among its defaults, so it is held in thousands of dollars."
+rationale = "The most Fort Worth's PAYGo portion could spend on a lane-mile of street a year, about $10,000, held as 10 thousand dollars, reached only if all of the portion went to streets: a comparator, read by nothing in play. The budget readout and the street revenue probe give what the game's budget spends on its streets a lane-mile a year, HERS-ST's 2002 costs carried into 2025 dollars over the lanes the city has, beside it, so a player can see whether the engine's streets cost more or less a lane-mile than the ceiling a city's earmark could carry. The figure is the node's own arithmetic and its own inference, and reading it around the pack is the engine's doing; the entry stands until the pack carries the portion, when the engine could do the arithmetic itself."
+used_by = "binding::game_street_revenue, refused with street-paygo-rate, through game::StreetRevenueDefaults::load; the viewer's budget readout and the street revenue probe print it."
+
+[[entry]]
 id = "ledger-price-index"
 not_a_corpus_claim = true
 value = "price-index/bls-cpi-u-us-city-average-annual-average.yml"

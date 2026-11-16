@@ -643,6 +643,19 @@ city levies the whole rate and repays with its whole surplus, so with the ring b
 service is 107.9% of the levy a year, 0.7255 per $100 against Fort Worth's 0.1475, and spending
 and service together would take 0.85 per $100 under the cap; at Fort Worth's share of the levy
 the ring would take 58.8 budget years to pay down at 4% (`--example debt-service-probe`).
+The same pack's rate node holds the 7.25-cent pay-as-you-go portion of the rate that Fort Worth
+dedicates to street maintenance and other capital needs, and its own ceiling of about $10,000 a
+lane-mile a year if all of it went to streets; both are read around the pack as gameplay defaults
+the binding refuses the day the pack carries the portion, and the budget readout sets the street
+improvements line beside them: as founded the streets take 16.2% of the levy, 0.1090 per $100 of
+the taxable base against the portion's 0.0725, and 22.5 thousand a lane-mile against the ceiling's
+10.0; with the ring open, 11.4%, 0.0769 and 11.1 thousand over 29.5 lane-miles, the ring drawing
+load off the grid's arterials, and the portion would raise 309.6 thousand a year on the city's
+base against the 328.3 the streets then spend, with the ring's 14,172.7 of capital 45.8 years of
+its take. Comparators, played by nothing (`--example street-revenue-probe`). That probe also reads
+the budget with the ring's works started and not yet open, when each street they meet keeps one
+through lane fewer each way and the ring is not laid; the borrowing and debt service figures above
+read it in that state, which the street line shows as 376.7 thousand against 328.3 once open.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1837,7 +1850,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**321 nodes** · 19 open · 317 sources · claims 2530v / 1074i / 39o · edges 751v / 22i / 0o · genesis 2026-10-18
+**323 nodes** · 19 open · 318 sources · claims 2544v / 1076i / 39o · edges 759v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts
