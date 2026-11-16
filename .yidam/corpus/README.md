@@ -20,10 +20,10 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 28v / 0i / 0o | 2v / 0i / 0o | 177 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 29v / 0i / 0o | 2v / 0i / 0o | 186 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 81v / 7i / 0o | 9v / 0i / 0o | 458 |
-| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 82v / 7i / 0o | 9v / 0i / 0o | 463 |
+| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 47 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 18v / 4i / 0o | 2v / 0i / 0o | 110 |
@@ -53,8 +53,8 @@ Sorted by: kind, then alphabetically.
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 12v / 3i / 0o | 1v / 0i / 0o | 71 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 63v / 9i / 0o | 2v / 0i / 0o | 315 |
+| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 13v / 4i / 0o | 1v / 0i / 0o | 79 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 64v / 9i / 0o | 2v / 0i / 0o | 329 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
@@ -265,12 +265,12 @@ Sorted by: kind, then alphabetically.
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-esal-per-heavy-vehicle.yml](engine-choice/pavement-esal-per-heavy-vehicle.yml) | engine-choice | Pavement ESALs per heavy vehicle: 1 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-hers-functional-class.yml](engine-choice/pavement-hers-functional-class.yml) | engine-choice | HERS functional class: urban collector | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 37 |
-| [pavement-hers-thickness-over-7000000-esal.yml](engine-choice/pavement-hers-thickness-over-7000000-esal.yml) | engine-choice | HERS thickness after improvement, over 7,000,000 ESALs: 5.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-hers-thickness-to-150000-esal.yml](engine-choice/pavement-hers-thickness-to-150000-esal.yml) | engine-choice | HERS thickness after improvement, 50,001 to 150,000 ESALs: 2.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-hers-thickness-to-2000000-esal.yml](engine-choice/pavement-hers-thickness-to-2000000-esal.yml) | engine-choice | HERS thickness after improvement, 500,001 to 2,000,000 ESALs: 4.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-hers-thickness-to-50000-esal.yml](engine-choice/pavement-hers-thickness-to-50000-esal.yml) | engine-choice | HERS thickness after improvement, up to 50,000 ESALs: 1.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-hers-thickness-to-500000-esal.yml](engine-choice/pavement-hers-thickness-to-500000-esal.yml) | engine-choice | HERS thickness after improvement, 150,001 to 500,000 ESALs: 3.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
-| [pavement-hers-thickness-to-7000000-esal.yml](engine-choice/pavement-hers-thickness-to-7000000-esal.yml) | engine-choice | HERS thickness after improvement, 2,000,001 to 7,000,000 ESALs: 5.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 49 |
+| [pavement-hers-thickness-over-7000000-esal.yml](engine-choice/pavement-hers-thickness-over-7000000-esal.yml) | engine-choice | HERS thickness after improvement, over 7,000,000 ESALs: 5.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 52 |
+| [pavement-hers-thickness-to-150000-esal.yml](engine-choice/pavement-hers-thickness-to-150000-esal.yml) | engine-choice | HERS thickness after improvement, 50,001 to 150,000 ESALs: 2.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 52 |
+| [pavement-hers-thickness-to-2000000-esal.yml](engine-choice/pavement-hers-thickness-to-2000000-esal.yml) | engine-choice | HERS thickness after improvement, 500,001 to 2,000,000 ESALs: 4.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 52 |
+| [pavement-hers-thickness-to-50000-esal.yml](engine-choice/pavement-hers-thickness-to-50000-esal.yml) | engine-choice | HERS thickness after improvement, up to 50,000 ESALs: 1.5 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 52 |
+| [pavement-hers-thickness-to-500000-esal.yml](engine-choice/pavement-hers-thickness-to-500000-esal.yml) | engine-choice | HERS thickness after improvement, 150,001 to 500,000 ESALs: 3.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 52 |
+| [pavement-hers-thickness-to-7000000-esal.yml](engine-choice/pavement-hers-thickness-to-7000000-esal.yml) | engine-choice | HERS thickness after improvement, 2,000,001 to 7,000,000 ESALs: 5.0 in | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 52 |
 | [pavement-improvement-period-years.yml](engine-choice/pavement-improvement-period-years.yml) | engine-choice | Pavement improvement period: 1 year | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: the pack's 0 at 50 percent | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 48 |
