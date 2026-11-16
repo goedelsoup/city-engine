@@ -51,7 +51,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use binding::KerbSplit;
+pub use binding::{KerbSplit, LoadCycle, PeakDraw};
 pub use city::{
     BlockDesignDensity, BlockSize, Control, Crossing, Demand, DesignDensity, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment,
     StarterCity, Street, StreetLimits,
@@ -113,6 +113,14 @@ const WATER_SEED: u64 = 1;
 
 /// Seeds the draws of each transformer's loss ratio.
 const POWER_SEED: u64 = 1;
+/// The seed each transformer's oil time constant is drawn from, a stream of its own so the loss
+/// ratios' draws do not move.
+const POWER_OIL_SEED: u64 = 2;
+/// The seed each transformer's founding peak is drawn from under `doe-triangle`, a stream of
+/// its own so neither of the other two moves.
+const POWER_PEAK_SEED: u64 = 3;
+/// How many minutes a transformer's day is stepped by.
+const TRANSFORMER_STEP: f64 = 60.0;
 
 /// A Julian year, s, as the packs' `yr`.
 const YEAR: f64 = 365.25 * 86_400.0;
@@ -1416,11 +1424,15 @@ impl Booked {
 }
 
 /// How the game's distribution transformers age: IEEE C57.91 from civic-infrastructure's pack,
-/// each transformer at a steady load per unit of rating at the pack's reference ambient, rated
-/// for `load` at the trip ends it served as the city was founded and loaded by those it serves
-/// now (gameplay defaults `transformer-load-per-unit` and `transformer-load-share`), and with its
-/// own loss ratio drawn uniformly over the pack's range (`transformer-loss-ratio-draw`).
-#[derive(Debug, Clone)]
+/// each transformer at the pack's reference ambient, rated for `load` (or its own draw from
+/// DOE's triangle under `peak_draw`) at the trip ends it served as the city was founded and
+/// loaded by those it serves now (gameplay defaults `transformer-load-per-unit`,
+/// `transformer-peak-load-draw` and `transformer-load-share`), its day steady at that load or
+/// shaped by its block's trip ends hour by hour (`transformer-load-cycle`), and with its own
+/// loss ratio and oil time constant drawn uniformly over the pack's ranges
+/// (`transformer-loss-ratio-draw`, `transformer-oil-time-constant-draw`). The three figures
+/// read around the pack from civic-infrastructure's peak-load node ride along for the probes.
+#[derive(Debug, Clone, PartialEq)]
 pub struct PowerDefaults {
     /// The aging set's id and the rated set's.
     pub sets: [String; 2],
@@ -1428,9 +1440,27 @@ pub struct PowerDefaults {
     pub aging: Aging,
     /// The range a transformer's loss ratio is drawn over.
     pub r: (f64, f64),
-    /// The steady load, per unit of rating, that a transformer serving any trip ends carries as
-    /// the city was founded.
+    /// The range a transformer's rated top-oil time constant is drawn over, s.
+    pub tau_oil: (f64, f64),
+    /// The winding time constant, s.
+    pub tau_winding: f64,
+    /// The peak load, per unit of rating, that a transformer serving any trip ends carries as
+    /// the city was founded under [`PeakDraw::Median`]: all day under [`LoadCycle::Steady`],
+    /// in its block's busiest founding hour under [`LoadCycle::TripEndsByHour`].
     pub load: f64,
+    pub cycle: LoadCycle,
+    pub peak_draw: PeakDraw,
+    /// DOE's first-year peak loading as a triangle's minimum, apex and maximum, per unit of
+    /// rating.
+    pub triangle: [f64; 3],
+    /// DOE's annual per-unit loads' range, per unit of rating: a comparator, read by nothing in
+    /// play.
+    pub per_unit_load: (f64, f64),
+    /// Dominion's measured mode of peak load per unit of nameplate: a comparator.
+    pub measured_peak_mode: f64,
+    /// The node the three figures are read from, and the weakest tier among them.
+    pub node: String,
+    pub tier: pack::Tier,
 }
 
 impl PowerDefaults {
@@ -1439,8 +1469,23 @@ impl PowerDefaults {
     pub fn load(root: &Path) -> Result<Self, String> {
         let (_, defaults) = traffic_design(root)?;
         let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
-        let (sets, thermal, aging, r, load) = binding::game_transformers(&ci, &defaults)?;
-        Ok(PowerDefaults { sets, thermal, aging, r, load })
+        let t = binding::game_transformers(&ci, &defaults)?;
+        Ok(PowerDefaults {
+            sets: t.sets,
+            thermal: t.thermal,
+            aging: t.aging,
+            r: t.r,
+            tau_oil: t.tau_oil,
+            tau_winding: t.tau_winding,
+            load: t.load,
+            cycle: t.cycle,
+            peak_draw: t.peak_draw,
+            triangle: t.triangle,
+            per_unit_load: t.per_unit_load,
+            measured_peak_mode: t.measured_peak_mode,
+            node: t.node,
+            tier: t.tier,
+        })
     }
 }
 
@@ -1449,28 +1494,57 @@ impl PowerDefaults {
 pub struct Transformer {
     /// The block's links, the lower id first.
     pub links: [LinkId; 2],
-    /// Its steady load, per unit of rating.
+    /// Its load in its busiest hour, per unit of rating: its steady load when `shape` is none.
     pub load: f64,
     /// Its load loss over its no-load loss.
     pub r: f64,
+    /// Its rated top-oil time constant, s.
+    pub tau_oil: f64,
+    /// Its winding time constant, s.
+    pub tau_winding: f64,
+    /// Each hour's load as a share of its busiest hour's, when its day is shaped by its block's
+    /// trip ends; none when it runs steady at `load` all day.
+    pub shape: Option<[f64; 24]>,
     pub thermal: Thermal,
     pub aging: Aging,
 }
 
 impl Transformer {
-    /// Its winding hottest-spot temperature, °C.
-    pub fn hot_spot(&self) -> f64 {
-        self.thermal.hot_spot(self.load, self.r)
+    /// Its load in each hour of the day, per unit of rating.
+    pub fn hours(&self) -> [f64; 24] {
+        match &self.shape {
+            Some(shape) => shape.map(|h| h * self.load),
+            None => [self.load; 24],
+        }
     }
 
-    /// Normal lives its insulation consumes per normal life's time, F_AA.
+    /// Its winding hottest-spot temperature, °C, a minute at a time through its periodic day;
+    /// none when it runs steady, its rises sitting at their ultimate values.
+    pub fn day(&self) -> Option<Vec<f64>> {
+        let hours = self.hours();
+        self.shape.map(|_| self.thermal.day(&hours, self.r, self.tau_oil, self.tau_winding, TRANSFORMER_STEP))
+    }
+
+    /// Its winding hottest-spot temperature, °C: steady, or the hottest minute of its day.
+    pub fn hot_spot(&self) -> f64 {
+        match self.day() {
+            Some(day) => day.into_iter().fold(f64::NEG_INFINITY, f64::max),
+            None => self.thermal.hot_spot(self.load, self.r),
+        }
+    }
+
+    /// Normal lives its insulation consumes per normal life's time: F_AA at its steady hottest
+    /// spot, or F_EQA over its day.
     pub fn aging_factor(&self) -> f64 {
-        self.aging.factor(self.hot_spot())
+        match self.day() {
+            Some(day) => self.aging.equivalent(&day),
+            None => self.aging.factor(self.hot_spot()),
+        }
     }
 
     /// Years its insulation takes to consume one normal life.
     pub fn life_years(&self) -> f64 {
-        self.aging.life_at(self.hot_spot()) / YEAR
+        self.aging.life / self.aging_factor() / YEAR
     }
 
     /// The share of one normal life its insulation has consumed by the city's year `year`.
@@ -3186,7 +3260,7 @@ struct Basis {
     free_car: IdmParams,
     streets: Vec<Option<SpeedLimit>>,
     pedestrians: Option<PedestrianDefaults>,
-    founding_ends: Vec<f64>,
+    founding_ends: Vec<[f64; 24]>,
     founding_vehicles: Option<Vec<(f64, f64)>>,
     heavy_ends: HeavyEnds,
     /// Whether the city's ends differ from the game's, so its trips are worked out again.
@@ -3278,10 +3352,20 @@ fn day_on(network: &MesoSim, hours: &[(Vec<f64>, Arc<[Trips]>)], heavy: Option<&
     day
 }
 
+/// A draw from the triangular distribution with minimum, apex and maximum `[a, c, b]` at the
+/// uniform variate `u` on [0, 1), by its inverse distribution function.
+fn triangle(u: f64, [a, c, b]: [f64; 3]) -> f64 {
+    if u * (b - a) < c - a {
+        a + (u * (b - a) * (c - a)).sqrt()
+    } else {
+        b - ((1.0 - u) * (b - a) * (b - c)).sqrt()
+    }
+}
+
 /// `v`, by link id, carried on to a city laid again with `n` links: a link of the city before
 /// keeps its own, and a new one starts from none.
-fn carry(v: &[f64], n: usize) -> Vec<f64> {
-    (0..n).map(|l| v.get(l).copied().unwrap_or(0.0)).collect()
+fn carry<T: Copy + Default>(v: &[T], n: usize) -> Vec<T> {
+    (0..n).map(|l| v.get(l).copied().unwrap_or_default()).collect()
 }
 
 /// What a map holds of a game beyond its city, under `[game]`: the links closed, by id, the
@@ -3508,9 +3592,9 @@ pub struct Game {
     /// Metres meso's heavy vehicles drove on each link, at the shares then in effect, to when
     /// the shares last changed; and meso's metres on each link at that time.
     meso_heavy: (Vec<f64>, Vec<f64>),
-    /// The weekday trip ends a day on each link as the city was founded, by link id, which each
-    /// transformer is rated for ([`transformers`](Self::transformers)).
-    founding_ends: Vec<f64>,
+    /// The weekday trip ends in each hour on each link as the city was founded, by link id, which
+    /// each transformer is rated for ([`transformers`](Self::transformers)).
+    founding_ends: Vec<[f64; 24]>,
     /// The cars and heavy vehicles crossing each link in a weekday as the city was founded, by
     /// link id, which each pavement is designed for ([`design_esals`](Self::design_esals)): kept
     /// when the demand is first set, none till then.
@@ -3612,7 +3696,7 @@ impl Game {
         game.sign_streets()?;
         game.set_mode_split(ModeSplitDefaults::load(root)?, &macro_)?;
         // The city is founded on its trips as the game splits them, settled again split.
-        game.founding_ends = game.trip_ends();
+        game.founding_ends = game.trip_ends_by_hour();
         game.set_walkers(&PedestrianDefaults::load(root)?)?;
         // The works start again as they were, each group opening when it did; no ledger is open
         // yet, so nothing is charged for them twice.
@@ -3904,7 +3988,7 @@ impl Game {
             trials: Vec::new(),
             gravity: None,
         };
-        game.founding_ends = game.trip_ends();
+        game.founding_ends = game.trip_ends_by_hour();
         game.set_sources();
         let routes = route(game.lens.meso(), &game.hours[hour].1, game.bpr);
         game.apply(routes);
@@ -4916,22 +5000,69 @@ impl Game {
 
     /// The city's distribution transformers, one serving each block of street, in the order of
     /// their lower link's id, as its water mains lie: each pairs the block's two links and draws
-    /// its own loss ratio from `p`'s range, in that order from a fixed seed. Each is rated to
-    /// carry `p`'s load for the weekday trip ends on its two links as the city was founded
-    /// ([`trip_ends`](Self::trip_ends)), and carries its links' trip ends now on that rating
-    /// (`transformer-load-share`): development that adds trips to a block loads the transformers
-    /// on its kerbs, and a block of street founded with no trip ends carries nothing.
+    /// its own loss ratio from `p`'s range and its own oil time constant from `p`'s, each in
+    /// that order from a fixed seed of its own. Each is rated to carry its founding peak, `p`'s
+    /// load or under `doe-triangle` its own draw from DOE's triangle from a third seed, for the
+    /// weekday trip ends on its two links as the city was founded
+    /// ([`trip_ends_by_hour`](Self::trip_ends_by_hour)), and carries its links' trip ends now
+    /// on that rating (`transformer-load-share`): development that adds trips to a block loads
+    /// the transformers on its kerbs, and a block of street founded with no trip ends carries
+    /// nothing. Under the steady cycle the peak is the day's trip ends at the founding; under
+    /// trip-ends-by-hour it is the block's busiest founding hour, and every hour since carries
+    /// its trip ends' share of that hour's.
     pub fn transformers(&self, p: &PowerDefaults) -> Vec<Transformer> {
         let mut rng = SplitMix64::new(POWER_SEED);
-        let (now, founded) = (self.trip_ends(), &self.founding_ends);
+        let (mut oil, mut peak) = (SplitMix64::new(POWER_OIL_SEED), SplitMix64::new(POWER_PEAK_SEED));
+        let (now, founded) = (self.trip_ends_by_hour(), &self.founding_ends);
+        let block = |ends: &[[f64; 24]], links: [LinkId; 2]| -> [f64; 24] {
+            let mut h = ends[links[0].0];
+            h.iter_mut().zip(ends[links[1].0]).for_each(|(a, b)| *a += b);
+            h
+        };
         self.blocks()
             .into_iter()
             .map(|links| {
-                let rated = founded[links[0].0] + founded[links[1].0];
-                let load = if rated > 0.0 { p.load * (now[links[0].0] + now[links[1].0]) / rated } else { 0.0 };
-                Transformer { links, load, r: rng.uniform(p.r.0, p.r.1), thermal: p.thermal, aging: p.aging }
+                let r = rng.uniform(p.r.0, p.r.1);
+                let tau_oil = oil.uniform(p.tau_oil.0, p.tau_oil.1);
+                let peak = match p.peak_draw {
+                    PeakDraw::Median => p.load,
+                    PeakDraw::DoeTriangle => triangle(peak.uniform(0.0, 1.0), p.triangle),
+                };
+                let (was, is) = (block(founded, links), block(&now, links));
+                let (load, shape) = match p.cycle {
+                    LoadCycle::Steady => {
+                        let rated: f64 = was.iter().sum();
+                        (if rated > 0.0 { peak * is.iter().sum::<f64>() / rated } else { 0.0 }, None)
+                    }
+                    LoadCycle::TripEndsByHour => {
+                        let busiest = was.iter().copied().fold(0.0, f64::max);
+                        let hours = is.map(|h| if busiest > 0.0 { peak * h / busiest } else { 0.0 });
+                        let load = hours.iter().copied().fold(0.0, f64::max);
+                        (load, (load > 0.0).then(|| hours.map(|h| h / load)))
+                    }
+                };
+                Transformer { links, load, r, tau_oil, tau_winding: p.tau_winding, shape, thermal: p.thermal, aging: p.aging }
             })
             .collect()
+    }
+
+    /// The weekday trip ends in each hour on each link, by link id: the vehicle trips ITE's
+    /// rates start and end there in that hour, before any split by mode, so each block's are on
+    /// its kerbs. A gate's links have none, as the trips there start and end beyond the city.
+    /// [`trip_ends`](Self::trip_ends) is the day's sum.
+    pub fn trip_ends_by_hour(&self) -> Vec<[f64; 24]> {
+        let mut ends = vec![[0.0; 24]; self.network.graph().link_count()];
+        for (h, (_, trips)) in self.ite.iter().enumerate() {
+            for t in trips.iter() {
+                ends[t.origin.0][h] += t.rate * 3600.0;
+                ends[t.destination.0][h] += t.rate * 3600.0;
+            }
+        }
+        for g in self.city.gates() {
+            ends[g.entry.0] = [0.0; 24];
+            ends[g.exit.0] = [0.0; 24];
+        }
+        ends
     }
 
     /// The weekday trip ends a day on each link, by link id: the vehicle trips ITE's rates start
@@ -7644,6 +7775,65 @@ mod tests {
         let t = ts.iter().find(|t| t.load == p.load).expect("a unit serving trip ends");
         assert!(p.load < 1.0 && t.hot_spot() < p.aging.reference && t.life_years() > p.aging.life / YEAR);
         assert!((t.life_used(t.life_years()) - 1.0).abs() < 1e-12);
+        // Steady by default, the day never enters: no shape, no day, and the oil and winding
+        // time constants are the pack's, each unit's oil constant drawn over the pack's range.
+        assert!(ts.iter().all(|t| t.shape.is_none() && t.day().is_none() && t.hours() == [t.load; 24]));
+        assert!(ts.iter().all(|t| (p.tau_oil.0..=p.tau_oil.1).contains(&t.tau_oil) && t.tau_winding == p.tau_winding));
+        assert!(ts.windows(2).any(|q| q[0].tau_oil != q[1].tau_oil));
+        assert_eq!((p.cycle, p.peak_draw), (LoadCycle::Steady, PeakDraw::Median));
+    }
+
+    #[test]
+    fn a_transformer_s_day_follows_its_block_s_trip_ends_by_hour_and_its_peak_may_be_drawn_from_doe_s_triangle() {
+        let root = pack::repo_root().expect("repo root");
+        let p = PowerDefaults::load(&root).expect("power defaults");
+        let g = game();
+        let steady = g.transformers(&p);
+        let cycled = g.transformers(&PowerDefaults { cycle: LoadCycle::TripEndsByHour, ..p.clone() });
+        let by_hour = g.trip_ends_by_hour();
+        // The day's sum by hour is the day's trip ends, and the draws do not move with the cycle.
+        let ends = g.trip_ends();
+        assert!(by_hour.iter().zip(&ends).all(|(h, e)| (h.iter().sum::<f64>() - e).abs() < 1e-9 * (1.0 + e)));
+        assert_eq!(
+            steady.iter().map(|t| (t.r, t.tau_oil)).collect::<Vec<_>>(),
+            cycled.iter().map(|t| (t.r, t.tau_oil)).collect::<Vec<_>>()
+        );
+        for (s, c) in steady.iter().zip(&cycled) {
+            assert_eq!(s.links, c.links);
+            if s.load == 0.0 {
+                assert!(c.load == 0.0 && c.shape.is_none());
+                continue;
+            }
+            // As founded, the busiest hour carries p's load and every other its share of it, so
+            // the day peaks between the mean hour's steady hottest spot and the steady one, and
+            // ages less than the steady unit at the same peak.
+            let shape = c.shape.expect("a served unit's day is shaped");
+            assert!((c.load - p.load).abs() < 1e-12 && shape.iter().copied().fold(0.0, f64::max) == 1.0);
+            assert!(shape.iter().all(|h| (0.0..=1.0).contains(h)) && shape.iter().sum::<f64>() < 24.0);
+            let day = c.day().expect("a day");
+            assert_eq!(day.len(), 1440);
+            let mean = c.hours().iter().sum::<f64>() / 24.0;
+            assert!(c.hot_spot() < s.hot_spot() && c.hot_spot() > p.thermal.hot_spot(mean, c.r));
+            assert!(c.aging_factor() < s.aging_factor() && c.life_years() > s.life_years());
+            // A longer oil time constant damps the day further.
+            let slow = Transformer { tau_oil: p.tau_oil.1, ..c.clone() };
+            let quick = Transformer { tau_oil: p.tau_oil.0, ..c.clone() };
+            assert!(slow.hot_spot() <= quick.hot_spot() && slow.aging_factor() <= quick.aging_factor());
+        }
+        // Under doe-triangle each served unit's peak is its own, within the triangle, and the
+        // other draws still do not move.
+        let drawn = g.transformers(&PowerDefaults { peak_draw: PeakDraw::DoeTriangle, ..p.clone() });
+        let [lo, apex, hi] = p.triangle;
+        assert!(lo < apex && apex < hi);
+        let served: Vec<&Transformer> = drawn.iter().filter(|t| t.load > 0.0).collect();
+        assert!(served.iter().all(|t| (lo..=hi).contains(&t.load)) && served.windows(2).any(|q| q[0].load != q[1].load));
+        assert_eq!(steady.iter().map(|t| t.r).collect::<Vec<_>>(), drawn.iter().map(|t| t.r).collect::<Vec<_>>());
+        assert_eq!(triangle(0.0, p.triangle), lo);
+        assert!((triangle((apex - lo) / (hi - lo), p.triangle) - apex).abs() < 1e-12);
+        assert!((triangle(1.0 - 1e-15, p.triangle) - hi).abs() < 1e-6);
+        let n = 100_000;
+        let mean = (0..n).map(|i| triangle((i as f64 + 0.5) / n as f64, p.triangle)).sum::<f64>() / n as f64;
+        assert!((mean - (lo + apex + hi) / 3.0).abs() < 1e-6);
     }
 
     #[test]
