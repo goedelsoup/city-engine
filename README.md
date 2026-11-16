@@ -396,9 +396,13 @@ pack names.
 An improvement leaves the structural number as it was. civic-infrastructure's HERS node holds
 otherwise, at `[verified]`: every resurfacing or reconstruction raises it to at least
 1.5 + 0.75 an inch of D_f, Table 4-9's thickness for the ESALs forecast over the design life,
-and the pack omits the six thicknesses for want of an inch unit. The engine reads them around
-the pack as gameplay defaults (`pavement-hers-thickness-*`), each its node's figure, for a probe
-and nothing in play (`--example street-redesign-probe`). On the starter city the floor is 4.5
+and the pack at `9db9476c` omits the six thicknesses for want of an inch unit, the one reason
+its omissions list gives. The schema holds the inch from `7f56928c`, as `in` converted to
+metres, and from `c06c2a4a` the binding reads the six from the HERS set the day the pack carries
+them (`df_flexible_*_esal`, the whole table in inches) and refuses the defaults beside them;
+until civic-infrastructure's generator maps the unit and the engine re-pins, the engine reads
+them around the pack as gameplay defaults (`pavement-hers-thickness-*`), each its node's figure
+in inches, for a probe and nothing in play (`--example street-redesign-probe`). On the starter city the floor is 4.5
 for the 49 streets forecast under 2 million ESALs and 5.25 for the 31 over, against structural
 numbers designed at 2.89 to 3.41; a street raised so at its first resurfacing lasts 146 to 423
 years at its day's ESALs and is next improved in year 193 to 547, where the game improves each
@@ -1901,7 +1905,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**333 nodes** · 19 open · 323 sources · claims 2623v / 1101i / 39o · edges 789v / 22i / 0o · genesis 2026-10-18
+**333 nodes** · 19 open · 325 sources · claims 2628v / 1102i / 39o · edges 789v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

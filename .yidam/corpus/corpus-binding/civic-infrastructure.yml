@@ -299,6 +299,20 @@ description: |
   to the sibling. [verified] Source: [the pack](../../catalog/pack-civic-infrastructure.md), [the
   street redesign probe](../../catalog/ce-street-redesign-probe.md) and [the outstanding
   prompt](../../catalog/oq-ci-outstanding.md) at 8ba96f4c.
+  **The inch, from 7f56928c and c06c2a4a: the engine's half of Table 4-9's export.** [The pin's
+  omissions file](../../catalog/ci-engine-pack-omissions.md) leaves the six Table 4-9 nodes out
+  each for "unit 'in' has no engine unit" and no other reason, and its generator's UNITS table
+  maps "per inch" and has no entry for "in". From 7f56928c the engine's schema holds in (see
+  [units](../contract-term/units.yml)), and from c06c2a4a [the binding](../component/binding.yml)
+  reads the six from the HERS set as df_flexible_<band>_esal the day the pack carries them, the
+  whole table in inches, refusing the defaults beside them, and reads the defaults, now each in
+  in, until then. [The thickness draft](../../catalog/oq-ci-thickness-export.md) asks the corpus
+  to map the unit and regenerate; the outstanding prompt's item 1 says the engine's half is done.
+  The pin is unchanged at 9db9476c and carries no thickness, so nothing moves in the engine until
+  the corpus maps the unit and the engine re-pins; nothing is written to the sibling. [verified]
+  Source: [the pack crate](../component/pack.yml) at 7f56928c, [the binding
+  crate](../../catalog/ce-binding.md) at c06c2a4a, the omissions file at 9db9476c and the draft
+  at 0b082d7d.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

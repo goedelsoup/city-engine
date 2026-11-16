@@ -1086,3 +1086,10 @@ Eq. 4.1 taking the one figure under either reading, standing until the pack carr
 thicknesses, when the binding refuses it. used_by names binding::game_hers_thickness through
 game::ThicknessDefaults::load, game::Game::hers_floors and improvements_raising, and the probe.
 check-spans holds 37 unexported spans in the file.
+
+Re-read at c06c2a4a. The six pavement-hers-thickness-* entries each carry unit = "in", and
+their gap sentence now says the pack omits the six thicknesses for want of an inch unit "which
+the engine schema lacked until city-engine 7f56928c", that the value is in inches, the unit the
+node states and the schema now holds, and that the entry stands until civic-infrastructure's
+generator maps the unit, exports the six and the engine re-pins. check-spans still holds 37
+unexported spans in the file.

@@ -5,7 +5,8 @@ description: |
   Table 4-9 flexible thickness after improvement for a section forecast to carry up to 50,000
   ESALs over its design life, 1.5 inches, the figure of the corpus's node
   parameter/hers-pavement-improvement-df-flexible-50000-esal.yml at verified, which the pack omits for want
-  of an inch unit; the value is in inches and carries no unit, as the engine schema has none.
+  of an inch unit, the one reason the pin's omissions file gives; the value is in inches and, from
+  c06c2a4a, carries the unit in, which the engine schema holds from 7f56928c.
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
   [binding](../../catalog/ce-binding.md) at 8ba96f4c.
   Its gap is unexported. The HERS node holds, at verified, that every resurfacing or
@@ -18,7 +19,9 @@ description: |
   it was (see [the improvement period](pavement-improvement-period-years.yml)); the entry is read
   by binding::game_hers_thickness, with Eq. 4.1's coefficients from the pack's HERS set, through
   game::ThicknessDefaults, and by the street redesign probe, and nothing in play. The binding
-  refuses the six entries the day the HERS set carries a thickness. [verified] Source:
+  refuses the six entries the day the HERS set carries a thickness, and from c06c2a4a reads the
+  table from the set in its place, whole and in inches; [the thickness
+  draft](../../catalog/oq-ci-thickness-export.md) asks the corpus to map the unit. [verified] Source:
   [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at 8ba96f4c.
   On the starter city no starter street falls in it: the least design ESALs are 1.24 million. [verified] Source:
   [the street redesign probe](../../catalog/ce-street-redesign-probe.md) at 8ba96f4c. The six

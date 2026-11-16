@@ -60,6 +60,14 @@ description: |
   Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at ca8bf504. The pinned
   pack at 9db9476c carries no design point, so neither reaches the engine until
   civic-infrastructure fills the field and the engine re-pins. [inference]
+  From 7f56928c it holds in, a thickness in inches as a pavement layer's or HERS Table 4-9's
+  thickness after improvement, the measure 1/in multiplies, converted to m. It enters the list
+  because civic-infrastructure's pack leaves the six Table 4-9 thicknesses out for it, "unit 'in'
+  has no engine unit" being the one reason [its omissions file](../../catalog/ci-engine-pack-omissions.md)
+  gives, and [the thickness draft](../../catalog/oq-ci-thickness-export.md) asks the corpus to map
+  it. [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at 7f56928c.
+  The pinned pack at 9db9476c predates it, so none of the six reaches the engine until the corpus
+  maps the unit and the engine re-pins. [inference]
 properties:
   schema_pointer: /$defs/unit
 links:

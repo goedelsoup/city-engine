@@ -6,7 +6,7 @@ city-engine never writes to a corpus.
 main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15 parameter sets,
 2 effects, 49 cost lines, 3 revenue rates and 3 price indices.
 **Status:** this prompt gathers what is still open, refreshed at city-engine `a0ef8b93`, items 1
-and 3 at `8ba96f4c`.
+and 3 at `8ba96f4c`, item 1 again at `c06c2a4a`, its engine half done.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -18,11 +18,16 @@ claim about infrastructure.
 ## Streets
 
 1. The HERS overlay thicknesses (Table 4-9) stay out for want of an inch unit
-   ([civic-infrastructure-pavement-costs.md](civic-infrastructure-pavement-costs.md)).
-   FHWA's 2016 rows now sit beside the 2002 lines. From city-engine `8ba96f4c` the engine reads
-   the six thicknesses around the pack, each its node's figure in inches at `[verified]`
-   (`pavement-hers-thickness-*`), for a probe and nothing in play; the binding refuses them the
-   day the HERS set carries a `df_*` parameter. The HERS node leaves open whether D_f is the
+   ([civic-infrastructure-pavement-costs.md](civic-infrastructure-pavement-costs.md)), the one
+   reason the pin's omissions file gives. The engine's half is done: the schema holds `in` from
+   city-engine `7f56928c`, and from `c06c2a4a` the binding reads the six from the HERS set as
+   `df_flexible_<band>_esal` the day the pack carries them, the whole table in inches, and
+   refuses the defaults beside them. What remains is the corpus's: an `"in"` entry in its
+   generator's `UNITS` table and a regenerated pack
+   ([civic-infrastructure-thickness-export.md](civic-infrastructure-thickness-export.md)).
+   Until then, from `8ba96f4c`, the engine reads the six around the pack, each its node's figure
+   in inches at `[verified]` (`pavement-hers-thickness-*`), for a probe and nothing in play.
+   FHWA's 2016 rows now sit beside the 2002 lines. The HERS node leaves open whether D_f is the
    overlay or the pavement after improvement; Eq. 4.1 takes the one figure either way, so the
    engine's reading does not wait on it.
 2. FDOT's five new-construction models price a street where there was none, and the engine

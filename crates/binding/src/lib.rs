@@ -1336,12 +1336,13 @@ pub fn game_arterial_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<
 /// HERS-ST's flexible thicknesses after improvement by forecast design-life ESALs (Table 4-9),
 /// with Eq. 4.1's coefficients, by which the rule raises a street's structural number at every
 /// resurfacing or reconstruction: SN := max(SN, NEWSNC1 + NEWSNC2 · D_f). The coefficients are
-/// the pack's HERS set's; the thicknesses are read around the pack, which omits them for want of
-/// an inch unit, from the gameplay defaults [`HERS_THICKNESS_BANDS`] names, each its node's own
-/// figure at verified. Whether Table 4-9's thickness is the overlay alone or the pavement after
-/// improvement the node holds open; Eq. 4.1 takes the one figure either way. Read by the street
-/// redesign probe and nothing in play: the game's improvements leave the structural number as it
-/// was ([`game_improvement`]).
+/// the pack's HERS set's; the thicknesses are the set's `df_flexible_*_esal` parameters, in
+/// inches, where the pack carries them, and until it does, the pinned pack predating the
+/// schema's inch, the gameplay defaults [`HERS_THICKNESS_BANDS`] names, each its node's own
+/// figure at verified read around the pack. Whether Table 4-9's thickness is the overlay alone
+/// or the pavement after improvement the node holds open; Eq. 4.1 takes the one figure either
+/// way. Read by the street redesign probe and nothing in play: the game's improvements leave the
+/// structural number as it was ([`game_improvement`]).
 #[derive(Debug, Clone, PartialEq)]
 pub struct HersThickness {
     pub newsnc1: f64,
@@ -1363,38 +1364,67 @@ impl HersThickness {
     }
 }
 
-/// The gameplay defaults holding Table 4-9's thicknesses in inches, each with the most
-/// design-life ESALs of its band, the last unbounded.
-pub const HERS_THICKNESS_BANDS: [(&str, f64); 6] = [
-    ("pavement-hers-thickness-to-50000-esal", 50_000.0),
-    ("pavement-hers-thickness-to-150000-esal", 150_000.0),
-    ("pavement-hers-thickness-to-500000-esal", 500_000.0),
-    ("pavement-hers-thickness-to-2000000-esal", 2_000_000.0),
-    ("pavement-hers-thickness-to-7000000-esal", 7_000_000.0),
-    ("pavement-hers-thickness-over-7000000-esal", f64::INFINITY),
+/// Table 4-9's six bands: the gameplay default holding each thickness in inches until the pack
+/// does, the name the pack gives its node's parameter when it does, as civic-infrastructure's
+/// generator names `parameter/hers-pavement-improvement-df-flexible-<band>-esal.yml`, and the
+/// most design-life ESALs of the band, the last unbounded.
+pub const HERS_THICKNESS_BANDS: [(&str, &str, f64); 6] = [
+    ("pavement-hers-thickness-to-50000-esal", "df_flexible_50000_esal", 50_000.0),
+    ("pavement-hers-thickness-to-150000-esal", "df_flexible_150000_esal", 150_000.0),
+    ("pavement-hers-thickness-to-500000-esal", "df_flexible_500000_esal", 500_000.0),
+    ("pavement-hers-thickness-to-2000000-esal", "df_flexible_2000000_esal", 2_000_000.0),
+    ("pavement-hers-thickness-to-7000000-esal", "df_flexible_7000000_esal", 7_000_000.0),
+    ("pavement-hers-thickness-over-7000000-esal", "df_flexible_over_7000000_esal", f64::INFINITY),
 ];
 
 /// HERS's thickening at an improvement, with the HERS set's id: Eq. 4.1's NEWSNC1 and NEWSNC2
-/// from the pack's set and Table 4-9's thicknesses from [`HERS_THICKNESS_BANDS`]'s defaults,
-/// refused the day the set carries a thickness itself.
+/// from the pack's set, and Table 4-9's thicknesses from the set's `df_flexible_*_esal`
+/// parameters where it carries them, in inches, the whole table or none of it, else from
+/// [`HERS_THICKNESS_BANDS`]'s defaults, each in inches. Both at once is refused: the day the set
+/// carries a thickness, its default is deleted and the pack's read.
 pub fn game_hers_thickness(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, HersThickness), String> {
     let set = hers_set(pack)?;
-    let carried: Vec<&str> = set.parameters.iter().map(|p| p.name.as_str()).filter(|n| n.starts_with("df_")).collect();
-    if !carried.is_empty() {
-        return Err(format!(
-            "the HERS set carries thicknesses {carried:?}; delete pavement-hers-thickness-* from gameplay-defaults.toml and read them from it"
-        ));
-    }
-    let bands = HERS_THICKNESS_BANDS
-        .iter()
-        .map(|(id, most)| {
-            let inches = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-            if inches <= 0.0 {
-                return Err(format!("{id} must be a positive thickness in inches: {inches}"));
-            }
-            Ok((*most, inches * 0.0254))
-        })
-        .collect::<Result<Vec<_>, String>>()?;
+    let carried: Vec<&str> = HERS_THICKNESS_BANDS.iter().map(|(_, name, _)| *name).filter(|n| set.get(n).is_some()).collect();
+    let standing: Vec<&str> = HERS_THICKNESS_BANDS.iter().map(|(id, _, _)| *id).filter(|id| defaults.get(id).is_some()).collect();
+    let positive = |what: &str, m: f64| -> Result<f64, String> {
+        if m <= 0.0 {
+            return Err(format!("{what} must be a positive thickness: {m}"));
+        }
+        Ok(m)
+    };
+    let bands = if carried.is_empty() {
+        HERS_THICKNESS_BANDS
+            .iter()
+            .map(|(id, _, most)| {
+                let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+                let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{id} must give a number and its unit"))?;
+                if unit != Unit::Inch {
+                    return Err(format!("{id} is in {}; Table 4-9 states its thicknesses in in", unit.symbol()));
+                }
+                Ok((*most, positive(id, unit.to_si(v))?))
+            })
+            .collect::<Result<Vec<_>, String>>()?
+    } else {
+        if !standing.is_empty() {
+            return Err(format!(
+                "the HERS set carries thicknesses {carried:?}; delete pavement-hers-thickness-* ({standing:?}) from gameplay-defaults.toml and read them from it"
+            ));
+        }
+        let missing: Vec<&str> = HERS_THICKNESS_BANDS.iter().map(|(_, name, _)| *name).filter(|n| set.get(n).is_none()).collect();
+        if !missing.is_empty() {
+            return Err(format!("the HERS set carries thicknesses {carried:?} and not {missing:?}; Table 4-9 is read whole"));
+        }
+        HERS_THICKNESS_BANDS
+            .iter()
+            .map(|(_, name, most)| {
+                let p = set.get(name).ok_or_else(|| format!("parameter set {} has no {name}", set.id))?;
+                if p.unit != Unit::Inch {
+                    return Err(format!("{}/{name} is in {}; Table 4-9 states its thicknesses in in", set.id, p.unit.symbol()));
+                }
+                Ok((*most, positive(&format!("{}/{name}", set.id), si(set, name)?)?))
+            })
+            .collect::<Result<Vec<_>, String>>()?
+    };
     if bands.windows(2).any(|w| w[0].1 > w[1].1) {
         return Err("the HERS thicknesses must not thin as the design-life ESALs grow".into());
     }
