@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 233fdfba5f8c453b6a9ea1b41de539339546f493f74c0d61733546b42a9e3236
+input_state: c23c4bfe1f241e6e9fbe68151991dba5bd26d37c2a942900ca0f8ce1fa75361d
 input:
-  commit: 4abe80a8ee689c6dfec8379ce1cdc546166bfb6d
+  commit: 95234812d986253f9068a4216a53796774f0145a
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
   reads:
@@ -48,6 +48,8 @@ input:
     sha256: 64c0c16608554fdf35b0ef799c08f37ef97581d1b2adb92116c85e6d6fd81980
   - path: crates/conformance/examples/discharge-causes.rs
     sha256: 3183920e7de980fb48ad3ad730d8b372bdd341952e772f908a29cae6dfd12742
+  - path: crates/conformance/examples/discharge-composition.rs
+    sha256: a194482423a91490b82b0319b87cee4434c8594f6d8f92fddd631c71b02a566f
   - path: crates/conformance/examples/onramp-reference.rs
     sha256: cc597f9bc3ab5274ec605beb6d1e413f42a4bf797d41754fa1d7402c2d821080
   - path: crates/conformance/examples/onramp.rs
@@ -559,7 +561,7 @@ input:
   - path: crates/sim-core/src/density.rs
     sha256: e18a87a326e2afa30f0555be42838095e4b2ff5b3e6d6bbab9ad61268ff653b0
   - path: crates/sim-core/src/discharge.rs
-    sha256: 290d1031d3878f23af1db8c86fb321ce358c047a1ce6b4745b5ae9e8d385c1fa
+    sha256: ba8854b55943a309d2296bb7ec177ee7e9df58fb418ee05940335541ca205c9b
   - path: crates/sim-core/src/emission.rs
     sha256: 106a6b1e70d3f09a83544ebeb790d79f1bf83c9b1a4316e4dfee93f01bfbd4aa
   - path: crates/sim-core/src/handover.rs
@@ -652,4 +654,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 8439dd3ba1cc43c0ec68f942b7643054fed258c011311630c4fd424632fb1a71
+  sha256: 59868fdc9a9debd1d1e89751c47d154d14359439e837b573b228e163b122fe88
