@@ -57,3 +57,37 @@ its spends of 531.5 is the works' figure where the ring open spends 541.4 and ta
 the ring charged, 14172.7, is the same in either state, and the lines are held fixed through the
 years it books, so the share of the levy and the years to pay would move by well under a percent
 if it read the ring open; it is left as it is, and the street revenue probe reads both states.
+
+Re-read at 9c308378, where the probe calls Game::run_works after the build, so "ring built" is read
+with the ring open. Its output:
+
+    Fort Worth's fiscal 2025 rate, dollars per $100 of assessed value: 0.6725, split 0.5250 general operating and 0.1475 debt service, read around civic-infrastructure's pack at Verified from revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml; debt service is 21.9% of the rate
+      the City Charter caps the whole rate at 1.90, debt service included, from revenue-instrument/fort-worth-property-tax.yml
+    the game levies the whole 0.6725 and repays what it owes with its whole surplus; thousands of 2025 dollars carried by CPI-U
+    ring built: owed 14172.7; a year carried the city takes 3629.6, 2871.9 of it the property tax levy, and spends 541.4, so 3088.2 a year can go to the debt
+    at 4% a year:
+      budget year 1: interest 504.9, paid down 2583.3, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 11589.5
+      budget year 2: interest 401.6, paid down 2686.6, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 8902.9
+      budget year 3: interest 294.1, paid down 2794.1, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 6108.8
+      budget year 4: interest 182.4, paid down 2905.8, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 3203.0
+      budget year 5: interest 66.1, paid down 3022.1, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 181.0
+      nothing owed after 5.06 budget years: interest 1449.4 and principal 14172.7, debt service 15622.1 over them, 107.5% of the levy a year, 0.7230 per $100
+    at 0% a year:
+      budget year 1: interest 0.0, paid down 3088.2, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 11084.6
+      budget year 2: interest 0.0, paid down 3088.2, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 7996.4
+      budget year 3: interest 0.0, paid down 3088.2, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 4908.2
+      budget year 4: interest 0.0, paid down 3088.2, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 1820.0
+      nothing owed after 4.59 budget years: interest 0.0 and principal 14172.7, debt service 14172.7 over them, 107.5% of the levy a year, 0.7231 per $100
+    at 8% a year:
+      budget year 1: interest 1010.6, paid down 2077.6, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 12095.2
+      budget year 2: interest 844.4, paid down 2243.8, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 9851.4
+      budget year 3: interest 664.9, paid down 2423.3, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 7428.2
+      budget year 4: interest 471.1, paid down 2617.1, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 4811.1
+      budget year 5: interest 261.7, paid down 2826.5, debt service 3088.2, 107.5% of the levy, 0.7232 per $100 beside Fort Worth's 0.1475; spending and service 0.8499 per $100 beside the cap's 1.90; owed 1984.6
+      nothing owed after 5.66 budget years: interest 3302.8 and principal 14172.7, debt service 17475.5 over them, 107.5% of the levy a year, 0.7230 per $100
+    serviced at Fort Worth's share of the levy instead, 629.9 a year, the ring's 14172.7 would take 58.71 budget years at 4% and 22.50 at no interest, against 5.06 with the whole surplus; the engine holds no such schedule, so this is arithmetic beside the ledger, not a run of it
+
+Against the works' state (3628.9 taken, 531.5 spent, 3097.4 to the debt, 5.05 budget years,
+107.9% of the levy, 0.7255 per $100, 58.77 at Fort Worth's share), the open ring moves every
+figure by under half a percent, as the re-read at 387c9d91 said it would; the debt service each
+closed year is again the whole surplus, now 3088.2, however the rate splits it.

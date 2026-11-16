@@ -376,6 +376,12 @@ description: |
   lane-metres and less street spending than the founded city while the ring open has more lanes
   and spends less a lane-metre. [verified] Source: [the game crate](../../catalog/ce-game.md) and
   [the street revenue probe](../../catalog/ce-street-revenue-probe.md) at 387c9d91.
+  From 9c308378 run_works frames the city at a game second a real second until every work has
+  opened and puts the speed back, because build with no construction time leaves the works'
+  state until a frame runs; the street revenue test and the borrowing, debt service and street
+  revenue probes call it in place of their own loops, so [the ledger's borrowing
+  figures](../design-decision/ledger-borrows-its-carried-shortfall.yml) are read with the ring
+  open. [verified] Source: [the game crate](../../catalog/ce-game.md) at 9c308378.
 
 properties:
   crate: game

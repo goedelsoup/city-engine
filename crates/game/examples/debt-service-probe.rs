@@ -3,7 +3,7 @@
 //! whole, read around civic-infrastructure's pack (`property-tax-rate-split`,
 //! `property-tax-rate-cap`, `DebtServiceDefaults`). Then, for the starter city with the ring
 //! round the grid (`StarterCity::ring`) built at once on an empty ledger that borrows
-//! (`BorrowingDefaults`), each budget year's interest booked, principal paid down and debt
+//! (`BorrowingDefaults`) and run until its works open (`Game::run_works`), each budget year's interest booked, principal paid down and debt
 //! service in carried 2025 dollars, as a share of the property tax levy and as a rate per $100
 //! of the taxable base beside Fort Worth's 0.1475 of 0.6725, with the rate the spending and the
 //! service together would take beside the cap, until nothing is owed, at the game's 4% and at 0
@@ -62,6 +62,7 @@ fn main() -> Result<(), String> {
     game.open_ledger(l);
     let ring = game.city().ring();
     game.build(&ring, &StreetBuildingDefaults { construction: 0.0, ..b })?;
+    game.run_works();
     game.set_ledger_lines(game.budget(&budget, 100.0)?);
     let l = game.ledger().ok_or("no ledger")?.clone();
     let (spends, takes) = carried(l.lines(), &debt.carry).ok_or("not carried")?;

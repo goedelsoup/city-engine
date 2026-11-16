@@ -22,7 +22,7 @@ Sorted by: kind, then alphabetically.
 |---|---|---|---|---|---|---|
 | [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 24v / 0i / 0o | 2v / 0i / 0o | 149 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 77v / 7i / 0o | 9v / 0i / 0o | 421 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 78v / 7i / 0o | 9v / 0i / 0o | 427 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -94,7 +94,7 @@ Sorted by: kind, then alphabetically.
 | [intersection-density-is-measured-and-adjusts-nothing.yml](design-decision/intersection-density-is-measured-and-adjusts-nothing.yml) | design-decision | Intersection density is measured over the city and around each block, and adjusts nothing | 14 | 10v / 4i / 1o | 2v / 0i / 0o | 161 |
 | [lane-change-stops-for-the-new-line.yml](design-decision/lane-change-stops-for-the-new-line.yml) | design-decision | A vehicle that changes into a lane whose line is not green stops for it | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 27 |
 | [lane-graph-continuous-space.yml](design-decision/lane-graph-continuous-space.yml) | design-decision | A lane graph with continuous positions | 5 | 7v / 0i / 0o | 3v / 1i / 0o | 50 |
-| [ledger-borrows-its-carried-shortfall.yml](design-decision/ledger-borrows-its-carried-shortfall.yml) | design-decision | The city borrows what its carried ledger falls short of nothing, at interest, and a build past its debt limit is refused | 4 | 7v / 6i / 0o | 3v / 0i / 0o | 72 |
+| [ledger-borrows-its-carried-shortfall.yml](design-decision/ledger-borrows-its-carried-shortfall.yml) | design-decision | The city borrows what its carried ledger falls short of nothing, at interest, and a build past its debt limit is refused | 4 | 8v / 7i / 0o | 3v / 0i / 0o | 85 |
 | [lens-max-speed-is-an-engine-setting.yml](design-decision/lens-max-speed-is-an-engine-setting.yml) | design-decision | The lens empties above game speed 20, an engine setting | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [lens-spawns-what-meso-sends.yml](design-decision/lens-spawns-what-meso-sends.yml) | design-decision | The lens spawns the vehicles meso sends, not headways from its flow | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 29 |
 | [meso-counts-vehicles-by-movement.yml](design-decision/meso-counts-vehicles-by-movement.yml) | design-decision | The meso tier counts vehicles by the movement each will take, not by route | 2 | 25v / 11i / 0o | 1v / 0i / 0o | 138 |
@@ -188,8 +188,8 @@ Sorted by: kind, then alphabetically.
 | [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [least-junction-spacing.yml](engine-choice/least-junction-spacing.yml) | engine-choice | Least junction spacing: a street by points that would make junctions nearer than 40 m is refused | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 39 |
 | [least-meeting-angle.yml](engine-choice/least-meeting-angle.yml) | engine-choice | Least meeting angle: a street by points that would meet another at less than 45° is refused | 4 | 6v / 3i / 0o | 2v / 0i / 0o | 56 |
-| [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 4 | 4v / 3i / 0o | 2v / 0i / 0o | 47 |
-| [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to five budget years of its carried takings | 3 | 7v / 2i / 0o | 2v / 0i / 0o | 47 |
+| [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 4 | 5v / 3i / 0o | 2v / 0i / 0o | 51 |
+| [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to five budget years of its carried takings | 3 | 8v / 2i / 0o | 2v / 0i / 0o | 49 |
 | [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 4 | 10v / 5i / 0o | 3v / 0i / 0o | 74 |
 | [ledger-years-per-game-day.yml](engine-choice/ledger-years-per-game-day.yml) | engine-choice | Ledger years per game day: the city's ledger books a budget year over each game day | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
 | [levy-dwelling-cost.yml](engine-choice/levy-dwelling-cost.yml) | engine-choice | Levy dwelling cost: Fort Worth's 2025 permit valuation per dwelling in buildings of five or more units | 6 | 4v / 2i / 0o | 4v / 0i / 0o | 44 |
@@ -277,7 +277,7 @@ Sorted by: kind, then alphabetically.
 | [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost | 4 | 13v / 6i / 0o | 3v / 0i / 0o | 95 |
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 7 | 8v / 3i / 0o | 3v / 0i / 0o | 71 |
 | [property-tax-rate-cap.yml](engine-choice/property-tax-rate-cap.yml) | engine-choice | Property tax rate cap: Fort Worth's City Charter cap of $1.90 per $100, debt service included, a comparator | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 45 |
-| [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator | 9 | 6v / 1i / 0o | 4v / 0i / 0o | 66 |
+| [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator | 9 | 7v / 1i / 0o | 4v / 0i / 0o | 69 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: Dallas–Fort Worth's payroll jobs, 0.97% a year, compounded over a round | 5 | 9v / 6i / 0o | 3v / 0i / 0o | 67 |
 | [retail-floor-value.yml](engine-choice/retail-floor-value.yml) | engine-choice | Retail floor value: the Fort Worth retail appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |

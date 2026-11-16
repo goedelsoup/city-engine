@@ -42,3 +42,24 @@ the limit is 5 budget years of takings, it printed:
 
 The ring now owes 14172.7 carried against a limit of 16361.1, and pays it back in 5.18 to 6.60
 budget years by the rate.
+
+Re-read at 9c308378, where after Game::build the probe calls Game::run_works, which frames the city
+at a game second a real second until every work has opened and puts the speed back, so "ring
+built" is the ring open and not the works' state its earlier runs read. Its output, with the tax
+on floor for work a budget line since 9799a3c9:
+
+    borrowing at 4% a budget year, limit 5 budget years of takings, in 2025 dollars carried by CPI-U; thousands of dollars
+    as founded: takes 3629.0 and spends 620.4 a year carried; limit 18144.8
+    ring built: owed 14172.7 of a limit 18148.0; takes 3629.6 and spends 541.4 a year carried
+      crosses of 960 lane-metres that could follow it at once before one is refused: 2
+      at 0% a year: nothing owed after 4.59 budget years, interest paid 0.0
+      at 2% a year: nothing owed after 4.82 budget years, interest paid 684.4
+      at 4% a year: nothing owed after 5.06 budget years, interest paid 1449.4
+      at 8% a year: nothing owed after 5.66 budget years, interest paid 3302.8
+    limit 1 budget year of takings: the ring is first not refused after 3.51 budget years saved, the ledger at +10560.0 carried
+
+Against the works' state at 60d4cc01 (takes 3628.9, spends 531.5, 5.05 budget years and 1444.4
+of interest at 4%, 4.58 at 0%, 5.64 and 3289.6 at 8%, a limit of 18144.8 after the build), the
+open ring takes 3629.6 and spends 541.4, so the surplus is 3088.2 against 3097.4 and every payback
+is a hundredth of a budget year longer; the crosses that could follow, the 3.51 budget years saved
+under a limit of one year's takings and the 14172.7 owed do not move.

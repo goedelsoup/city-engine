@@ -27,7 +27,10 @@ description: |
   dollars, 107.9% of its property tax levy and 0.7255 per $100 of its base beside Fort Worth's
   0.1475, at every borrowing rate until the last year; serviced at Fort Worth's share of its
   levy, 629.7 a year, the ring would take 58.8 budget years at [4%](ledger-borrowing-rate.yml)
-  and 22.5 at none. [verified] Source: the debt service probe at 60d4cc01. The engine's city pays
+  and 22.5 at none. [verified] Source: the debt service probe at 60d4cc01. Read with the ring
+  open from 9c308378 the debt service is 3088.2 a year, 107.5% of the levy and 0.7232 per $100, and
+  629.9 a year at Fort Worth's share would take 58.7 budget years. [verified] Source: [the debt
+  service probe](../../catalog/ce-debt-service-probe.md) at 9c308378. The engine's city pays
   its streets off in five years from a surplus of five sixths of its takings, where Fort Worth
   dedicates a fifth of its rate to debt; a repayment schedule nearer the city's would be a
   gameplay default beside nothing in the corpus, since no term or debt stock is held, and the

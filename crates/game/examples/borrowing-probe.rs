@@ -1,7 +1,7 @@
 //! How the city's ledger borrows (`BorrowingDefaults`, `Ledger::borrow`): for the starter city
 //! as founded, its takings a year carried into 2025 dollars by CPI-U and the debt limit they
-//! give, then the ring round the grid (`StarterCity::ring`) built at once on an empty ledger,
-//! what it leaves owed, how many crosses of four segments through a block (as in `ledger-probe`)
+//! give, then the ring round the grid (`StarterCity::ring`) built at once on an empty ledger
+//! and run until its works open (`Game::run_works`), what it leaves owed, how many crosses of four segments through a block (as in `ledger-probe`)
 //! could be built after it before the limit refuses one, and, at borrowing rates of 0, 2, 4 and
 //! 8% a budget year, the budget years until nothing is owed and the interest paid by then,
 //! booked in steps of a hundredth of a budget year. Last, with a limit of one budget year's
@@ -55,6 +55,7 @@ fn main() -> Result<(), String> {
     let ring = game.city().ring();
     let instant = StreetBuildingDefaults { construction: 0.0, ..b };
     game.build(&ring, &instant)?;
+    game.run_works();
     game.set_ledger_lines(game.budget(&budget, 100.0)?);
     let l = game.ledger().ok_or("no ledger")?.clone();
     let (spends, takes) = carried(l.lines(), &borrowing.carry).ok_or("not carried")?;

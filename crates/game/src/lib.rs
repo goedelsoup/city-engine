@@ -5813,6 +5813,20 @@ impl Game {
         &self.street_works
     }
 
+    /// Runs the city, a game second a real second, until every street being built has opened,
+    /// then puts the speed back. [`build`](Self::build) with no construction time leaves the
+    /// city in its works' state until a frame runs: each street the works meet keeps one through
+    /// lane fewer each way and nothing built is laid, so a budget read then is the works' budget,
+    /// not the built city's. A ledger open meanwhile accrues the few game seconds this takes.
+    pub fn run_works(&mut self) {
+        let speed = self.speed();
+        self.set_speed(1.0);
+        while !self.works.is_empty() || !self.street_works.is_empty() {
+            self.frame(0.01);
+        }
+        self.set_speed(speed);
+    }
+
     /// What building `segments` costs, in dollars of `b`'s price year: the lane-metres of
     /// through lane they lay ([`StarterCity::lane_metres`]) at `b`'s price a lane-metre.
     pub fn build_cost(&self, segments: &[Segment], b: &StreetBuildingDefaults) -> f64 {
@@ -7918,10 +7932,7 @@ mod tests {
         let lines = game.budget(&budget, 100.0).unwrap();
         let w = s.read(&lines, game.lane_metres().iter().sum()).unwrap();
         assert!(w.lane_metres < y.lane_metres && w.streets < y.streets, "{w:?}");
-        game.set_speed(1.0);
-        while !game.works().is_empty() {
-            game.frame(0.01);
-        }
+        game.run_works();
         // Open, the ring adds its lanes and draws load off the grid's arterials, so the streets
         // spend less a lane-metre than they did; the levy follows the prices the ring moves.
         let lines = game.budget(&budget, 100.0).unwrap();

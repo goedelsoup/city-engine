@@ -128,5 +128,7 @@ falls 18.7 thousand a year short of the street line alone. The engine's streets 
 2002 costs a lane-mile carried by CPI-U; that they cost more a lane-mile than a Fort Worth
 earmark could carry says what the engine's costs are, not what a city's streets cost. A budget
 read right after a build with no works time sees the works' lane closures and no ring until a
-frame runs: the street line is then 376.7 thousand over 16.70 lane-miles. These figures are
+frame runs: the street line is then 376.7 thousand over 16.70 lane-miles. The borrowing and
+debt-service probes read that state until city-engine `9c308378`, when they were made to run the
+works open before reading; their figures moved by under half a percent. These figures are
 evidence about the engine and its defaults, not about any city.
