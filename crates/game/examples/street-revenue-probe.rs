@@ -80,10 +80,7 @@ fn main() -> Result<(), String> {
     let ring = game.city().ring();
     game.build(&ring, &StreetBuildingDefaults { construction: 0.0, ..b })?;
     report("with the ring's works started, before they open", &game, &game.budget(&budget, 100.0)?)?;
-    game.set_speed(1.0);
-    while !game.works().is_empty() {
-        game.frame(0.01);
-    }
+    game.run_works();
     game.set_ledger_lines(game.budget(&budget, 100.0)?);
     let l = game.ledger().ok_or("no ledger")?.clone();
     report("with the ring open", &game, l.lines())?;
