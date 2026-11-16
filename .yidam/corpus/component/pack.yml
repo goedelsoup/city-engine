@@ -27,6 +27,11 @@ description: |
   round-trip and conversion tests hold 1.5 in to 0.0381 m and 1/in times in to the dimensionless
   product (see [units](../contract-term/units.yml)). [verified] Source: [the
   schema](../../catalog/ce-engine-pack-schema.md) at 7f56928c and crates/pack/src/units.rs.
+  From 00053a55 the unit list holds psi, a pressure or modulus in pounds-force a square inch
+  converted to Pa by 6894.757293168, mirrored as Unit::Psi; the deserialization test covers it and
+  the conversion tests hold 1 psi to 6894.757293168362 Pa and 3800 psi through SI and back.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md) at 00053a55 and
+  crates/pack/src/units.rs.
 properties:
   crate: pack
   source_path: crates/pack

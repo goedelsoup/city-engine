@@ -313,6 +313,21 @@ description: |
   Source: [the pack crate](../component/pack.yml) at 7f56928c, [the binding
   crate](../../catalog/ce-binding.md) at c06c2a4a, the omissions file at 9db9476c and the draft
   at 0b082d7d.
+  **The psi, from 00053a55 and 3a74251f: the engine's half of the baseline moduli's export.**
+  The same omissions file leaves the AASHTO equation's two subgrade moduli out each for "unit
+  'psi' has no engine unit", FHWA's seasonally adjusted baseline soils at verified, 7,500 psi
+  silty clay and 3,800 psi soft clay. From 00053a55 the schema holds psi (see
+  [units](../contract-term/units.yml)), and from 3a74251f [the binding](../component/binding.yml)
+  reads [the subgrade default](../engine-choice/pavement-subgrade-resilient-modulus-psi.yml) in
+  psi and, the day the pack carries the two as m_r_silty_clay and m_r_soft_clay, requires it to
+  name one, refusing a figure beside them.
+  [The thickness draft](../../catalog/oq-ci-thickness-export.md) now asks for both units; the
+  outstanding prompt's item 3 says the subgrade's engine half is done. The export would not
+  answer what a city's subgrade is, which the silty-clay node holds open; the pin is unchanged at
+  9db9476c, nothing moves in the engine, nothing is written to the sibling. [verified] Source:
+  [the pack crate](../component/pack.yml) at 00053a55, [the binding
+  crate](../../catalog/ce-binding.md) at 3a74251f, the omissions file at 9db9476c and the draft
+  at 5c527a8e.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

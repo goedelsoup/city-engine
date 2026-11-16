@@ -55,3 +55,10 @@ from 7f56928c and the binding reads the six from the HERS set as df_flexible_<ba
 c06c2a4a, the whole table in inches, refusing the defaults beside them, and that what remains is
 the corpus's, an "in" entry in its generator's UNITS table and a regenerated pack, pointing at
 the thickness draft; the rest of the item is unchanged.
+
+Re-read at 5c527a8e. The status adds item 3's subgrade at 3a74251f, the psi in the schema and
+the binding ready to pick a modulus from the pack. Item 3's subgrade sentence names the two
+baseline soils, 7,500 psi silty clay and 3,800 psi soft clay, out of the pack at 9db9476 for want
+of a psi unit the schema holds from 00053a55, and says the engine reads its entry in psi from
+3a74251f and must name one of the two the day the pack carries them, pointing at the thickness
+draft's ask 2; the rest of the item is unchanged.

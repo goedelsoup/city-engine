@@ -1093,3 +1093,11 @@ the engine schema lacked until city-engine 7f56928c", that the value is in inche
 node states and the schema now holds, and that the entry stands until civic-infrastructure's
 generator maps the unit, exports the six and the engine re-pins. check-spans still holds 37
 unexported spans in the file.
+
+Re-read at 3a74251f. pavement-subgrade-resilient-modulus-psi carries unit = "psi"; its gap now
+says civic-infrastructure holds FHWA's two seasonally adjusted baseline soils, 7,500 psi silty
+clay and 3,800 psi soft clay, that its pack omits both for want of a psi unit "which the engine
+schema lacked until city-engine 00053a55", that the value is in psi, the unit the equation
+takes, and that the day the pack carries the moduli the entry must name one of them in place of
+a figure. gap_kind stays absent and the rationale is unchanged. check-spans still holds 37
+unexported spans in the file.

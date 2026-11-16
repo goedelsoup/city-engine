@@ -676,3 +676,15 @@ and the entries to delete; where it carries some and not all it refuses "the HER
 thicknesses {carried} and not {missing}; Table 4-9 is read whole"; where it carries all six, each
 must be in Inch, refusing by set id and name otherwise, and the value is read by si. The thin
 check and the newsnc1 and newsnc2 reads are unchanged. Clippy is clean.
+
+Re-read at 3a74251f. game_pavement reads pavement-subgrade-resilient-modulus-psi through a
+block in place of a bare get: it gathers the AASHTO set's parameters named m_r_* as carried. A
+numeric entry beside any carried refuses "the equation set {id} carries moduli {carried}; {entry}
+must name one of them, not give {v}"; with no unit it refuses "{entry} gives {v} with no unit; the
+AASHTO 1993 equation takes M_R in psi"; in a unit other than Psi "{entry} is in {symbol}; the
+AASHTO 1993 equation takes M_R in psi"; else it converts by to_si. A string entry must name a
+carried parameter, else "{entry} names {name}; the equation set {id} carries moduli {carried}";
+the parameter must be in Psi, refusing "{set}/{name} is in {symbol}; …"; and it is read by si.
+An entry neither a number nor a string refuses. The pascals convert back by Unit::Psi.from_si
+into Design.mr_psi, as the regression takes log10 of M_R in psi. The z_r, years and growth reads
+are unchanged. Clippy is clean.

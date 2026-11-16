@@ -170,6 +170,16 @@ description: |
   to delete; a default too must now carry a unit, and in. Where the defaults are read the
   reading is unchanged (see [the 4.0 inch band](../engine-choice/pavement-hers-thickness-to-2000000-esal.yml)).
   [verified] Source: [the binding crate](../../catalog/ce-binding.md) at c06c2a4a.
+  From 3a74251f game_pavement reads the subgrade's modulus as a quantity: the entry
+  pavement-subgrade-resilient-modulus-psi must carry a unit, and psi, the unit the AASHTO 1993
+  regression takes M_R in, converted through SI and back by Unit::Psi; a figure in another unit or
+  in none refuses by name. Where the AASHTO set carries m_r_* parameters the entry must name one
+  of them: a figure beside carried moduli refuses naming them, a name the set does not carry
+  refuses naming the moduli it does, a carried modulus not in psi refuses by set id and name, and
+  the one named is designed at (see
+  [the subgrade](../engine-choice/pavement-subgrade-resilient-modulus-psi.yml)). Where the set
+  carries none, as the pinned pack at 9db9476c, the reading is the figure it was. [verified]
+  Source: [the binding crate](../../catalog/ce-binding.md) at 3a74251f.
 properties:
   crate: binding
   source_path: crates/binding
