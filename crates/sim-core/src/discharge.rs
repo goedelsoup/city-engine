@@ -189,6 +189,18 @@ impl DischargeObserver {
         self.runs().iter().flat_map(|run| run.iter().skip(skip).map(|c| c.3)).collect()
     }
 
+    /// Each counted queue's cars from `first_position` on: the position, from 1 at the head,
+    /// the rear-to-rear headway behind the car ahead, s, and the speed at which the front
+    /// crossed the line, m/s. The headways are `headways`'s and the speeds
+    /// `front_crossing_speeds`'s, kept together by queue and position.
+    pub fn counted(&self) -> Vec<Vec<(usize, f64, f64)>> {
+        let first = self.rules.first_position;
+        self.runs()
+            .iter()
+            .map(|run| run.windows(2).enumerate().skip(first - 2).map(|(k, w)| (k + 2, w[1].0 - w[0].0, w[1].3)).collect())
+            .collect()
+    }
+
     /// How long after the car ahead each counted car moved off, from the car behind the head,
     /// s. A car moves off as it passes the standing speed, as the finding times it.
     pub fn move_off_intervals(&self) -> Vec<f64> {
@@ -300,6 +312,20 @@ mod tests {
         let offs = obs.move_off_intervals();
         assert_eq!(offs.len(), by_position.iter().map(|&(_, k)| k).sum::<usize>());
         assert!(offs.iter().all(|&d| d > 0.0 && d <= rules().move_off_within));
+    }
+
+    #[test]
+    fn the_counted_cars_carry_each_headway_with_its_position_and_front_crossing_speed() {
+        let obs = watch(2.5);
+        let counted = obs.counted();
+        assert_eq!(counted.len(), obs.headways().len());
+        for (queue, headways) in counted.iter().zip(obs.headways()) {
+            assert_eq!(queue.len(), headways.len());
+            assert!(queue.iter().zip(&headways).all(|(&(_, h, _), &k)| h == k));
+            assert!(queue.iter().enumerate().all(|(i, &(position, _, _))| position == rules().first_position + i));
+        }
+        let speeds: Vec<f64> = counted.iter().flatten().map(|&(_, _, v)| v).collect();
+        assert_eq!(speeds, obs.front_crossing_speeds());
     }
 
     #[test]

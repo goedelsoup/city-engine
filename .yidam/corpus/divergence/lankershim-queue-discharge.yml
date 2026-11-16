@@ -153,9 +153,45 @@ description: |
   head's start lifts position 2 by a quarter of a second and the later positions by less, as
   the released queue and traffic-design's calculator foresaw, and closes under a tenth of the
   mean's gap. [inference] The divergence stays unexplained. [inference]
+  **Composition and coupling.** Two readings no run had separated: that the harness's queues,
+  not the set, give the mean and the line speed, since its 2.5 s arrivals fill queues of 20 to
+  29 cars where the street's counted queues held about six, 318 headways from the fourth in
+  106 queues; and that the headways follow the crossing speeds as the IDM's steady headway
+  does, so the six outcomes are one. [inference] Read by position, the engine's headway falls
+  from 2.197 s at the second to 1.710 s at the seventh and climbs to 1.812 s at the
+  twenty-ninth, while its fronts cross at 9.78 m/s at the fourth, 10.74 at the fifth, 11.36 at
+  the sixth and 12.62 at the twenty-ninth. [verified] Source:
+  [the discharge-composition runs](../../catalog/ce-discharge-composition.md) at 4f5ee000.
+  Pooled no further than the sixth position the mean is 1.753 s and the median line speed
+  10.74 m/s; arrivals 8 s apart give queues of 5.2 cars, 1.766 s and 10.74 m/s, and 10 s apart
+  4.1 cars, 1.795 s and 9.78 m/s. [verified] Source: the same. So the count's composition
+  carries most of the line speed's excess and none of the headways': at the street's queue
+  length the engine crosses at the band's edge and still discharges 0.2 to 0.4 s a car short at
+  every position. [inference] The harness keeps its 2.5 s arrivals, since shortening the queues
+  to pass the line speed would be the harness matching the count, not the engine the street.
+  [inference] Binned by crossing speed, the engine's headway sits below the set's steady
+  headway, (s0 + vT)/sqrt(1 − (v/v0)⁴) + l over v, at every speed: 1.80 against 1.97 s at
+  9–10 m/s, 1.71 against 1.89 at 11–12 and 1.78 against 1.87 at 12–13; the street's 2.09 s at
+  9.53 m/s sits 0.10 s above it, 1.99 s. [verified] Source: the same. So the headways do not
+  ride the line speed through the model's form: the engine's platoon runs tighter than the
+  set's own equilibrium and the street's ran looser, and the headways and the line speed are
+  two divergences, not one. [inference] The IDM's approach term shortens s* while the car ahead
+  pulls away, so a platoon accelerating from a standstill closes under its equilibrium gap;
+  that is the model's form, which traffic-design holds open as a cause. [inference] At the line
+  speeds the shortfall is 1 to 2 m of gap. The pooled fit was "simulated behind each recorded
+  leader and fitted to the gap over all segments at once", with an RMS gap error of 4.63 m,
+  and "following in a queue seldom shows a car accelerating freely". [verified] Source:
+  [the fit finding](../../catalog/td-idm-urban-arterial-fit.md), read at 0bd97e7b. So a
+  shortfall that compounds along a chain and is smaller than the fit's error would pass
+  through that fit unfitted, and the data the set came from could not have shown it.
+  [inference] The cause of the headways stays unknown. A third draft asks traffic-design for
+  the 106 queues by length and the crossing speed by position, and for each counted car's gap
+  at the line beside the set's equilibrium gap. [verified] Source:
+  [the composition draft](../../catalog/oq-td-discharge-composition.md). The divergence stays
+  unexplained. [inference]
 properties:
   status: unexplained
-  source_path: docs/open-questions/traffic-design-discharge-head-and-exit.md
+  source_path: docs/open-questions/traffic-design-discharge-composition.md
 links:
   - target: ../scenario-kind/signal-queue-discharge.yml
     relationship: observed-in

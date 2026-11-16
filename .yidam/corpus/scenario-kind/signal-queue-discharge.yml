@@ -18,6 +18,13 @@ description: |
   At b3f596a7 the Lankershim scenario states its cycle, 100.5 s, so from 5b73837 seven rules
   remain and the green is half the scenario's cycle. [verified] Source:
   [harness rules](../../catalog/ce-harness-rules.md) at 5b73837.
+  The arrival-headway rule, 2.5 s, fills each counted queue to 20 to 29 cars over the 100.5 s
+  cycle, where the street's counted queues held about six; so the mean from the fourth
+  position and the median line speed are pooled over positions the street's count rarely
+  reached, and arrivals 8 to 10 s apart give the street's length. [verified] Source:
+  [the discharge-composition runs](../../catalog/ce-discharge-composition.md) at 4f5ee000.
+  The rule stays, since at the street's length the line speed reaches its band's edge and the
+  headways move by hundredths. [inference]
 properties:
   kind: signal-queue-discharge
 links:
