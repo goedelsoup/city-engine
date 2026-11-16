@@ -7752,15 +7752,36 @@ mod tests {
         for (a, b) in plain.iter().zip(&raised) {
             assert!(a.first() == b.first() && b.len() == 1 && a.len() > 1, "{a:?} {b:?}");
         }
-        // The day the set carries a thickness, the defaults are refused.
+        // The day the set carries a thickness, the defaults are refused; carrying the whole
+        // table in inches, with the defaults deleted, reads the pack's figures to the same rule.
         let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
-        let (_, defaults) = traffic_design(&root).expect("defaults");
-        let set = &mut ci.models.iter_mut().find(|m| m.node == binding::HERS_IMPROVEMENT_NODE).expect("HERS").parameter_sets[0];
-        let mut df = set.parameters[0].clone();
+        let (_, mut defaults) = traffic_design(&root).expect("defaults");
+        fn hers(ci: &mut pack::Pack) -> &mut Vec<pack::model::Parameter> {
+            &mut ci.models.iter_mut().find(|m| m.node == binding::HERS_IMPROVEMENT_NODE).expect("HERS").parameter_sets[0].parameters
+        }
+        let template = hers(&mut ci)[0].clone();
+        let mut df = template.clone();
         df.name = "df_flexible_150000_esal".into();
-        set.parameters.push(df);
+        hers(&mut ci).push(df);
         let e = binding::game_hers_thickness(&ci, &defaults).expect_err("carried");
         assert!(e.contains("[\"df_flexible_150000_esal\"]") && e.contains("delete pavement-hers-thickness-*"), "{e}");
+        let inches: Vec<f64> = binding::HERS_THICKNESS_BANDS.iter().map(|(id, _, _)| defaults.get(id).unwrap().as_f64().unwrap()).collect();
+        defaults.entries.retain(|c| !c.id.starts_with("pavement-hers-thickness-"));
+        let e = binding::game_hers_thickness(&ci, &defaults).expect_err("one of six");
+        assert!(e.contains("and not [\"df_flexible_50000_esal\"") && e.contains("read whole"), "{e}");
+        hers(&mut ci).pop();
+        for ((_, name, _), v) in binding::HERS_THICKNESS_BANDS.iter().zip(&inches) {
+            let mut df = template.clone();
+            df.name = (*name).into();
+            df.value = Some(*v);
+            df.unit = pack::units::Unit::Inch;
+            hers(&mut ci).push(df);
+        }
+        let (_, from_pack) = binding::game_hers_thickness(&ci, &defaults).expect("the table from the pack");
+        assert_eq!(from_pack, t.rule);
+        hers(&mut ci).last_mut().unwrap().unit = pack::units::Unit::PerInch;
+        let e = binding::game_hers_thickness(&ci, &defaults).expect_err("per inch");
+        assert!(e.contains("df_flexible_over_7000000_esal is in 1/in"), "{e}");
     }
 
     #[test]
