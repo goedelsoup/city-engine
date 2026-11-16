@@ -177,6 +177,10 @@ pub enum Unit {
     /// A lane-mile of street, as the lane-miles a city maintains; SI lane-metres.
     #[serde(rename = "lane-mi")]
     LaneMile,
+    /// A thickness in inches, as a pavement layer's or HERS Table 4-9's thickness after
+    /// improvement, the measure [`PerInch`](Self::PerInch) multiplies; SI m.
+    #[serde(rename = "in")]
+    Inch,
 }
 
 /// What a cost is per, in the pack's spelling.
@@ -391,6 +395,7 @@ impl Unit {
             Unit::Month => 365.25 * 86_400.0 / 12.0,
             Unit::PercentPerYear => 0.01 / (365.25 * 86_400.0),
             Unit::HundredCubicFeet => CCF,
+            Unit::Inch => 0.0254,
             _ => 1.0,
         }
     }
@@ -467,6 +472,7 @@ impl Unit {
             Unit::Cents1990PerMile => "1990 ¢/mi",
             Unit::Cents1990PerTrip => "1990 ¢/trip",
             Unit::LaneMile => "lane-mi",
+            Unit::Inch => "in",
         }
     }
 }
@@ -558,6 +564,9 @@ mod tests {
         assert!(close(Unit::GramPerVehicleKilometre.to_si(10.0), 1e-5));
         assert!(close(Unit::MinutePerWeek.to_si(10_080.0), 1.0));
         assert!(close(Unit::PerInch.to_si(0.0254), 1.0));
+        // Eq. 4.1's 0.75 an inch over Table 4-9's 4 inches is 3 in either unit system.
+        assert!(close(Unit::Inch.to_si(1.5), 0.0381));
+        assert!(close(Unit::PerInch.to_si(0.75) * Unit::Inch.to_si(4.0), 0.75 * 4.0));
         assert!(close(Unit::PerFoot.to_si(0.3048), 1.0));
         assert!(close(Unit::PerYear.to_si(31_557_600.0), 1.0));
         assert!(close(Unit::Thousands.to_si(4.5), 4500.0));
@@ -622,6 +631,7 @@ mod tests {
             Unit::VehiclePerWorker,
             Unit::Cents1990PerMile,
             Unit::Cents1990PerTrip,
+            Unit::Inch,
         ] {
             assert!(close(u.from_si(u.to_si(7.25)), 7.25));
         }
