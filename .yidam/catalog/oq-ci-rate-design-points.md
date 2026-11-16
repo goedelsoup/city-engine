@@ -33,3 +33,12 @@ dearer by the NHCCI, and it reads the three levy comparators to one cause, a rin
 thousand that is 4.9 years of the whole levy repaid with no term over a base of 1,560
 dwellings, while the fixed share and the index measure other things. city-engine wrote nothing
 to civic-infrastructure; its status says it is drafted and not yet carried over.
+
+Re-read at 3e810dea. Its status now says the engine half is done: the field exists from
+city-engine ca8bf504, design_points on a revenue line, and from e6ba169b the binding refuses each
+default the day a line carries a point read from its node; ready to carry over, not yet carried
+over. The paragraph that said the engine's half comes first describes the field as the schema
+holds it, key, value, unit, year, tier and source, the units a point may be in on each of the
+three lines, that a point's tier and source are its own, what the loader refuses, and that which
+fields of the rate nodes hold the figures as values is the corpus's to decide; a second paragraph
+says what the binding does when the field is filled. The engine evidence is unchanged.

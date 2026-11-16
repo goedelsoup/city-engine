@@ -12,6 +12,16 @@ description: |
   Its binaries are check-spans and pack-inspect. Its tests hold each corpus's tonpa pin at its
   pack_commit. [verified] Source: crates/pack/src/bin, and
   [the tonpa pins](../../catalog/ce-tonpa-pins.md).
+  From ca8bf504 a revenue line may carry design_points, the figures its source prints beside the
+  rate: each a key as the source names it, a value of 0 or more, a unit that is the line's own, a
+  listed unit such as CCF or lane-mi, or dated money such as USD2025/lane-mi, a year where the
+  unit carries none, its own tier and its own source, which may sit on another node than the
+  line's. The loader refuses a duplicate key, a negative value, a rate unit other than the line's
+  and a year given twice, cites every point's span at its own tier for check-spans, and lists a
+  point at inference on a verified line among the inference uses. A point is a figure the rate was
+  set against, never a rate, and the field is the engine's half of [the gathered
+  draft](../../catalog/oq-ci-rate-design-points.md) to civic-infrastructure. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md) at ca8bf504, and crates/pack/tests/load.rs.
 properties:
   crate: pack
   source_path: crates/pack

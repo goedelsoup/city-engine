@@ -145,7 +145,15 @@ description: |
   refuses a pack whose water rate lines are not those two nodes. The one-rate selection
   game_water_charge used is now a helper both share. [verified] Source: [the binding
   crate](../../catalog/ce-binding.md) at a0ef8b93.
-
+  From e6ba169b read_around takes the pack and refuses the default it checks the day any revenue
+  line carries a design point whose source is the node the default is read around, naming the
+  keys carried and the entry to delete; game_water_charge refuses [every account's
+  use](../engine-choice/water-use-per-account.yml) by the same helper when the volume rate's line
+  carries a point from its node. So the seven defaults read around civic-infrastructure's rate
+  nodes, and the use the game plays by, all retire the day the corpus fills the field [the pack
+  crate](pack.yml) carries from ca8bf504, and the pack cannot carry a figure while the engine still
+  stands in for it. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  e6ba169b.
 properties:
   crate: binding
   source_path: crates/binding

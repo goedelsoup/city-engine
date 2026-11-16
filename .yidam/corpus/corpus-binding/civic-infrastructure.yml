@@ -274,7 +274,14 @@ description: |
   field on each rate line that would retire six of them and the billed average the game plays by; it
   waits on the engine's schema, and nothing is written to the sibling. [verified] Source: the decision
   and the draft at 06d269ab.
-
+  **The field exists at ca8bf504.** The engine's pack schema gives a revenue line design_points,
+  each keyed in its own unit with its own tier and span, and from e6ba169b the binding refuses
+  each default read around this pack's rate nodes the day a line carries a point read from its
+  node; [the gathered draft](../../catalog/oq-ci-rate-design-points.md) no longer waits on the
+  schema and is ready to carry over. The pin is unchanged at 9db9476c and carries no point, so
+  nothing moves in the engine until the corpus fills the field and the engine re-pins; nothing is
+  written to the sibling. [verified] Source: [the pack crate](../component/pack.yml) and [the
+  binding crate](../../catalog/ce-binding.md) at e6ba169b, and the draft at 3e810dea.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
