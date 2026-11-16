@@ -40,3 +40,15 @@ the volume rate's scope, and the game bills its dwellings the water charge from 
 evidence now says the blocks hold 1,560 dwellings and the mains ask about 94 2023 dollars a
 dwelling a year, and a closing note says that the draft as carried over said 11,760 and about
 12.5, a count that added the 10,200 dwellings at the trip sites beyond the city's gates.
+
+Re-read at 9df90229. Its status now says it is followed up at city-engine 387c9d91, and a
+follow-up section says question 3 is answered in part: the rate node's PAYGo portion of 7.25 cents
+for street maintenance and other capital needs, its ceiling of about $10,000 a lane-mile a year,
+and FY2023's $48,903,276 transfer with the $25,980,460 Contract Street Maintenance line, the
+first two read around the pack as gameplay defaults and the FY2023 pair left as the draft's
+arithmetic, 53.1% of the transfer, since the span rule cannot quote them. It asks three more
+questions: the portion as a line with its fiscal year, what it spent on streets with the
+lane-miles maintained, and the street rental fees the Water and Sewer and Solid Waste Funds paid
+as instruments. Its engine evidence at 387c9d91 gives the street line at 16.2% of the levy and
+22.5 thousand a lane-mile as founded, 11.4% and 11.1 thousand with the ring open, the ring's
+capital as 45.8 years of the portion's take, and the works' state read before they open.

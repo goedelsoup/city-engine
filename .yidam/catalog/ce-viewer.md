@@ -410,3 +410,11 @@ $100, the Charter's cap 1.90" once a year has closed, else "debt service: none r
 budget year closes; Fort Worth's rate is 0.1475 of 0.6725 per $100, read around the pack, the
 Charter's cap 1.90". The readout test holds the second form at no budget years. The crate's 26
 tests pass.
+
+Re-read at 387c9d91. Budget holds streets: StreetRevenueDefaults, loaded in Budget::load; text
+prints, after the carried totals and before the ledger, "streets: {a year carried}, {share}% of a
+levy of {levy}, {rate} per $100 of the taxable base beside Fort Worth's PAYGo portion 0.0725 of
+0.6725, read around the pack, which would raise {portion} on the city's base; {a lane-mile} a
+lane-mile over {lane-miles} lane-miles, beside at most 10.0 a lane-mile if all of the portion went
+to streets", from StreetRevenueDefaults::read over game.lane_metres() summed. The readout test
+holds the comparators' text. Its 3 readout tests pass in release.

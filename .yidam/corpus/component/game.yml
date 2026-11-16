@@ -364,6 +364,18 @@ description: |
   cap's values and tier, the refusal of a pack with two ad-valorem rates, and a read of the
   ring's first year. [verified] Source: [the game crate](../../catalog/ce-game.md) and [the debt
   service probe](../../catalog/ce-debt-service-probe.md) at 60d4cc01.
+  From 387c9d91 STREET_LINE names the street improvements line, and StreetRevenueDefaults loads
+  [the PAYGo portion](../engine-choice/street-paygo-rate.yml) and [its ceiling a
+  lane-mile](../engine-choice/street-paygo-per-lane-mile.yml) through the binding with the price
+  carry; read takes a budget's lines and the city's lane-metres and gives a StreetRevenue: the
+  street line carried, the carried levy of the tax lines and the lane-metres, with its share of
+  the levy, its rate per $100 at the levied rate, what a portion of the levy would raise and the
+  spending a lane-metre. Its test holds the portion and ceiling's values, tier and node, the
+  refusal of a pack with two ad-valorem rates, the read of the founded city against its lines,
+  nothing read without a street line, and that a build read before its works open has fewer
+  lane-metres and less street spending than the founded city while the ring open has more lanes
+  and spends less a lane-metre. [verified] Source: [the game crate](../../catalog/ce-game.md) and
+  [the street revenue probe](../../catalog/ce-street-revenue-probe.md) at 387c9d91.
 
 properties:
   crate: game

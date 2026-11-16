@@ -126,6 +126,12 @@ description: |
   spending and service together would take beside [the Charter's 1.90](../engine-choice/property-tax-rate-cap.yml);
   before any year closes it says so and prints the comparators. [verified] Source: [the
   viewer](../../catalog/ce-viewer.md) at 60d4cc01.
+  From 387c9d91 the `M` readout adds a streets line under the carried totals: the street
+  improvements line carried, its share of the levy and rate per $100 beside Fort Worth's [PAYGo
+  0.0725 of 0.6725](../engine-choice/street-paygo-rate.yml), what the portion would raise on the
+  city's base, and the spending a lane-mile over the city's lane-miles beside [the ceiling's
+  10.0](../engine-choice/street-paygo-per-lane-mile.yml). [verified] Source: [the
+  viewer](../../catalog/ce-viewer.md) at 387c9d91.
 
 properties:
   crate: viewer

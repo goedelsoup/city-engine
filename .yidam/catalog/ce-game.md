@@ -1566,3 +1566,17 @@ test holds the split 0.00525 and 0.001475, the cap 0.019, tier Verified, the nod
 of a pack with two ad-valorem rates and the ring's first year's read. The debt service probe
 (crates/game/examples/debt-service-probe.rs, in the probe list) runs the ring at 0, 4 and 8%.
 The crate's 27 tests pass in release.
+
+Re-read at 387c9d91. STREET_LINE names the "street improvements" line and Game::budget uses it.
+StreetRevenueDefaults { rates: binding::StreetRevenueRates, carry: PriceCarry } loads through
+traffic_design and the civic-infrastructure pack; read(lines, lane_metres) -> Option<StreetRevenue
+{ streets, levy, lane_metres }> carries the street line and the TAX_LABELS takes, None without a
+street line or an uncarried year, with share_of_levy, as_rate(levy_rate), portion_raises(share)
+and per_lane_metre. The test
+fort_worth_s_paygo_portion_and_its_ceiling_a_lane_mile_are_read_around_the_pack_and_the_street_line_is_read_beside_them
+holds 0.000725 and 10,000 at Inference on PROPERTY_TAX_RATE_NODE, the refusal naming
+street-paygo-rate, the founded read against its lines, None without the street line, 0 levy
+without tax lines, the works' state with fewer lane-metres and less spending, and the ring open
+with more lane-metres, a levy within 0.1% and less spending a lane-metre. The street revenue probe
+(crates/game/examples/street-revenue-probe.rs, in the probe list) reads the three states. The new
+test passes in release with the crate's others filtered; the rest run in CI.

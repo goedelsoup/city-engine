@@ -126,6 +126,12 @@ description: |
   PROPERTY_TAX_INSTRUMENT_NODE, required to be at or above it, the tier the lower of the two. It
   refuses them the day the pack carries more than one ad-valorem rate. [verified] Source: [the
   binding crate](../../catalog/ce-binding.md) at 60d4cc01.
+  From 387c9d91 game_street_revenue returns a StreetRevenueRates struct the same way: the one
+  ad-valorem rate, [the PAYGo portion](../engine-choice/street-paygo-rate.yml) in percent and
+  below the levy, and [the ceiling a lane-mile](../engine-choice/street-paygo-per-lane-mile.yml)
+  in thousands and above nothing, the tier the lower of the two, refused with the same rule; the
+  rate's selection and the unexported-gap check are shared helpers the debt service reader uses
+  too. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 387c9d91.
 
 properties:
   crate: binding

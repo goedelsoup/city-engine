@@ -60,5 +60,7 @@ links:
     relationship: related-to
   - target: ledger-borrowing-rate.yml
     relationship: related-to
+  - target: street-paygo-rate.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

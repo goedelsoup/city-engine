@@ -48,3 +48,12 @@ year. Its output:
 The debt service each closed year is the whole surplus, 3097.4, however the rate moves the split
 between interest and principal, so its share of the levy and its rate per $100 are the same at
 every rate and every year until the last.
+
+Re-read at 387c9d91, beside the street revenue probe. Its "ring built" line reads the budget
+straight after Game::build with no works time and before any frame runs, which is the works'
+state: each street the works meet keeps one through lane fewer each way and the ring is not yet
+laid, so the city has 16.70 lane-miles against 20.68 as founded and 29.53 with the ring open, and
+its spends of 531.5 is the works' figure where the ring open spends 541.4 and takes 3629.6. What
+the ring charged, 14172.7, is the same in either state, and the lines are held fixed through the
+years it books, so the share of the levy and the years to pay would move by well under a percent
+if it read the ring open; it is left as it is, and the street revenue probe reads both states.

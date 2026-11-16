@@ -615,3 +615,12 @@ rate node, then reads the two defaults by a closure requiring gap Unexported on 
 with span and tier and unit Percent, converted by Unit::Percent.to_si: the split's two parts, the
 first positive, summing to the levy within 1e-9, and the cap at or above the levy; the tier is
 the lower of the two. Read by game::DebtServiceDefaults::load.
+
+Re-read at 387c9d91. the_ad_valorem_rate(civic, delete, what) selects the pack's one ad-valorem
+rate, which must be PROPERTY_TAX_RATE_NODE's, naming in its refusal the defaults to delete and
+what to read from the pack instead; read_around(defaults, id, node, unit, as_) is the
+unexported-gap check with span, tier and unit. game_debt_service_rates now uses both.
+game_street_revenue(civic, defaults) -> StreetRevenueRates { levy, paygo, per_lane_mile, node,
+tier }: street-paygo-rate in Percent, above nothing and below the levy; street-paygo-per-lane-mile
+in Thousands, above nothing, to_si giving dollars; tier the lower. paygo_share and per_lane_metre
+(by Unit::Mile.to_si) derive from it. Read by game::StreetRevenueDefaults::load.
