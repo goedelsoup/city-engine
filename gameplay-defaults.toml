@@ -924,6 +924,16 @@ rationale = "The ledger's accounts are in 1990, 2002, 2021, 2023, 2024 and 2025 
 used_by = "binding::game_ledger_index; game::PriceCarry::load reads the series, game::carried and game::Ledger::carried carry the budget and the ledger's accounts into its last year's dollars, and the viewer's M gives the combined balance."
 
 [[entry]]
+id = "quarterly-index-year"
+not_a_corpus_claim = true
+value = "mean"
+corpus = "civic-infrastructure"
+gap_kind = "absent"
+gap = "civic-infrastructure's price-index/fhwa-national-highway-construction-cost-index-quarterly.yml holds FHWA's NHCCI as printed, 90 quarters from 2003 Q1 to 2025 Q2, and says the dataset prints no annual average, so no year has one value; its price-index-class decision rejected averaging the four quarters into a year in the corpus, as no value is computed there, and the node says which quarter, or which mean of quarters, stands for a year is the reader's step. No corpus holds a year's value for the series or a rule for reading one."
+rationale = "A year of a quarterly series is the mean of the quarters it prints for that year, however many, and the engine says beside the figure how many it rests on, so 2025, with Q1 and Q2 only, reads as a part of the year and is labelled so. The mean of four quarters is the nearest thing to the annual average the other two series print, which is why it and not one quarter; which quarter or mean is the reader's step, as the node says, and this is the engine's, read by nothing in play. The game still carries its ledger by CPI-U alone (ledger-price-index); this rule lets the price index probe set the NHCCI's carry of the ring's charge and the budget's lines beside CPI-U's and ENR's over the years they share, a comparator for how far the three series part."
+used_by = "binding::game_quarterly_index_year, through game::index_year_rule; game::index_year reads a year from a series by it and game::carry_by carries a dollar between two years, and the price index probe prints what the three series carry."
+
+[[entry]]
 id = "water-main-initial-break-rate"
 not_a_corpus_claim = true
 value = 0.02

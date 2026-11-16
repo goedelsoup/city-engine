@@ -152,6 +152,7 @@ accessibility-vkt-probe
 borrowing-probe
 debt-service-probe
 street-revenue-probe
+price-index-probe
 loudest-block-probe
 through-traffic-probe
 density-vkt-probe
