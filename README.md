@@ -1037,8 +1037,10 @@ Run one signalized approach with
   through green it runs beside, and its clearance is timed at 1.07 m/s, so the game refuses a
   level whose green, amber and all-red leave a crossing less than its walk and clearance. The walk
   is the MUTCD floor traffic-design's pack exports, picked over its low-volume 4 s by a gameplay
-  default; the clearance speed is the MUTCD's in its nodes, which the pack gives only in a
-  formula, so it is a gameplay default quoting them. 60 walkers an hour come in at each end of a sidewalk at the city's
+  default; the clearance speed is the MUTCD's 3.5 ft/s, which the corpus holds as a parameter of
+  the timing and the pack leaves out because the corpus's unit table maps no ft/s, so it is a
+  gameplay default quoting the walking speed node's 1.07 m/s; the schema lists ft/s, and the
+  binding reads the set's speed in place of the default the day the pack carries it. 60 walkers an hour come in at each end of a sidewalk at the city's
   edge and walk a shortest way to another end drawn at random, keeping only to WALK; no corpus
   holds any of that, so it is gameplay values. They run on the social force kernel at micro's
   step while the lens is on, from a seed of their own, and leave above speed 20. A micro

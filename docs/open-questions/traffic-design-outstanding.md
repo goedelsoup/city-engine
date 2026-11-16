@@ -13,8 +13,10 @@ This prompt gathers in one place what the engine still needs from traffic-design
 says what the engine runs in place of an answer. That is a gameplay default in
 `gameplay-defaults.toml`, labelled as not a corpus claim, or an engine-corpus node. Where an
 earlier prompt is answered in part, the part still out is folded in here. Two items are held
-out of the pack only for a unit the engine's schema does not yet carry, ft/s or mph; those wait
-on the engine, and are kept so that each default is accounted for. Nothing here is a claim
+out of the pack only for a unit; the engine's schema carries ft/s and mph, so those wait on the
+corpus's unit table, asked in [traffic-design-fts-export.md](traffic-design-fts-export.md) and
+[traffic-design-bend-radius.md](traffic-design-bend-radius.md), and are kept so that each default
+is accounted for. Nothing here is a claim
 about streets. Engine figures are evidence about the engine.
 
 The items are grouped by how much of the game rests on them, the first most.
@@ -79,9 +81,11 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
 
 ## 4. Pedestrian signal timing and crossing
 
-10. MUTCD pedestrian signal timing gives its clearance walking speed, 3.5 ft/s, only in the
-    formulation (`pedestrian-clearance-speed`). The corpus keeps it out until the engine's
-    schema carries ft/s, which it does not yet; nothing more is asked of the corpus here.
+10. MUTCD pedestrian signal timing holds its clearance walking speed, 3.5 ft/s, as a parameter
+    in ft/s, which the pack leaves out because the corpus's unit table maps no ft/s
+    (`pedestrian-clearance-speed`). The engine's schema carries ft/s from `dabc23f0` and the
+    binding reads the set's speed in place of the default the day the pack carries it, from
+    `67ef622e`; [traffic-design-fts-export.md](traffic-design-fts-export.md) asks for the mapping.
 11. The HCM critical gap for a midblock crossing now carries the TCQSM's walking speeds, and the
     game reads the slower set (`midblock-crossing-gap-set`). The node reads the TCQSM's
     unsignalized delay as Adams' delay with the walker as the minor stream, with a 30 s
@@ -111,8 +115,10 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     corpus itself warns that the relation overpredicts on a curve drivers are slowing into,
     and that TTI advises against horizontal-curve equations for a right turn, so nothing yet
     sets the speed a micro vehicle takes a turn at a junction at
-    (`design-decision/zero-length-connectors.yml`). Like item 10, the coefficient waits on
-    the schema.
+    (`design-decision/zero-length-connectors.yml`). The schema lists mph and the binding reads
+    the set's coefficient in place of the default the day the pack carries one, from `dc75586c`;
+    what keeps it out is a unit that carries R's unit, "mph, with R in ft", asked in
+    [traffic-design-bend-radius.md](traffic-design-bend-radius.md) question 1.
 
 ## 6. Heavy vehicles on city streets
 
