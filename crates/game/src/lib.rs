@@ -953,6 +953,41 @@ pub fn carried(lines: &[BudgetLine], c: &PriceCarry) -> Option<(f64, f64)> {
     Some((sum(Side::Spends)?, sum(Side::Takes)?))
 }
 
+/// How a year is read from a price index series that prints quarters, gameplay default
+/// `quarterly-index-year`, from gameplay-defaults.toml under `root`.
+pub fn index_year_rule(root: &Path) -> Result<binding::QuarterlyYear, String> {
+    let (_, defaults) = traffic_design(root)?;
+    binding::game_quarterly_index_year(&defaults)
+}
+
+/// A series' value for `year` in the game's reading, with how many printed values it rests on:
+/// the one an annual-average or January series prints; for a quarterly series the quarters it
+/// prints for the year, by `rule` their mean, fewer than four being a part of the year, which the
+/// count says. The series is the corpus's, and holds no year's value for a quarterly one; reading
+/// one from it is the game's step, read by nothing in play. A monthly series is not read. `None`
+/// where the series prints nothing for the year; no year is filled in.
+pub fn index_year(series: &pack::PriceIndex, year: u16, rule: binding::QuarterlyYear) -> Option<(f64, usize)> {
+    match series.period {
+        pack::IndexPeriod::AnnualAverage | pack::IndexPeriod::January => series.get(&year.to_string()).map(|v| (v, 1)),
+        pack::IndexPeriod::Quarterly => {
+            let binding::QuarterlyYear::Mean = rule;
+            let prefix = format!("{year}-Q");
+            let quarters: Vec<f64> = series.values.iter().filter(|v| v.year.starts_with(&prefix)).map(|v| v.value).collect();
+            (!quarters.is_empty()).then(|| (quarters.iter().sum::<f64>() / quarters.len() as f64, quarters.len()))
+        }
+        pack::IndexPeriod::Monthly => None,
+    }
+}
+
+/// `amount` dollars of `from` in dollars of `to` by `series`, each year read by [`index_year`],
+/// with how many printed values the two years rest on, or `None` where the series prints nothing
+/// for either.
+pub fn carry_by(series: &pack::PriceIndex, rule: binding::QuarterlyYear, amount: f64, from: u16, to: u16) -> Option<(f64, usize, usize)> {
+    let (a, of_from) = index_year(series, from, rule)?;
+    let (b, of_to) = index_year(series, to, rule)?;
+    Some((amount * b / a, of_from, of_to))
+}
+
 /// What building a street takes: the game days its works last before it opens (gameplay
 /// default `street-construction-days`), here in seconds, what a lane-metre of through lane
 /// costs, with its price year: the new construction a mile that `street-build-cost` names in
@@ -7737,6 +7772,34 @@ mod tests {
         g.set_demand(demand, &macro_, None).unwrap();
         let tax = g.property_tax(&t, &d.values(g.city()).unwrap(), &d.founded);
         assert!(tax / founded > dwellings(&g) / before, "{} {}", tax / founded, dwellings(&g) / before);
+    }
+
+    #[test]
+    fn a_quarterly_series_s_year_is_the_mean_of_the_quarters_it_prints_and_an_annual_one_s_its_value() {
+        let root = pack::repo_root().expect("repo root");
+        let rule = index_year_rule(&root).expect("rule");
+        assert_eq!(rule, binding::QuarterlyYear::Mean);
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
+        let series = |part: &str| ci.price_indices.iter().find(|s| s.node.contains(part)).expect(part);
+        let (cpi, enr, nhcci) = (series("bls-cpi-u"), series("enr-"), series("fhwa-"));
+        assert_eq!(index_year(cpi, 2025, rule), Some((321.943, 1)));
+        assert_eq!(index_year(enr, 2022, rule), Some((13006.84, 1)));
+        assert_eq!(index_year(enr, 2023, rule), None, "ENR's series ends at 2022 and no year is filled in");
+        let (y2003, of) = index_year(nhcci, 2003, rule).unwrap();
+        assert_eq!(of, 4);
+        assert!((y2003 - (1.0 + 1.009624 + 1.02399 + 1.021636) / 4.0).abs() < 1e-12);
+        assert_eq!(index_year(nhcci, 2025, rule).map(|(_, of)| of), Some(2), "2025 has two quarters, a part of the year");
+        assert_eq!(index_year(nhcci, 2002, rule), None, "nothing before 2003 Q1");
+        let (carried, of_from, of_to) = carry_by(nhcci, rule, 1000.0, 2003, 2025).unwrap();
+        assert_eq!((of_from, of_to), (4, 2));
+        assert!((carried - 1000.0 * (3.161756444 + 3.208245619) / 2.0 / y2003).abs() < 1e-9);
+        assert_eq!(carry_by(enr, rule, 1000.0, 2021, 2025), None);
+        let c = PriceCarry::load(&root).expect("carry");
+        assert_eq!(
+            carry_by(cpi, rule, 1000.0, 2002, 2025).map(|(v, _, _)| v),
+            c.carry(1000.0, 2002),
+            "the game's carry is the same read of an annual series"
+        );
     }
 
     #[test]

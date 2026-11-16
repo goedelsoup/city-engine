@@ -1955,6 +1955,25 @@ pub fn game_ledger_index(civic: &Pack, defaults: &ChoicesFile) -> Result<pack::P
     Ok(series.clone())
 }
 
+/// How the game reads a year from a price index series that prints quarters, gameplay default
+/// `quarterly-index-year`: the mean of the quarters the series prints for the year. The corpus
+/// holds such a series as printed and computes no year from it, saying which quarter, or which
+/// mean of quarters, stands for a year is the reader's step; this is the game's, read by nothing
+/// in play.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuarterlyYear {
+    Mean,
+}
+
+/// The gameplay default `quarterly-index-year`, which must be `mean`.
+pub fn game_quarterly_index_year(defaults: &ChoicesFile) -> Result<QuarterlyYear, String> {
+    let id = "quarterly-index-year";
+    match choice_str(defaults, id)? {
+        "mean" => Ok(QuarterlyYear::Mean),
+        other => Err(format!("{id} is {other}; the game reads a year from a quarterly series as the mean of its printed quarters")),
+    }
+}
+
 /// Webster's rule for a signal's cycle, from the model's one set, with the set's id: its
 /// lost-time multiplier, unit 1, and added constant, s. How the game turns the rule into a plan
 /// is the gameplay defaults': its phases share the cycle in proportion to their critical flow

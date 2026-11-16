@@ -5,7 +5,7 @@ city-engine never writes to a corpus.
 **Read against:** civic-infrastructure's pack at `9db9476`, the engine's pin, and the corpus's
 main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15 parameter sets,
 2 effects, 49 cost lines, 3 revenue rates and 3 price indices.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `387c9d91`.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `090aae9e`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -82,8 +82,18 @@ claim about infrastructure.
     2025 Q2, with no annual value, no 2002 and no whole 2025, so no construction series carries
     the ledger's 2002 and 2021 street dollars to 2025. No source read settles an index for the
     water rates or the property tax (`ledger-price-index`). The engine carries every line by
-    CPI-U to 2025; an annual NHCCI, or the corpus's word on averaging its quarters, would let
-    the street lines be carried by a construction series.
+    CPI-U to 2025. The corpus's word on averaging is in its `price-index-class` decision and
+    the NHCCI node: the corpus computes no year and which quarter or mean stands for one is the
+    reader's step. From `090aae9e` the engine takes it, as a gameplay default labelled its own
+    (`quarterly-index-year`, the mean of the printed quarters), and its `price-index-probe`
+    example reads the three series beside each other: from 2021 to 2022 ENR's index carries the
+    ring's charge 0.7% below CPI-U and the NHCCI 17.0% above, and into the two-quarter 2025 the
+    NHCCI carries it 30.2% above. Nothing is asked of the corpus for the NHCCI. What would still
+    let a construction series reach the takings' years is ENR's 2023, 2024 and 2025 annual
+    averages, which its node holds `[open]` for want of a source read; a source for them would
+    close that gap, and the engine would then weigh ENR's carry beside the NHCCI's. Whether a
+    highway index carries a city street's cost the node leaves to the reader, and the engine
+    has not chosen it.
 
 ## Transformers
 

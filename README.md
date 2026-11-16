@@ -625,6 +625,17 @@ thousand, and with it built the carried balance is first not below zero after 5 
 From 2021 to 2022 ENR's index carries the ring's charge 0.7% lower than CPI-U does, so over the
 one year both print from the build's own year the two series nearly agree (`--example
 carried-ledger-probe`).
+The NHCCI prints quarters only, and civic-infrastructure's node leaves which quarter, or which
+mean of quarters, stands for a year to the reader. The game takes that step as its own, a gameplay
+default (`quarterly-index-year`): a year of a quarterly series is the mean of the quarters it
+prints, and a year resting on fewer than four is a part of the year and says so. Nothing in play
+reads it; the ledger still carries by CPI-U. Read so, the three series part widely over a street's
+cost: from 2021 to 2022 ENR's index carries the ring's charge 0.7% below CPI-U and the NHCCI 17.0%
+above, 15,069.1 thousand against 12,883.4; into 2025, which the NHCCI prints as two quarters, the
+NHCCI carries it 30.2% above CPI-U, 18,449.9 thousand against the 14,172.7 the game owes. Over the
+2023 main costs the two agree, and the NHCCI carries the 2024 property tax 4.1% lower. The 2002
+street lines no construction series reaches: ENR's ends at 2022, where it stands 22.3% above CPI-U
+from 2002, and the NHCCI starts after (`--example price-index-probe`).
 The city borrows what that carried balance falls short of nothing, paying 4% a budget year on
 it, booked to the 2025 account, and a build is refused that would leave it owing more than five
 budget years of its carried takings; both are gameplay defaults, as no corpus holds a city's
@@ -1853,7 +1864,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**323 nodes** · 19 open · 318 sources · claims 2549v / 1077i / 39o · edges 759v / 22i / 0o · genesis 2026-10-18
+**324 nodes** · 19 open · 320 sources · claims 2559v / 1080i / 39o · edges 762v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

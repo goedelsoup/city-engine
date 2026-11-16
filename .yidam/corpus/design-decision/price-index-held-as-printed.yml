@@ -33,6 +33,12 @@ description: |
   fa6ee81a it carries every account into 2025 dollars by CPI-U, [a gameplay
   default](../engine-choice/ledger-price-index.yml), the accounts kept by price year beside it.
   [verified] Source: [the game crate](../../catalog/ce-game.md) at fa6ee81a.
+  A quarterly series is the case the decision did not yet meet: the pack carries FHWA's NHCCI as
+  90 quarters, and a year's value for it is nowhere printed. From 090aae9e the engine reads one
+  as the mean of the printed quarters, [a gameplay default](../engine-choice/quarterly-index-year.yml)
+  labelled its own and read by a probe alone, with how many quarters it rests on said beside it;
+  the series itself is still carried as printed, and the rule, like the carrying, is the engine's
+  step. [verified] Source: [the game crate](../../catalog/ce-game.md) at 090aae9e.
 properties:
   status: decided
   decided_at: 65040e9d

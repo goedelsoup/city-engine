@@ -1033,3 +1033,16 @@ which is why the FY2023 transfer and street line stay in the draft. Both are rea
 binding::game_street_revenue through game::StreetRevenueDefaults::load and printed by the viewer's
 budget readout and the street revenue probe; neither is read by anything in play. check-spans
 holds 29 unexported spans in the file.
+
+Re-read at 090aae9e. One entry follows ledger-price-index: quarterly-index-year, value "mean",
+corpus civic-infrastructure, gap absent. Its gap says the corpus's NHCCI node holds the series as
+printed, 90 quarters from 2003 Q1 to 2025 Q2, with no annual average, that the price-index-class
+decision rejected averaging the quarters into a year in the corpus, and that the node leaves which
+quarter or mean of quarters stands for a year to the reader; no corpus holds a year's value or a
+rule for one. Its rationale: the mean of the printed quarters, however many, with the count said
+beside the figure so a two-quarter 2025 reads as a part of the year; the mean of four is the
+nearest thing to the annual average the other two series print; the step is the engine's, read by
+nothing in play, the ledger still carried by CPI-U, and it lets the price index probe set the
+NHCCI's carry beside CPI-U's and ENR's. used_by names binding::game_quarterly_index_year through
+game::index_year_rule, game::index_year, game::carry_by and the price index probe. check-spans
+still holds 29 unexported spans in the file; this entry is not one.

@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 24v / 0i / 0o | 2v / 0i / 0o | 149 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 25v / 0i / 0o | 2v / 0i / 0o | 154 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 78v / 7i / 0o | 9v / 0i / 0o | 427 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 79v / 7i / 0o | 9v / 0i / 0o | 437 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 11v / 2i / 0o | 1v / 0i / 0o | 63 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 56v / 9i / 0o | 2v / 0i / 0o | 251 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 58v / 9i / 0o | 2v / 0i / 0o | 265 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
@@ -115,7 +115,7 @@ Sorted by: kind, then alphabetically.
 | [outcomes-cached-by-model.yml](design-decision/outcomes-cached-by-model.yml) | design-decision | Run results are cached by model, scenario and parameter set | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 23 |
 | [packs-pinned-unedited.yml](design-decision/packs-pinned-unedited.yml) | design-decision | Packs are pinned as unedited copies, one corpus per commit | 2 | 4v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [parameter-names-read-as-given.yml](design-decision/parameter-names-read-as-given.yml) | design-decision | A corpus's parameter names are read as the corpus gives them | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 23 |
-| [price-index-held-as-printed.yml](design-decision/price-index-held-as-printed.yml) | design-decision | The pack carries a corpus's price index series as printed, and any conversion by one is the engine's | 3 | 7v / 3i / 0o | 2v / 0i / 0o | 49 |
+| [price-index-held-as-printed.yml](design-decision/price-index-held-as-printed.yml) | design-decision | The pack carries a corpus's price index series as printed, and any conversion by one is the engine's | 3 | 8v / 3i / 0o | 2v / 0i / 0o | 55 |
 | [property-tax-levied-in-its-values-year.yml](design-decision/property-tax-levied-in-its-values-year.yml) | design-decision | The city's property tax is levied in its value's year and never summed with the water charges | 5 | 3v / 2i / 0o | 2v / 2i / 0o | 43 |
 | [queue-head-moves-off-with-free-start-a.yml](design-decision/queue-head-moves-off-with-free-start-a.yml) | design-decision | A queue's head moves off with its set's free-start a until a vehicle comes within the clear distance | 4 | 12v / 7i / 0o | 1v / 0i / 0o | 79 |
 | [revenue-carried-as-printed-in-its-year.yml](design-decision/revenue-carried-as-printed-in-its-year.yml) | design-decision | A revenue rate travels in the unit its source prints and the year it is in force, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 48 |
@@ -190,7 +190,7 @@ Sorted by: kind, then alphabetically.
 | [least-meeting-angle.yml](engine-choice/least-meeting-angle.yml) | engine-choice | Least meeting angle: a street by points that would meet another at less than 45° is refused | 4 | 6v / 3i / 0o | 2v / 0i / 0o | 56 |
 | [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 4 | 5v / 3i / 0o | 2v / 0i / 0o | 51 |
 | [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to five budget years of its carried takings | 3 | 8v / 2i / 0o | 2v / 0i / 0o | 49 |
-| [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 4 | 10v / 5i / 0o | 3v / 0i / 0o | 74 |
+| [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 5 | 12v / 5i / 0o | 3v / 0i / 0o | 89 |
 | [ledger-years-per-game-day.yml](engine-choice/ledger-years-per-game-day.yml) | engine-choice | Ledger years per game day: the city's ledger books a budget year over each game day | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
 | [levy-dwelling-cost.yml](engine-choice/levy-dwelling-cost.yml) | engine-choice | Levy dwelling cost: Fort Worth's 2025 permit valuation per dwelling in buildings of five or more units | 6 | 4v / 2i / 0o | 4v / 0i / 0o | 44 |
 | [levy-dwelling-value.yml](engine-choice/levy-dwelling-value.yml) | engine-choice | Levy dwelling value: the Fort Worth single-family average market value (retired) | 4 | 4v / 4i / 0o | 3v / 0i / 0o | 47 |
@@ -278,6 +278,7 @@ Sorted by: kind, then alphabetically.
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 7 | 8v / 3i / 0o | 3v / 0i / 0o | 71 |
 | [property-tax-rate-cap.yml](engine-choice/property-tax-rate-cap.yml) | engine-choice | Property tax rate cap: Fort Worth's City Charter cap of $1.90 per $100, debt service included, a comparator | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 45 |
 | [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator | 9 | 7v / 1i / 0o | 4v / 0i / 0o | 69 |
+| [quarterly-index-year.yml](engine-choice/quarterly-index-year.yml) | engine-choice | Quarterly index year: a quarterly price index series' year is the mean of the quarters it prints, the game's step and not the corpus's, read by nothing in play | 6 | 3v / 3i / 0o | 3v / 0i / 0o | 59 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: Dallas–Fort Worth's payroll jobs, 0.97% a year, compounded over a round | 5 | 9v / 6i / 0o | 3v / 0i / 0o | 67 |
 | [retail-floor-value.yml](engine-choice/retail-floor-value.yml) | engine-choice | Retail floor value: the Fort Worth retail appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [ring-sample-interval.yml](engine-choice/ring-sample-interval.yml) | engine-choice | Ring sample interval | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 20 |

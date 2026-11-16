@@ -382,6 +382,16 @@ description: |
   revenue probes call it in place of their own loops, so [the ledger's borrowing
   figures](../design-decision/ledger-borrows-its-carried-shortfall.yml) are read with the ring
   open. [verified] Source: [the game crate](../../catalog/ce-game.md) at 9c308378.
+  From 090aae9e index_year reads a price index series for a year: an annual-average or January
+  series' printed value, or a quarterly series' mean of the quarters it prints for the year with
+  how many it rests on, by the rule index_year_rule loads through the binding from [the
+  quarterly-index-year default](../engine-choice/quarterly-index-year.yml); a monthly series is
+  not read, and no year is filled in. carry_by carries an amount between two years by any series
+  so read. PriceCarry and the ledger are unchanged and still carry by CPI-U. Its test holds the
+  NHCCI's 2003 against its four printed quarters by hand, its 2025 as two quarters, nothing for
+  2002 or for ENR's 2023, and the annual read equal to PriceCarry's. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) and [the price index probe](../../catalog/ce-price-index-probe.md)
+  at 090aae9e.
 
 properties:
   crate: game

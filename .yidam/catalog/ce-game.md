@@ -1587,3 +1587,20 @@ build with no construction time leaves the works' state until a frame runs, and 
 meanwhile accrues the few game seconds it takes. The street revenue test and the borrowing, debt
 service and street revenue probes call it in place of their own loops; the other probes' loops
 are untouched. The 5 budget tests pass in release; clippy is clean on the crate's targets.
+
+Re-read at 090aae9e. index_year_rule(root) -> Result<binding::QuarterlyYear, String> loads the
+gameplay defaults and reads quarterly-index-year through binding::game_quarterly_index_year.
+index_year(series, year, rule) -> Option<(f64, usize)> matches the series' period: AnnualAverage
+or January give series.get(year) with a count of 1; Quarterly collects the values whose key starts
+"{year}-Q" and gives their mean by QuarterlyYear::Mean with their count, or None when there are
+none; Monthly gives None. carry_by(series, rule, amount, from, to) -> Option<(f64, usize, usize)>
+is amount times the to-year's value over the from-year's, with both counts. PriceCarry, carried
+and Ledger::carried are unchanged. The test
+a_quarterly_series_s_year_is_the_mean_of_the_quarters_it_prints_and_an_annual_one_s_its_value
+holds the rule is Mean; CPI-U's 2025 is (321.943, 1) and ENR's 2022 (13006.84, 1) with ENR's 2023
+None; the NHCCI's 2003 is the mean of 1, 1.009624, 1.02399 and 1.021636 over 4, its 2025 rests on
+2 and its 2002 is None; carry_by from 2003 to 2025 by the NHCCI is the two 2025 quarters' mean over
+2003's by hand with counts (4, 2); ENR's 2021 to 2025 is None; and CPI-U's 2002 to 2025 equals
+PriceCarry::carry. The price index probe (crates/game/examples/price-index-probe.rs, in the probe
+list) reads the three series beside each other. The crate's tests pass in release; clippy is
+clean on the crate's targets.

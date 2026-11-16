@@ -54,6 +54,19 @@ description: |
   print from the build's year they nearly agree, and the fifth by which CPI-U understated a 2002
   charge no longer bears on what the game shows for a build; how they part from 2022 to 2025,
   which ENR's index does not print, the game cannot say. [inference]
+  From 090aae9e the game reads a year from the NHCCI as the mean of its printed quarters, [a
+  gameplay default of its own](quarterly-index-year.yml) that nothing in play reads, and the
+  entry stands: the ledger still carries by CPI-U, which alone prints every account's year as a
+  whole. Beside it, the NHCCI carries the ring's 2021 charge 17.0% above CPI-U into 2022 and
+  30.2% above into a 2025 of two quarters, where ENR's index sat 0.7% below; so the two
+  construction series the pack holds part from each other over the one year both print as far
+  as either parts from CPI-U over two decades, and which of them a city street's cost follows is
+  a choice no corpus has made. [verified] Source: [the price index
+  probe](../../catalog/ce-price-index-probe.md) at 090aae9e. [The outstanding
+  draft](../../catalog/oq-ci-outstanding.md) asks nothing more of the corpus for the NHCCI and
+  names a source for ENR's 2023 to 2025 averages, held open in its node, as what would let a
+  construction series reach the takings' years. [verified] Source: the outstanding draft at
+  24eae259.
 properties:
   choice_kind: gameplay-default
   key: ledger-price-index
@@ -70,5 +83,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: quarterly-index-year.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
