@@ -17,6 +17,18 @@ description: |
   probe](../../catalog/ce-borrowing-probe.md) at ed2d2f7b. Across that range the rate moves the
   payback by less than half a budget year, because the starter city takes in more than five
   times what it spends; [the debt limit](ledger-debt-limit-years.yml) weighs more. [inference]
+  At 60d4cc01 the gap names what civic-infrastructure holds around the rate: Fort Worth's
+  $0.1475 of $0.6725 for debt service, read around the pack as [the rate
+  split](property-tax-rate-split.yml), with no interest rate, no bond term and no debt stock
+  behind it; the rate stays 4%. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 60d4cc01. With the tax on floor for work a
+  budget line the ring is paid off in 5.05 budget years at 4% with 1444.4 thousand of interest,
+  against 4.58 at 0% and 5.64 at 8%, and the ledger now splits each year's payment into interest
+  and principal: 504.7 and 2592.7 in the first year at 4%, 64.4 and 3033.1 in the fifth.
+  [verified] Source: [the debt service probe](../../catalog/ce-debt-service-probe.md) at
+  60d4cc01. Serviced at Fort Worth's share of the levy the ring would take 58.8 budget years at
+  4%, so the rate matters little to the engine's city only because it repays in five years what
+  a city would repay in decades; a term would make the rate count. [inference]
 properties:
   choice_kind: gameplay-default
   key: ledger-borrowing-rate
@@ -29,5 +41,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: property-tax-rate-split.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

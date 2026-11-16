@@ -65,5 +65,7 @@ links:
     relationship: related-to
   - target: retail-floor-value.yml
     relationship: related-to
+  - target: property-tax-rate-split.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

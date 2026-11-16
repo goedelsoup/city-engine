@@ -1,0 +1,64 @@
+class: engine-choice
+label: "Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: the split of Fort Worth's
+  fiscal 2025 property tax rate, 0.5250 general operating and 0.1475 debt service per $100 of
+  assessed value, held in percent, which a rate per $100 is, and read around
+  civic-infrastructure's pack at verified so the budget readout and the debt service probe can
+  set the ledger's debt service beside a city's. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 60d4cc01.
+  Its gap is unexported: civic-infrastructure's
+  revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml holds, at verified, that "Table 6
+  splits it for the fiscal year ended September 30, 2025 into $0.5250 for general operating and
+  $0.1475 for debt service (p. 199)", and the pack exports the one ad-valorem rate of 0.6725 with
+  the split as a note on its source and not as lines. [verified] Source: [the
+  node](../../catalog/ci-fort-worth-property-tax-rate-2025.md) read at the pin, and [the
+  pack](../../catalog/pack-civic-infrastructure.md). The figures are the node's; reading them
+  around the pack is the engine's, and the entry stands until the pack carries the split, when
+  [the binding](../component/binding.yml) refuses it: game_debt_service_rates requires exactly
+  one ad-valorem rate, that node's, the two parts to sum to it and [the cap](property-tax-rate-cap.yml)
+  to be at or above it. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  60d4cc01. Debt service is 0.1475 of 0.6725, 21.9% of the rate. [verified] Source: [the debt
+  service probe](../../catalog/ce-debt-service-probe.md) at 60d4cc01.
+  **What it does.** Nothing in play: the game levies the whole 0.6725 on its taxable base by
+  [the property tax base](property-tax-base.yml) and repays what [it
+  borrows](../design-decision/ledger-borrows-its-carried-shortfall.yml) with its whole surplus,
+  so with the ring built its debt service each closed budget year is 3097.4 thousand 2025
+  dollars, 107.9% of its property tax levy and 0.7255 per $100 of its base beside Fort Worth's
+  0.1475, at every borrowing rate until the last year; serviced at Fort Worth's share of its
+  levy, 629.7 a year, the ring would take 58.8 budget years at [4%](ledger-borrowing-rate.yml)
+  and 22.5 at none. [verified] Source: the debt service probe at 60d4cc01. The engine's city pays
+  its streets off in five years from a surplus of five sixths of its takings, where Fort Worth
+  dedicates a fifth of its rate to debt; a repayment schedule nearer the city's would be a
+  gameplay default beside nothing in the corpus, since no term or debt stock is held, and the
+  comparator is what the player sees of that gap. [inference] [The draft
+  question](../../catalog/oq-ci-debt-service.md) asks for the split as lines, a rate and a term.
+  [verified] Source: the draft at 8b46d5db.
+properties:
+  choice_kind: gameplay-default
+  key: property-tax-rate-split
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: property-tax-rate-cap.yml
+    relationship: related-to
+  - target: property-tax-base.yml
+    relationship: related-to
+  - target: ledger-borrowing-rate.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

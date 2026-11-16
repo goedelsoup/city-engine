@@ -1,0 +1,45 @@
+class: engine-choice
+label: "Property tax rate cap: Fort Worth's City Charter cap of $1.90 per $100, debt service included, a comparator"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: the City Charter's cap on
+  Fort Worth's whole property tax rate, 1.90 per $100 of assessed value, held in percent and
+  read around civic-infrastructure's pack at verified so the budget readout and the debt service
+  probe can set the rate the city's spending and debt service together would take beside a
+  ceiling. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  60d4cc01.
+  Its gap is unexported: civic-infrastructure's revenue-instrument/fort-worth-property-tax.yml
+  holds, at verified, that "The Texas Constitution caps the rate at $2.50 per $100 of assessed
+  value, and the City Charter at $1.90, debt service included (p. 50)", and the pack exports
+  nothing from the node. [verified] Source: [the node](../../catalog/ci-fort-worth-property-tax.md)
+  read at the pin, and [the pack](../../catalog/pack-civic-infrastructure.md). The Charter's is
+  the tighter of the two caps and the one the city's rate is set under; the figure is the
+  node's, reading it around the pack is the engine's, and the entry stands until the pack
+  carries it, when the binding refuses it with [the split](property-tax-rate-split.yml).
+  [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 60d4cc01.
+  **What it does.** Nothing in play: the game's levy rate is not the player's to set, so the cap
+  refuses nothing. With the ring built, spending and debt service together would take 0.8500 per
+  $100 of the base against the cap's 1.90, and the 0.6725 levied is 0.35 of it. [verified] Source:
+  [the debt service probe](../../catalog/ce-debt-service-probe.md) at 60d4cc01. The cap would
+  bind only a city that set its own rate to cover what it spends and owes, which the engine's
+  does not; it marks how far such a rate could rise before a charter's ceiling, and nothing
+  more. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: property-tax-rate-cap
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: property-tax-rate-split.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

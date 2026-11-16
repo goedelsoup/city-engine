@@ -619,9 +619,9 @@ a second-best for costs, the game's reckoning and not the corpus's: civic-infras
 that CPI-U prices what urban households buy, not what a utility or a city buys, and names a
 construction series for each cost, FHWA's own re-estimate for streets and ENR's index for mains.
 Neither reaches the takings' 2024 and 2025; at `9db9476` the pack adds FHWA's NHCCI, quarterly
-from 2003 to mid-2025, which reaches neither 2002 nor a whole 2025. Carried, the founded city spends 622.8 thousand 2025
-dollars a year and takes 3,272.2 thousand; the ring's 11,928.8 thousand 2021 dollars is 14,172.7
-thousand, and with it built the carried balance is first not below zero after 6 budget years.
+from 2003 to mid-2025, which reaches neither 2002 nor a whole 2025. Carried, the founded city spends 620.4 thousand 2025
+dollars a year and takes 3,629.0 thousand; the ring's 11,928.8 thousand 2021 dollars is 14,172.7
+thousand, and with it built the carried balance is first not below zero after 5 budget years.
 From 2021 to 2022 ENR's index carries the ring's charge 0.7% lower than CPI-U does, so over the
 one year both print from the build's own year the two series nearly agree (`--example
 carried-ledger-probe`).
@@ -629,10 +629,20 @@ The city borrows what that carried balance falls short of nothing, paying 4% a b
 it, booked to the 2025 account, and a build is refused that would leave it owing more than five
 budget years of its carried takings; both are gameplay defaults, as no corpus holds a city's
 borrowing rate or debt limit, and running costs are never refused. The founded city may owe up to
-16,361.2 thousand, so the ring can be built at once, leaving it owing 14,172.7 with room for one
-cross more; at 4% it owes nothing after 5.78 budget years and pays 1,662.8 thousand in interest,
-against 5.17 years at no interest. Under a limit of one budget year's takings it would have to
-save 4.12 budget years before the ring is allowed (`--example borrowing-probe`).
+18,144.8 thousand, so the ring can be built at once, leaving it owing 14,172.7 with room for two
+crosses more; at 4% it owes nothing after 5.05 budget years and pays 1,444.4 thousand in interest,
+against 4.58 years at no interest. Under a limit of one budget year's takings it would have to
+save 3.51 budget years before the ring is allowed (`--example borrowing-probe`).
+The ledger splits what it pays on that debt into interest and principal at each budget-year close,
+and the budget readout gives the latest closed year's debt service as a share of the property tax
+levy and as a rate per $100 of the taxable base, beside Fort Worth's own rate split read around
+civic-infrastructure's pack: $0.5250 of its $0.6725 for general operating and $0.1475 for debt
+service, with the City Charter's $1.90 cap on the whole, both gameplay defaults the binding
+refuses the day the pack carries the split, and both comparators the game plays nothing by. The
+city levies the whole rate and repays with its whole surplus, so with the ring built its debt
+service is 107.9% of the levy a year, 0.7255 per $100 against Fort Worth's 0.1475, and spending
+and service together would take 0.85 per $100 under the cap; at Fort Worth's share of the levy
+the ring would take 58.8 budget years to pay down at 4% (`--example debt-service-probe`).
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
@@ -1827,7 +1837,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**319 nodes** · 19 open · 313 sources · claims 2510v / 1070i / 39o · edges 744v / 22i / 0o · genesis 2026-10-18
+**321 nodes** · 19 open · 317 sources · claims 2530v / 1074i / 39o · edges 751v / 22i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -119,6 +119,13 @@ description: |
   From 856023b9 the link panel's transformer line names the cycle, the load as steady or at its
   peak hour, and the aging rate as F_AA or F_EQA, so a day run by hour is told from a steady one.
   [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 856023b9.
+  From 60d4cc01 the `M` readout adds a line after the owed one: once a budget year has closed,
+  the latest year's debt service as interest and principal, its share of the property tax levy,
+  its rate per $100 of the taxable base beside Fort Worth's [0.1475 of
+  0.6725](../engine-choice/property-tax-rate-split.yml) read around the pack, and the rate
+  spending and service together would take beside [the Charter's 1.90](../engine-choice/property-tax-rate-cap.yml);
+  before any year closes it says so and prints the comparators. [verified] Source: [the
+  viewer](../../catalog/ce-viewer.md) at 60d4cc01.
 
 properties:
   crate: viewer

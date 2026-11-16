@@ -11,13 +11,16 @@
 //! every frame whether the readout is on or not. It borrows ([`BorrowingDefaults`]): the readout
 //! gives what the city owes, the interest it has paid and the most it may owe after a build,
 //! past which the street tool's build is refused, and the ledger's latest budget-year closes, carried
-//! ([`closes`]). On a map the game saved, the ledger carries on
+//! ([`closes`]), and, once a budget year has closed, what the ledger paid on its debt over the
+//! latest one as a share of the property tax levy and as a rate per $100 of the taxable base,
+//! beside Fort Worth's debt service rate and the City Charter's cap read around
+//! civic-infrastructure's pack ([`DebtServiceDefaults`]), comparators and nothing in play. On a map the game saved, the ledger carries on
 //! from what it had booked when it was saved.
 
 use bevy::prelude::*;
 use game::{
-    by_price_year, carried, BorrowingDefaults, BudgetDefaults, BudgetLine, Game, Ledger, LedgerDefaults, PriceCarry, Side,
-    StreetBuildingDefaults,
+    by_price_year, carried, BorrowingDefaults, BudgetDefaults, BudgetLine, DebtServiceDefaults, Game, Ledger, LedgerDefaults, PriceCarry,
+    Side, StreetBuildingDefaults,
 };
 
 use crate::City;
@@ -29,6 +32,7 @@ pub const HORIZON: f64 = 100.0;
 pub struct Budget {
     defaults: BudgetDefaults,
     carry: PriceCarry,
+    debt: DebtServiceDefaults,
     pub lines: Vec<BudgetLine>,
     /// The city's dwellings, its workers, its links and the cordon's charge when the lines were
     /// worked out.
@@ -59,7 +63,7 @@ impl Budget {
         let mut ledger = Ledger::new(lines.clone(), &b, &d);
         ledger.borrow(BorrowingDefaults::load(root)?);
         game.open_ledger(ledger);
-        Ok(Budget { defaults, carry: PriceCarry::load(root)?, lines, held: held(game), on: false })
+        Ok(Budget { defaults, carry: PriceCarry::load(root)?, debt: DebtServiceDefaults::load(root)?, lines, held: held(game), on: false })
     }
 
     /// Works the lines out again if `game`'s dwellings, workers, links or cordon charge have
@@ -118,6 +122,29 @@ impl Budget {
                     limit / 1e3,
                     b.limit
                 ));
+                let r = &self.debt.rates;
+                match self.debt.read(l) {
+                    Some(y) => s.push_str(&format!(
+                        "\n  debt service in budget year {}: {:.1}, interest {:.1} and {:.1} paid down, {:.1}% of a levy of {:.1}; {:.4} per $100 of the taxable base beside Fort Worth's {:.4} of {:.4}, read around the pack; spending and service together would take {:.4} per $100, the Charter's cap {:.2}",
+                        y.year,
+                        y.service() / 1e3,
+                        y.interest / 1e3,
+                        y.principal / 1e3,
+                        100.0 * y.share_of_levy(),
+                        y.levy / 1e3,
+                        100.0 * y.as_rate(r.levy),
+                        100.0 * r.debt_service,
+                        100.0 * r.levy,
+                        100.0 * y.covering_rate(r.levy),
+                        100.0 * r.cap
+                    )),
+                    None => s.push_str(&format!(
+                        "\n  debt service: none read until a budget year closes; Fort Worth's rate is {:.4} of {:.4} per $100, read around the pack, the Charter's cap {:.2}",
+                        100.0 * r.debt_service,
+                        100.0 * r.levy,
+                        100.0 * r.cap
+                    )),
+                }
             }
             if let Some(e) = l.entries().last() {
                 s.push_str(&format!("\n  last: {} {:+.1} in {} dollars", e.label, e.amount / 1e3, e.year));
@@ -179,6 +206,11 @@ mod tests {
         assert!(text.contains("all carried into 2025 dollars by BLS CPI-U") && text.contains("eleven months"), "{text}");
         assert!(text.contains("all carried into 2025 dollars: +0.0"), "{text}");
         assert!(text.contains("owed 0.0, at 4% a year, interest paid 0.0") && text.contains("5 budget years of its takings"), "{text}");
+        assert!(
+            text.contains("debt service: none read until a budget year closes; Fort Worth's rate is 0.1475 of 0.6725 per $100"),
+            "{text}"
+        );
+        assert!(text.contains("the Charter's cap 1.90"), "{text}");
         budget.refresh(&mut game);
         assert_eq!(budget.lines[3].a_year, tax);
         crate::price::Prices::load(&root, &mut game).expect("prices").develop(&mut game);

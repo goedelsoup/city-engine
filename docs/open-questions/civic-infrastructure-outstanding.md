@@ -5,7 +5,7 @@ city-engine never writes to a corpus.
 **Read against:** civic-infrastructure's pack at `9db9476`, the engine's pin, and the corpus's
 main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15 parameter sets,
 2 effects, 49 cost lines, 3 revenue rates and 3 price indices.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `ffeec9a4`.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `60d4cc01`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -68,8 +68,11 @@ claim about infrastructure.
 9. The streets' share of the property tax levy and a state fuel-tax distribution stay open
    ([civic-infrastructure-revenue.md](civic-infrastructure-revenue.md)).
 10. No rate at which a city borrows and no limit on what it may owe are held. The property tax
-    line notes a debt service share of Fort Worth's rate and no interest rate
-    (`ledger-borrowing-rate`, `ledger-debt-limit-years`).
+    line notes a debt service share of Fort Worth's rate, $0.1475 of $0.6725, and no interest
+    rate, term or debt stock behind it (`ledger-borrowing-rate`, `ledger-debt-limit-years`);
+    from `60d4cc01` the engine reads the split and the Charter's $1.90 cap around the pack as
+    comparators (`property-tax-rate-split`, `property-tax-rate-cap`) and asks for the rest in
+    [civic-infrastructure-debt-service.md](civic-infrastructure-debt-service.md).
 11. The pack exports three series. ENR's ends at 2022, and the NHCCI is quarterly from 2003 Q1 to
     2025 Q2, with no annual value, no 2002 and no whole 2025, so no construction series carries
     the ledger's 2002 and 2021 street dollars to 2025. No source read settles an index for the

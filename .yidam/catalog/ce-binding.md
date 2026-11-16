@@ -604,3 +604,14 @@ load-condition/distribution-transformer-peak-load.yml, with span and tier, the t
 of the three; the function refuses them the day any parameter in either C57.91 set has that node
 as its source ("delete the transformer peak-load gameplay defaults and read it"). Read by
 game::PowerDefaults::load.
+
+At 60d4cc01 PROPERTY_TAX_RATE_NODE (revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml),
+PROPERTY_TAX_INSTRUMENT_NODE (revenue-instrument/fort-worth-property-tax.yml) and
+DebtServiceRates { levy, operating, debt_service, cap, rate_node, nodes: [String; 2], tier } with
+debt_service_share(). game_debt_service_rates(civic, defaults) requires exactly one ad-valorem
+revenue ("the pack has N ad-valorem rates; delete property-tax-rate-split and
+property-tax-rate-cap from gameplay-defaults.toml and read the split from them"), its node the
+rate node, then reads the two defaults by a closure requiring gap Unexported on the named node
+with span and tier and unit Percent, converted by Unit::Percent.to_si: the split's two parts, the
+first positive, summing to the levy within 1e-9, and the cap at or above the levy; the tier is
+the lower of the two. Read by game::DebtServiceDefaults::load.

@@ -401,3 +401,12 @@ At 856023b9 the link panel's transformer line reads "transformer: <n> of rating 
 hottest spot … °C, aging <rate> …x normal", where <day> is "steady" or "at its peak hour" by the
 cycle and <rate> F_AA or F_EQA. The test still holds the degree sign before the aging. The
 crate's 26 tests pass.
+
+At 60d4cc01 Budget holds a DebtServiceDefaults, loaded with the rest, and the `M` readout adds a
+line after the owed one: "debt service in budget year <n>: <service>, interest <i> and <p> paid
+down, <share>% of a levy of <levy>; <rate> per $100 of the taxable base beside Fort Worth's
+0.1475 of 0.6725, read around the pack; spending and service together would take <cover> per
+$100, the Charter's cap 1.90" once a year has closed, else "debt service: none read until a
+budget year closes; Fort Worth's rate is 0.1475 of 0.6725 per $100, read around the pack, the
+Charter's cap 1.90". The readout test holds the second form at no budget years. The crate's 26
+tests pass.

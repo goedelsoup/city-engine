@@ -1013,3 +1013,13 @@ couple of points"; transformer-per-unit-load-range [0.27, 0.32] dimensionless, v
 transformer-measured-peak-mode 0.46 dimensionless, verified, Dominion's span. Each is read by
 binding::game_transformers, refused once a C57.91 parameter's source is the node, through
 game::PowerDefaults::load. check-spans holds 25 unexported spans in the file.
+
+At 60d4cc01 two more unexported entries, both in % since a rate per $100 is a percent and the
+Unit enum has no per-$100 kind: property-tax-rate-split [0.5250, 0.1475] on
+revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml, verified, the span Table 6's sentence;
+property-tax-rate-cap 1.90 on revenue-instrument/fort-worth-property-tax.yml, verified, the span
+the Constitution and Charter sentence. Each is read by binding::game_debt_service_rates, refused
+once the pack carries more than one ad-valorem rate, through game::DebtServiceDefaults::load, and
+printed by the viewer's budget readout and the debt service probe; neither is read by anything in
+play. ledger-borrowing-rate's gap now names the split and that no interest rate, term or debt
+stock stands behind it. check-spans holds 27 unexported spans in the file.
