@@ -1,0 +1,63 @@
+class: engine-choice
+label: "Street PAYGo rate: Fort Worth's 7.25-cent pay-as-you-go portion of its $0.6725, a comparator for the street line"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: the portion of Fort Worth's
+  property tax rate dedicated to pay-as-you-go funding for street maintenance and other capital
+  needs, 0.0725 per $100 of assessed value, held in percent, which a rate per $100 is, and read
+  around civic-infrastructure's pack at inference so the budget readout and the street revenue
+  probe can set what the city's budget spends on its streets beside a city's earmark for them.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 387c9d91.
+  Its gap is unexported: civic-infrastructure's
+  revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml holds, at verified, that "the portion
+  of the tax rate dedicated to PAYGo remained at 7.25 cents ($0.0725 per $100 of assessed value)
+  to continue providing funding for street maintenance and other capital needs" in FY2026, and at
+  inference, from "remained", that it was 7.25 cents in FY2025 too; the pack exports the fiscal
+  2025 rate as one ad-valorem line and notes that the portion is not carried as one. [verified]
+  Source: [the node](../../catalog/ci-fort-worth-property-tax-rate-2025.md) read at the pin, and
+  [the pack](../../catalog/pack-civic-infrastructure.md). The tier is the node's lower one, as the
+  figure the engine wants is FY2025's, beside the fiscal 2025 rate the pack exports, and that is
+  the node's inference; what share of the portion goes to streets is open in the node and is not
+  read. Reading it around the pack is the engine's doing, and the entry stands until the pack
+  carries the portion, when the binding refuses it with [the ceiling a
+  lane-mile](street-paygo-per-lane-mile.yml). [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at 387c9d91.
+  **What it does.** Nothing in play. The game levies the whole rate and spends on its streets
+  what [HERS-ST's costs in their year](../design-decision/street-improvements-priced-in-their-cost-year.yml)
+  say their resurfacing and reconstruction take; the readout gives that line as a share of the
+  levy and as the rate per $100 it would take, and what the portion would raise on the city's
+  base. As founded the streets take 16.2% of the levy, 0.1090 per $100 against the portion's
+  0.0725, and the portion would raise 0.66 of what they spend; with the ring open, 11.4%, 0.0769
+  and 0.94. [verified] Source: [the street revenue probe](../../catalog/ce-street-revenue-probe.md)
+  at 387c9d91. A city that earmarked Fort Worth's portion would not cover the engine's street
+  line as founded and nearly would with the ring open; that is a statement about HERS-ST's 2002
+  costs carried by CPI-U over the engine's lanes, not about any city's streets. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: street-paygo-rate
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/viewer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-viewer
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: street-paygo-per-lane-mile.yml
+    relationship: related-to
+  - target: property-tax-rate-split.yml
+    relationship: related-to
+  - target: property-tax-base.yml
+    relationship: related-to
+  - target: ../design-decision/street-improvements-priced-in-their-cost-year.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
