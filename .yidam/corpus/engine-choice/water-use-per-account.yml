@@ -10,7 +10,14 @@ description: |
   engine's, so the entry is of the unexported kind and stands until the pack carries the value.
   [verified] Source: the entry. An average use billed through rising blocks is not the average
   bill, so the city's charges at it run below what the same accounts would pay with their use
-  spread. [inference]
+  spread. [inference] From a0ef8b93 that holds only across a block edge: [the water bill
+  probe](../../catalog/ce-water-bill-probe.md) bills a year of three winter months at [the
+  indoor volume](water-indoor-use-per-account.yml), 6.00 CCF, and nine at 11.45 CCF to keep this
+  average at exactly the flat year's 485.73 dollars, both volumes lying in the 6 to 18 CCF block
+  where the bill is linear, and one month at 20 CCF with another at 0.18 raises the year by
+  7.50. [verified] Source: the probe at a0ef8b93. So the understatement is bounded by how often
+  an account's month crosses 18 CCF, which the node's word that the vast majority of residential
+  use is in the first two tiers says is seldom. [inference]
 properties:
   choice_kind: gameplay-default
   key: water-use-per-account
@@ -27,5 +34,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: water-indoor-use-per-account.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

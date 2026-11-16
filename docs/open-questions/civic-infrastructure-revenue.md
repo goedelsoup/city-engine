@@ -132,3 +132,46 @@ frame runs: the street line is then 376.7 thousand over 16.70 lane-miles. The bo
 debt-service probes read that state until city-engine `9c308378`, when they were made to run the
 works open before reading; their figures moved by under half a percent. These figures are
 evidence about the engine and its defaults, not about any city.
+
+## Follow-up at city-engine `a0ef8b93`: the bill's shape, read around the pack
+
+The engine bills every account the billed residential average in every month. Two figures the
+rate nodes hold around the pack now sit beside that bill as comparators, read at the nodes'
+tier, verified, and held in `gameplay-defaults.toml` as `water-indoor-use-per-account`, the
+6.00 CCF a month billed for sewer volumes, which the volume rate node reads as each customer's
+indoor use, and `water-fixed-revenue-share`, the 30 percent of water revenue the service charge
+node says the utility means to take through its fixed charges. Nothing in play moves. The
+engine's volume rate is residential and its blocks run per account; the service charge node
+says a master-metered apartment building is one account on a larger meter, and that how many
+of Fort Worth's dwellings are billed that way is open, so the engine keeps one account a
+dwelling and the `water-bill-probe` example sweeps the pack's ten meter sizes instead of
+choosing one. The commercial flat rate the volume node names and does not hold would be the
+rate such a building pays, so the pooled figures below are what the engine's own rate charges
+pooled use, not what the city would.
+
+What the engine asks, beyond question 2 as it stands:
+
+8. Would the corpus hold how a master-metered multifamily building is billed: the customer
+   class and rate it falls under, which the volume node names as a commercial flat rate of
+   $2.74 a CCF and does not hold, the meter sizes such buildings take, and what share of the
+   city's dwellings, or of its accounts, are billed that way? Without it the engine cannot say
+   whether a block of flats pays as 240 accounts or as one, and the two differ by a third to a
+   half under the residential blocks.
+
+## Engine evidence, at `a0ef8b93`
+
+At the billed average, 10.09 CCF a month, the game's bill is 40.48 a month and 485.73 a year in
+2025 dollars, and the 13.75 service charge is 34.0% of it, above the 30% target; at the indoor
+volume, 6.00 CCF, the bill is 27.43 a month, 329.16 a year, and the service charge 50.1% of it.
+So of a year's 121.08 CCF, 49.08 CCF or 40.5% is water used outside, and 156.57 or 32.2% of the
+year's bill is charged for it. A year of three winter months at 6.00 CCF and nine at 11.45 CCF,
+the same average, bills 485.73, exactly the flat year: both volumes lie in the 6 to 18 CCF
+block, and the bill is linear within a block, so the inference that spreading an account's use
+raises its bill holds only when a month crosses a block edge; one month at 20 CCF and another at
+0.18 bills 493.22, 7.50 more. A block of 240 dwellings billed as 240 accounts pays 116.6
+thousand a year; its 2,421.6 CCF a month pooled on one master meter and run through the
+residential blocks pays 155.5 thousand on a 5/8" x 3/4" meter and 181.1 thousand on a 10",
+33.4% to 55.3% more, the service charge 0.1% to 14.2% of it; the city's 1,560 dwellings in
+seven blocks pay 757.7 thousand as the game bills them and 1,010.6 to 1,189.5 thousand with
+each block pooled. These figures are evidence about the engine and its defaults, not about any
+city.

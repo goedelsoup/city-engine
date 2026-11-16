@@ -5,7 +5,7 @@ city-engine never writes to a corpus.
 **Read against:** civic-infrastructure's pack at `9db9476`, the engine's pin, and the corpus's
 main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15 parameter sets,
 2 effects, 49 cost lines, 3 revenue rates and 3 price indices.
-**Status:** this prompt gathers what is still open, refreshed at city-engine `090aae9e`.
+**Status:** this prompt gathers what is still open, refreshed at city-engine `a0ef8b93`.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -61,7 +61,14 @@ claim about infrastructure.
    none (`water-main-replacement-cost-key`).
 8. Water use by dwelling type is held open. The billed residential average, 10.09 CCF a month,
    leaves the pack only in a scope (`water-use-per-account`). Nothing says how many accounts a
-   dwelling has, or what meter it has (`water-accounts-per-dwelling`, `water-meter-size`).
+   dwelling has, or what meter it has (`water-accounts-per-dwelling`, `water-meter-size`). From
+   `a0ef8b93` the engine reads the billed winter volume, 6.00 CCF, and the utility's 30 percent
+   fixed revenue target around the pack as comparators (`water-indoor-use-per-account`,
+   `water-fixed-revenue-share`); the `water-bill-probe` example sets the game's bill beside them
+   and sweeps the pack's meter sizes for a block billed as one master-metered account, since
+   which dwellings are so billed, and on what class, the service charge node holds open. The
+   revenue draft's question 8 asks for that
+   ([civic-infrastructure-revenue.md](civic-infrastructure-revenue.md)).
 
 ## The budget
 

@@ -1021,6 +1021,34 @@ rationale = "Every dwelling is its own account, so the starter city's apartments
 used_by = "binding::game_water_charge, through game::WaterChargeDefaults::load; game::Game::water_charges counts accounts by it."
 
 [[entry]]
+id = "water-indoor-use-per-account"
+not_a_corpus_claim = true
+value = 6.00
+unit = "CCF"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "revenue-rate/fort-worth-water-volume-rate-residential-2025.yml"
+span = "\"Over the last three years, the typical residential customer was billed 10.09 CCF (7,545 gallons) monthly on average for water usage; and 6.00 CCF (4,485 gallons) monthly on average for sewer volumes\" (p. 9) [verified]."
+tier = "verified"
+gap = "civic-infrastructure's pack exports Fort Worth's residential volume blocks and nothing of what an account uses; the rate node holds the billed sewer volume, 6.00 CCF a month, which is each customer's December to February water use and which the report reads as indoor use, beside the 10.09 CCF water average the game bills every account; the pack's revenue section has no field for a use."
+rationale = "What a residential account uses indoors a month, the billed winter volume, in CCF, at the node's tier: a comparator, read by nothing in play. The game bills every account the year-round average in every month; the water bill probe gives the bill at the indoor volume beside it, the outdoor part of the year's use and of its charge, and a year of winter months at this volume and the rest raised to keep the average, so a player can see how much of what the city's dwellings pay is for water used outside and what spreading the use over the year does to the bill under rising blocks. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a use."
+used_by = "binding::game_water_use_shape, refused with water-fixed-revenue-share, through game::WaterUseShapeDefaults::load; the water bill probe prints it."
+
+[[entry]]
+id = "water-fixed-revenue-share"
+not_a_corpus_claim = true
+value = 30
+unit = "%"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "revenue-rate/fort-worth-water-service-charge-fixed-2025.yml"
+span = "The utility targets water revenue \"30 percent fixed to 70 percent variable\" (p. 3) [verified]"
+tier = "verified"
+gap = "civic-infrastructure's pack exports Fort Worth's service charge by meter size and its residential volume blocks as two rate lines and nothing of how the utility means their yields to divide; the service charge node holds the target, 30 percent fixed to 70 percent variable, which the instrument node says is only the target and not the split achieved."
+rationale = "The share of water revenue Fort Worth's utility aims to take through its fixed charges, a percent, at the node's tier: a comparator, read by nothing in play. The water bill probe gives the service charge's share of the game's bill at the use it bills, and of a block's bill metered as one account, beside the target, so a player can see whether the city's charges divide as the utility whose rates they are means them to. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the target."
+used_by = "binding::game_water_use_shape, refused with water-indoor-use-per-account, through game::WaterUseShapeDefaults::load; the water bill probe prints it."
+
+[[entry]]
 id = "water-main-break-coefficient-draw"
 not_a_corpus_claim = true
 value = "uniform"

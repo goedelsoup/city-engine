@@ -15,6 +15,10 @@ description: |
   classes' rates are not held as nodes. [verified] Source: [the game
   crate](../../catalog/ce-game.md) at 0587bc6f and [civic-infrastructure's
   pack](../../catalog/pack-civic-infrastructure.md).
+  From a0ef8b93 [the water bill probe](../../catalog/ce-water-bill-probe.md) reads the bill's
+  shape in the same 2025 dollars, the indoor bill, the two-level year and a block pooled on one
+  meter, and nets none of it against the mains either; the decision covers it as it covers the
+  water revenue probe. [verified] Source: the probe at a0ef8b93.
 properties:
   status: decided
   decided_at: 0587bc6f

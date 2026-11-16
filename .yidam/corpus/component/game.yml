@@ -392,6 +392,16 @@ description: |
   2002 or for ENR's 2023, and the annual read equal to PriceCarry's. [verified] Source: [the game
   crate](../../catalog/ce-game.md) and [the price index probe](../../catalog/ce-price-index-probe.md)
   at 090aae9e.
+  From a0ef8b93 WaterChargeDefaults gives the bill at any use, a year of twelve months' use
+  summed month by month, the service charge's share of a month's bill, and a pooled year for
+  dwellings' use on one master meter with its meter's service charge; WaterUseShapeDefaults
+  loads [the indoor volume](../engine-choice/water-indoor-use-per-account.yml) and [the fixed
+  revenue share](../engine-choice/water-fixed-revenue-share.yml) with the pack's meters through
+  the binding. Game::water_charges is unchanged. Its test holds the indoor volume to the first
+  block's edge, the 30 percent, the ten meters, that a two-level year within the second block
+  bills as the flat year and a month over 18 CCF raises it, and a 240-dwelling pool on a 10" meter
+  by hand. [verified] Source: [the game crate](../../catalog/ce-game.md) and [the water bill
+  probe](../../catalog/ce-water-bill-probe.md) at a0ef8b93.
 
 properties:
   crate: game

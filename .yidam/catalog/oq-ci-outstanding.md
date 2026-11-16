@@ -24,3 +24,12 @@ its node for want of a source read, as what would let a construction series reac
 years. It leaves to the reader, and says the engine has not chosen, whether a highway index
 carries a city street's cost. Items 9 and 10 hold the streets' share and the borrowing gaps as
 the revenue and debt service drafts left them.
+
+Re-read at d1aa0376. Its status now says it is refreshed at city-engine a0ef8b93. Item 8 keeps
+water use by dwelling type open and adds that from a0ef8b93 the engine reads the billed winter
+volume, 6.00 CCF, and the utility's 30 percent fixed revenue target around the pack as
+comparators, water-indoor-use-per-account and water-fixed-revenue-share, that the water bill
+probe sets the game's bill beside them and sweeps the pack's meter sizes for a block billed as one
+master-metered account, since which dwellings are so billed, and on what class, the service
+charge node holds open, and that the revenue draft's question 8 asks for that. The other items
+are unchanged.

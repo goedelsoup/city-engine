@@ -813,6 +813,47 @@ impl WaterChargeDefaults {
     pub fn account_year(&self) -> f64 {
         12.0 * self.tariff.monthly_bill(self.used)
     }
+
+    /// One account's bill a year were it to use `used` m³ every month.
+    pub fn account_year_at(&self, used: f64) -> f64 {
+        12.0 * self.tariff.monthly_bill(used)
+    }
+
+    /// One account's bill a year over `months`, each month's use in m³: the sum of the months'
+    /// bills, which is [`account_year_at`](Self::account_year_at) the mean only while every month
+    /// lies in one block, the bill being linear within a block and convex across them.
+    pub fn year_of(&self, months: &[f64; 12]) -> f64 {
+        months.iter().map(|&u| self.tariff.monthly_bill(u)).sum()
+    }
+
+    /// The service charge's share of one account's bill a month at `used` m³.
+    pub fn fixed_share_at(&self, used: f64) -> f64 {
+        self.tariff.fixed / self.tariff.monthly_bill(used)
+    }
+
+    /// The bill a year of `dwellings` dwellings' use, `used` m³ a month each, pooled on one account
+    /// whose service charge is `fixed` a month: the blocks run over the pooled use, as a
+    /// master-metered building's would, and the one service charge is that of its meter.
+    pub fn pooled_year(&self, dwellings: f64, used: f64, fixed: f64) -> f64 {
+        12.0 * sim_core::tariff::Tariff { fixed, blocks: self.tariff.blocks.clone() }.monthly_bill(dwellings * used)
+    }
+}
+
+/// What shapes a water bill beyond the one use the game bills, read around civic-infrastructure's
+/// pack as comparators for [`WaterChargeDefaults`] (gameplay defaults `water-indoor-use-per-account`
+/// and `water-fixed-revenue-share`, [`binding::WaterUseShape`]). Read by nothing in play.
+#[derive(Debug, Clone)]
+pub struct WaterUseShapeDefaults {
+    pub shape: binding::WaterUseShape,
+}
+
+impl WaterUseShapeDefaults {
+    /// Reads them from gameplay-defaults.toml and civic-infrastructure's pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        Ok(WaterUseShapeDefaults { shape: binding::game_water_use_shape(&ci, &defaults)? })
+    }
 }
 
 /// What the game's property tax levies: civic-infrastructure's ad-valorem rate on the value of
@@ -7700,6 +7741,41 @@ mod tests {
         assert!((c.tariff.monthly_bill(c.used) - bill).abs() < 1e-9);
         let dwellings: f64 = g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
         assert!((g.water_charges(&c) - dwellings * 12.0 * bill).abs() < 1e-6);
+    }
+
+    #[test]
+    fn the_water_bill_s_shape_is_read_around_the_pack_and_a_year_within_one_block_bills_as_its_mean() {
+        let root = pack::repo_root().expect("repo root");
+        let c = WaterChargeDefaults::load(&root).expect("water charge");
+        let s = WaterUseShapeDefaults::load(&root).expect("water use shape").shape;
+        let ccf = 2.8316846592;
+        assert!((s.indoor / ccf - 6.0).abs() < 1e-9);
+        assert!((s.fixed_share - 0.30).abs() < 1e-12);
+        assert_eq!(s.tier, pack::Tier::Verified);
+        assert_eq!(s.meters.len(), 10);
+        assert_eq!(s.meters[0], ("5/8\" x 3/4\"".to_owned(), 13.75));
+        assert_eq!(s.meters[9], ("10\"".to_owned(), 2142.8));
+        // The indoor volume fills the first block exactly.
+        assert!((c.account_year_at(s.indoor) - 12.0 * (13.75 + 6.0 * 2.28)).abs() < 1e-9);
+        assert!((c.fixed_share_at(c.used) - 13.75 / c.tariff.monthly_bill(c.used)).abs() < 1e-12);
+        // Three winter months at the indoor volume and nine raised to keep the year's mean at the
+        // billed average all lie in the 6 to 18 CCF block, so the year bills as the flat one does.
+        let rest = (12.0 * c.used - 3.0 * s.indoor) / 9.0;
+        assert!(rest < 18.0 * ccf);
+        let mut months = [rest; 12];
+        months[..3].copy_from_slice(&[s.indoor; 3]);
+        assert!((c.year_of(&months) - c.account_year()).abs() < 1e-9);
+        // A month pushed into the third block raises the year's bill above the flat one's.
+        let mut peaked = [c.used; 12];
+        peaked[6] = 20.0 * ccf;
+        peaked[0] = 12.0 * c.used - 11.0 * c.used - (20.0 - 10.09) * ccf;
+        assert!((peaked.iter().sum::<f64>() / 12.0 - c.used).abs() < 1e-9);
+        assert!(c.year_of(&peaked) > c.account_year() + 1.0);
+        // 240 dwellings pooled on one 10" meter: the first 6 CCF at 2.28, 12 at 3.19, 12 at 4.29
+        // and the rest at 5.37, under one service charge.
+        let pooled = 240.0 * 10.09;
+        let month = 2142.8 + 6.0 * 2.28 + 12.0 * 3.19 + 12.0 * 4.29 + (pooled - 30.0) * 5.37;
+        assert!((c.pooled_year(240.0, c.used, 2142.8) - 12.0 * month).abs() < 1e-6);
     }
 
     #[test]

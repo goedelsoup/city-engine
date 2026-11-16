@@ -8,7 +8,17 @@ description: |
   dwelling has. [verified] Source: the entry's gap and [civic-infrastructure's
   pack](../../catalog/pack-civic-infrastructure.md). A building metered as one would pay one
   service charge and bill its use on higher blocks, so the count moves the city's charges both
-  ways. [inference]
+  ways. [inference] From a0ef8b93 [the water bill probe](../../catalog/ce-water-bill-probe.md)
+  measures the second way under the engine's own rate: a block of 240 dwellings billed as 240
+  accounts pays 116.6 thousand 2025 dollars a year, and its use pooled on one master meter and
+  run through the residential blocks pays 155.5 thousand on the smallest meter and 181.1 on the
+  largest, the volume in the upper blocks outweighing the service charges saved at every size,
+  so the count moves the charges one way under this rate. [verified] Source: the probe at
+  a0ef8b93. Fort Worth bills a master-metered building on a class whose rate is no node, so the
+  pooled figures are the engine's rate on pooled use and not a city's bill; the service charge
+  node holds open how many dwellings are billed that way, and one account a dwelling stands
+  until a node says. [inference] [The fixed revenue share](water-fixed-revenue-share.yml) is
+  read beside the pooled bills.
 properties:
   choice_kind: gameplay-default
   key: water-accounts-per-dwelling
@@ -25,5 +35,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: water-fixed-revenue-share.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

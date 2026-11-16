@@ -249,6 +249,25 @@ description: |
   source for ENR's 2023 to 2025 averages, held open in the ENR node, as what would let a
   construction series reach the takings' years; nothing is written to the sibling. [verified]
   Source: the draft at 24eae259.
+  **Read at a0ef8b93.** The pack's two water rate lines carry the service charge by meter size
+  and the residential volume blocks, and nothing of what an account uses or of how the utility
+  means the two lines' yields to divide; the volume rate node holds the billed winter volume,
+  6.00 CCF a month, read as indoor use, and the service charge node the 30 percent fixed revenue
+  target, both verified. The engine reads them around the pack as [two gameplay defaults of the
+  unexported kind](../engine-choice/water-indoor-use-per-account.yml), [the second being the
+  target](../engine-choice/water-fixed-revenue-share.yml), read by [a
+  probe](../../catalog/ce-water-bill-probe.md) and nothing in play: the service charge is 34.0%
+  of the game's bill against the target, 40.5% of a year's use is water used outside and 32.2% of
+  the bill is charged for it, a two-level year within the second block bills as the flat one, and
+  a block pooled on one meter pays a third to a half more under the engine's residential blocks.
+  [Every account's use](../engine-choice/water-use-per-account.yml) and [one account a
+  dwelling](../engine-choice/water-accounts-per-dwelling.yml) stand. [verified] Source:
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) at the pin, [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and the probe at a0ef8b93. [The revenue
+  draft](../../catalog/oq-ci-revenue.md) asks how a master-metered multifamily building is billed,
+  its class and rate, its meter sizes and the share of dwellings so billed, which the service
+  charge node holds open; nothing is written to the sibling. [verified] Source: the draft at
+  d1aa0376.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

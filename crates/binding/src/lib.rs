@@ -1642,14 +1642,7 @@ pub fn game_main_renewal(pack: &Pack, defaults: &ChoicesFile, initial: f64) -> R
 /// never another's. The rates are the pack's; the meter, the use and the accounts are the
 /// engine's.
 pub fn game_water_charge(pack: &Pack, defaults: &ChoicesFile) -> Result<(u16, Tariff, [String; 2], f64, f64), String> {
-    let one = |component: pack::Component| -> Result<&pack::Revenue, String> {
-        let found: Vec<_> = pack.revenues.iter().filter(|r| r.component == component && r.unit.year.is_some()).collect();
-        match found[..] {
-            [r] => Ok(r),
-            _ => Err(format!("the pack has {} {component:?} water rates; the game reads one", found.len())),
-        }
-    };
-    let (fixed, volume) = (one(pack::Component::Fixed)?, one(pack::Component::Volumetric)?);
+    let (fixed, volume) = (the_water_rate(pack, pack::Component::Fixed)?, the_water_rate(pack, pack::Component::Volumetric)?);
     let year = fixed.unit.year.unwrap_or_default();
     if volume.unit.year != Some(year) {
         return Err(format!("{} is in {} and {} in {year}'s dollars", volume.node, volume.unit, fixed.node));
@@ -1672,6 +1665,66 @@ pub fn game_water_charge(pack: &Pack, defaults: &ChoicesFile) -> Result<(u16, Ta
     let used = positive("water-use-per-account", Unit::HundredCubicFeet)?;
     let accounts = positive("water-accounts-per-dwelling", Unit::Dimensionless)?;
     Ok((year, Tariff { fixed: fixed.unit.to_si(charge), blocks }, [fixed.node.clone(), volume.node.clone()], used, accounts))
+}
+
+/// The pack's one water rate line of `component` that has a price year.
+fn the_water_rate(pack: &Pack, component: pack::Component) -> Result<&pack::Revenue, String> {
+    let found: Vec<_> = pack.revenues.iter().filter(|r| r.component == component && r.unit.year.is_some()).collect();
+    match found[..] {
+        [r] => Ok(r),
+        _ => Err(format!("the pack has {} {component:?} water rates; the game reads one", found.len())),
+    }
+}
+
+/// civic-infrastructure's node holding Fort Worth's 2025 residential water volume rates, whose
+/// billed indoor volume the engine reads around the pack.
+pub const WATER_VOLUME_RATE_NODE: &str = "revenue-rate/fort-worth-water-volume-rate-residential-2025.yml";
+/// civic-infrastructure's node holding Fort Worth's 2025 water service charge by meter size,
+/// whose fixed-to-variable revenue target the engine reads around the pack.
+pub const WATER_SERVICE_CHARGE_NODE: &str = "revenue-rate/fort-worth-water-service-charge-fixed-2025.yml";
+
+/// What shapes a water bill beyond the one use the game bills, read around civic-infrastructure's
+/// pack as comparators: what a residential account uses indoors a month, Fort Worth's billed
+/// winter volume (gameplay default `water-indoor-use-per-account`, read around the pack from
+/// [`WATER_VOLUME_RATE_NODE`]), m³; the share of water revenue the utility means to take through
+/// its fixed charges (`water-fixed-revenue-share`, from [`WATER_SERVICE_CHARGE_NODE`]), a ratio;
+/// every meter size's service charge a month as the pack prints them, dollars of the rates'
+/// year, in the pack's order; and the lower of the two defaults' tiers. Read by nothing in play.
+#[derive(Debug, Clone, PartialEq)]
+pub struct WaterUseShape {
+    pub indoor: f64,
+    pub fixed_share: f64,
+    pub meters: Vec<(String, f64)>,
+    pub tier: Tier,
+}
+
+/// Reads [`WaterUseShape`] from `defaults` and civic-infrastructure's pack, refusing a pack whose
+/// water rate lines are not the nodes the defaults are read around.
+pub fn game_water_use_shape(civic: &Pack, defaults: &ChoicesFile) -> Result<WaterUseShape, String> {
+    let (fixed, volume) = (the_water_rate(civic, pack::Component::Fixed)?, the_water_rate(civic, pack::Component::Volumetric)?);
+    if volume.node != WATER_VOLUME_RATE_NODE || fixed.node != WATER_SERVICE_CHARGE_NODE {
+        return Err(format!(
+            "the pack's water rates are {} and {}; water-indoor-use-per-account and water-fixed-revenue-share are read around {WATER_VOLUME_RATE_NODE} and {WATER_SERVICE_CHARGE_NODE}",
+            volume.node, fixed.node
+        ));
+    }
+    let (indoor, indoor_tier) =
+        read_around(defaults, "water-indoor-use-per-account", WATER_VOLUME_RATE_NODE, Unit::HundredCubicFeet, "CCF a month")?;
+    let indoor = indoor
+        .as_f64()
+        .map(|v| Unit::HundredCubicFeet.to_si(v))
+        .filter(|v| *v > 0.0)
+        .ok_or_else(|| "water-indoor-use-per-account must be above nothing".to_owned())?;
+    let (share, share_tier) =
+        read_around(defaults, "water-fixed-revenue-share", WATER_SERVICE_CHARGE_NODE, Unit::Percent, "%, of water revenue")?;
+    let fixed_share = share
+        .as_f64()
+        .map(|v| Unit::Percent.to_si(v))
+        .filter(|v| *v > 0.0 && *v < 1.0)
+        .ok_or_else(|| "water-fixed-revenue-share must be a share of the revenue, above nothing and below all of it".to_owned())?;
+    let keyed = fixed.by_key.as_deref().ok_or_else(|| format!("{} is not given by meter size", fixed.node))?;
+    let meters = keyed.iter().map(|k| (k.key.clone(), fixed.unit.to_si(k.value))).collect();
+    Ok(WaterUseShape { indoor, fixed_share, meters, tier: indoor_tier.max(share_tier) })
 }
 
 /// The game's property tax: civic-infrastructure's one ad-valorem rate, as a ratio, levied on

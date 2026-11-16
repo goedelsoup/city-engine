@@ -52,3 +52,19 @@ lane-miles maintained, and the street rental fees the Water and Sewer and Solid 
 as instruments. Its engine evidence at 387c9d91 gives the street line at 16.2% of the levy and
 22.5 thousand a lane-mile as founded, 11.4% and 11.1 thousand with the ring open, the ring's
 capital as 45.8 years of the portion's take, and the works' state read before they open.
+
+Re-read at d1aa0376. A second follow-up section, at city-engine a0ef8b93, says the engine bills
+every account the billed average in every month and now reads two figures from the rate nodes
+around the pack as comparators at verified, water-indoor-use-per-account, the 6.00 CCF billed for
+sewer volumes read as indoor use, and water-fixed-revenue-share, the 30 percent target; that
+nothing in play moves; and that the engine keeps one account a dwelling and sweeps the pack's ten
+meter sizes because the service charge node holds open how many dwellings are master-metered,
+while the commercial flat rate such a building would pay is named by the volume node and not
+held, so the pooled figures are the engine's rate on pooled use and not the city's bill. It asks
+an eighth question, beyond question 2: how a master-metered multifamily building is billed, its
+class and rate, its meter sizes, and the share of the city's dwellings or accounts billed that
+way. Its engine evidence at a0ef8b93 gives the game's bill of 40.48 a month with the service
+charge at 34.0%, the indoor bill of 27.43 with it at 50.1%, 40.5% of a year's use outside and
+32.2% of the bill charged for it, the two-level year at exactly the flat year's 485.73 with a
+20 CCF month adding 7.50, and a 240-dwelling block at 116.6 thousand as accounts against 155.5 to
+181.1 pooled, the city's 757.7 thousand against 1,010.6 to 1,189.5.

@@ -632,3 +632,14 @@ String> reads quarterly-index-year through choice_str and accepts "mean" alone, 
 value with "the game reads a year from a quarterly series as the mean of its printed quarters".
 game_ledger_index is unchanged and still requires an annual average in unit index. Read by
 game::index_year_rule.
+
+Re-read at a0ef8b93. WATER_VOLUME_RATE_NODE and WATER_SERVICE_CHARGE_NODE name the two
+civic-infrastructure nodes the water shape defaults are read around. the_water_rate(pack,
+component) is the one-rate selection game_water_charge used, now shared. game_water_use_shape(civic,
+defaults) -> Result<WaterUseShape, String>, WaterUseShape { indoor, fixed_share, meters, tier }:
+refuses a pack whose fixed or volumetric water rate line is not the named node; reads
+water-indoor-use-per-account by read_around in HundredCubicFeet, to_si giving m³, above nothing;
+water-fixed-revenue-share by read_around in Percent, to_si giving a ratio, above nothing and below
+one; meters is the fixed rate's by_key as (key, to_si(value)) in the pack's order, refused when the
+rate has no by_key; tier the higher Tier of the two, Tier being Ord with Verified lowest, so the
+lower of the two tiers. Read by game::WaterUseShapeDefaults::load.

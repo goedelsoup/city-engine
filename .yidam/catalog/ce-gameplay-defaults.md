@@ -1046,3 +1046,20 @@ nothing in play, the ledger still carried by CPI-U, and it lets the price index 
 NHCCI's carry beside CPI-U's and ENR's. used_by names binding::game_quarterly_index_year through
 game::index_year_rule, game::index_year, game::carry_by and the price index probe. check-spans
 still holds 29 unexported spans in the file; this entry is not one.
+
+Re-read at a0ef8b93. Two entries follow water-accounts-per-dwelling, both corpus
+civic-infrastructure, gap unexported, tier verified. water-indoor-use-per-account, value 6.00 in
+CCF, omitted_node revenue-rate/fort-worth-water-volume-rate-residential-2025.yml, its span the
+node's sentence on the 10.09 CCF billed for water usage and the 6.00 CCF billed for sewer volumes
+(p. 9); its gap says the pack exports the volume blocks and nothing of what an account uses, the
+node reading the sewer volume as December to February water use and so as indoor use, and the
+revenue section has no field for a use; its rationale names it a comparator read by nothing in
+play, for the water bill probe's indoor bill, outdoor share and two-level year.
+water-fixed-revenue-share, value 30 in %, omitted_node
+revenue-rate/fort-worth-water-service-charge-fixed-2025.yml, its span the node's sentence on the
+30 percent fixed to 70 percent variable target (p. 3); its gap says the pack exports the two
+rate lines and nothing of how their yields are meant to divide, and the instrument node calls it
+the target and not the split achieved; its rationale names it a comparator for the service
+charge's share of the game's bill and of a pooled block's. Both used_by name
+binding::game_water_use_shape, refused together, through game::WaterUseShapeDefaults::load and the
+water bill probe. check-spans holds 31 unexported spans in the file.
