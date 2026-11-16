@@ -181,6 +181,10 @@ pub enum Unit {
     /// improvement, the measure [`PerInch`](Self::PerInch) multiplies; SI m.
     #[serde(rename = "in")]
     Inch,
+    /// A pressure or modulus in pounds-force a square inch, as a subgrade's resilient modulus the
+    /// AASHTO 1993 equation takes; SI Pa.
+    #[serde(rename = "psi")]
+    Psi,
 }
 
 /// What a cost is per, in the pack's spelling.
@@ -357,6 +361,9 @@ impl<'de> Deserialize<'de> for RevenueUnit {
 /// 0.3048² m², exact.
 const SQUARE_FOOT: f64 = 0.092_903_04;
 
+/// The pound-force a square inch in pascals: 4.448 221 615 260 5 N over 0.0254² m², exact.
+const PSI: f64 = 4.448_221_615_260_5 / (0.0254 * 0.0254);
+
 impl Unit {
     fn factor(self) -> f64 {
         match self {
@@ -396,6 +403,7 @@ impl Unit {
             Unit::PercentPerYear => 0.01 / (365.25 * 86_400.0),
             Unit::HundredCubicFeet => CCF,
             Unit::Inch => 0.0254,
+            Unit::Psi => PSI,
             _ => 1.0,
         }
     }
@@ -473,6 +481,7 @@ impl Unit {
             Unit::Cents1990PerTrip => "1990 ¢/trip",
             Unit::LaneMile => "lane-mi",
             Unit::Inch => "in",
+            Unit::Psi => "psi",
         }
     }
 }
@@ -566,6 +575,8 @@ mod tests {
         assert!(close(Unit::PerInch.to_si(0.0254), 1.0));
         // Eq. 4.1's 0.75 an inch over Table 4-9's 4 inches is 3 in either unit system.
         assert!(close(Unit::Inch.to_si(1.5), 0.0381));
+        assert!(close(Unit::Psi.to_si(1.0), 6_894.757_293_168_362));
+        assert!(close(Unit::Psi.from_si(Unit::Psi.to_si(3800.0)), 3800.0));
         assert!(close(Unit::PerInch.to_si(0.75) * Unit::Inch.to_si(4.0), 0.75 * 4.0));
         assert!(close(Unit::PerFoot.to_si(0.3048), 1.0));
         assert!(close(Unit::PerYear.to_si(31_557_600.0), 1.0));
@@ -611,6 +622,7 @@ mod tests {
             Unit::Day,
             Unit::MicrogramPerCubicMetre,
             Unit::PerInch,
+            Unit::Psi,
             Unit::PerYear,
             Unit::PerThousandSquareFeetGfa,
             Unit::Acre,
