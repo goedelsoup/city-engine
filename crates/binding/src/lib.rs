@@ -1333,6 +1333,75 @@ pub fn game_arterial_improvement(pack: &Pack, defaults: &ChoicesFile) -> Result<
     Ok((class.to_string(), rule, share))
 }
 
+/// HERS-ST's flexible thicknesses after improvement by forecast design-life ESALs (Table 4-9),
+/// with Eq. 4.1's coefficients, by which the rule raises a street's structural number at every
+/// resurfacing or reconstruction: SN := max(SN, NEWSNC1 + NEWSNC2 · D_f). The coefficients are
+/// the pack's HERS set's; the thicknesses are read around the pack, which omits them for want of
+/// an inch unit, from the gameplay defaults [`HERS_THICKNESS_BANDS`] names, each its node's own
+/// figure at [verified]. Whether Table 4-9's thickness is the overlay alone or the pavement after
+/// improvement the node holds open; Eq. 4.1 takes the one figure either way. Read by the street
+/// redesign probe and nothing in play: the game's improvements leave the structural number as it
+/// was ([`game_improvement`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct HersThickness {
+    pub newsnc1: f64,
+    /// NEWSNC2 per metre of thickness, as the pack's per-inch value converts to SI.
+    pub newsnc2_per_m: f64,
+    /// Each band's most forecast ESALs, the last unbounded, and the thickness it takes, m.
+    pub bands: Vec<(f64, f64)>,
+}
+
+impl HersThickness {
+    /// Table 4-9's thickness, m, for a street forecast to carry `esals` over its design life.
+    pub fn thickness(&self, esals: f64) -> f64 {
+        self.bands.iter().find(|(most, _)| esals <= *most).or(self.bands.last()).map_or(0.0, |b| b.1)
+    }
+
+    /// The structural number Eq. 4.1 raises a street forecast to carry `esals` to at an improvement.
+    pub fn sn_floor(&self, esals: f64) -> f64 {
+        self.newsnc1 + self.newsnc2_per_m * self.thickness(esals)
+    }
+}
+
+/// The gameplay defaults holding Table 4-9's thicknesses in inches, each with the most
+/// design-life ESALs of its band, the last unbounded.
+pub const HERS_THICKNESS_BANDS: [(&str, f64); 6] = [
+    ("pavement-hers-thickness-to-50000-esal", 50_000.0),
+    ("pavement-hers-thickness-to-150000-esal", 150_000.0),
+    ("pavement-hers-thickness-to-500000-esal", 500_000.0),
+    ("pavement-hers-thickness-to-2000000-esal", 2_000_000.0),
+    ("pavement-hers-thickness-to-7000000-esal", 7_000_000.0),
+    ("pavement-hers-thickness-over-7000000-esal", f64::INFINITY),
+];
+
+/// HERS's thickening at an improvement, with the HERS set's id: Eq. 4.1's NEWSNC1 and NEWSNC2
+/// from the pack's set and Table 4-9's thicknesses from [`HERS_THICKNESS_BANDS`]'s defaults,
+/// refused the day the set carries a thickness itself.
+pub fn game_hers_thickness(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, HersThickness), String> {
+    let set = hers_set(pack)?;
+    let carried: Vec<&str> = set.parameters.iter().map(|p| p.name.as_str()).filter(|n| n.starts_with("df_")).collect();
+    if !carried.is_empty() {
+        return Err(format!(
+            "the HERS set carries thicknesses {carried:?}; delete pavement-hers-thickness-* from gameplay-defaults.toml and read them from it"
+        ));
+    }
+    let bands = HERS_THICKNESS_BANDS
+        .iter()
+        .map(|(id, most)| {
+            let inches = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+            if inches <= 0.0 {
+                return Err(format!("{id} must be a positive thickness in inches: {inches}"));
+            }
+            Ok((*most, inches * 0.0254))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    if bands.windows(2).any(|w| w[0].1 > w[1].1) {
+        return Err("the HERS thicknesses must not thin as the design-life ESALs grow".into());
+    }
+    let rule = HersThickness { newsnc1: si(set, "newsnc1")?, newsnc2_per_m: si(set, "newsnc2")?, bands };
+    Ok((set.id.clone(), rule))
+}
+
 /// Who makes the game's trips when its work mode choice splits them. The minutes out of the
 /// vehicle driving alone and in either shared ride, the minutes each shared ride adds, and the
 /// bike's speed over a trip's whole time are Model 26W's estimation sample's, from the pack,

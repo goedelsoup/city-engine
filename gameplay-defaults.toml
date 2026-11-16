@@ -726,6 +726,84 @@ rationale = "The rule is checked every year, so a street is resurfaced in the ye
 used_by = "binding::game_improvement, through game::PavementDefaults::load; game::Game::improvements runs the rule a period at a time."
 
 [[entry]]
+id = "pavement-hers-thickness-to-50000-esal"
+not_a_corpus_claim = true
+value = 1.5
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/hers-pavement-improvement-df-flexible-50000-esal.yml"
+span = "uses for a section forecast to carry up to 50,000 ESALs over its design life: 1.5 in. [verified]"
+tier = "verified"
+gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry up to 50,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacks, so the value is in inches and carries no unit here."
+rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
+used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
+
+[[entry]]
+id = "pavement-hers-thickness-to-150000-esal"
+not_a_corpus_claim = true
+value = 2.5
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/hers-pavement-improvement-df-flexible-150000-esal.yml"
+span = "uses for a section forecast to carry 50,001 to 150,000 ESALs over its design life: 2.5 in. [verified]"
+tier = "verified"
+gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry 50,001 to 150,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacks, so the value is in inches and carries no unit here."
+rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
+used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
+
+[[entry]]
+id = "pavement-hers-thickness-to-500000-esal"
+not_a_corpus_claim = true
+value = 3.0
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/hers-pavement-improvement-df-flexible-500000-esal.yml"
+span = "uses for a section forecast to carry 150,001 to 500,000 ESALs over its design life: 3.0 in. [verified]"
+tier = "verified"
+gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry 150,001 to 500,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacks, so the value is in inches and carries no unit here."
+rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
+used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
+
+[[entry]]
+id = "pavement-hers-thickness-to-2000000-esal"
+not_a_corpus_claim = true
+value = 4.0
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/hers-pavement-improvement-df-flexible-2000000-esal.yml"
+span = "uses for a section forecast to carry 500,001 to 2,000,000 ESALs over its design life: 4.0 in. [verified]"
+tier = "verified"
+gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry 500,001 to 2,000,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacks, so the value is in inches and carries no unit here."
+rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
+used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
+
+[[entry]]
+id = "pavement-hers-thickness-to-7000000-esal"
+not_a_corpus_claim = true
+value = 5.0
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/hers-pavement-improvement-df-flexible-7000000-esal.yml"
+span = "uses for a section forecast to carry 2,000,001 to 7,000,000 ESALs over its design life: 5.0 in. [verified]"
+tier = "verified"
+gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry 2,000,001 to 7,000,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacks, so the value is in inches and carries no unit here."
+rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
+used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
+
+[[entry]]
+id = "pavement-hers-thickness-over-7000000-esal"
+not_a_corpus_claim = true
+value = 5.5
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/hers-pavement-improvement-df-flexible-over-7000000-esal.yml"
+span = "uses for a section forecast to carry over 7,000,000 ESALs over its design life: 5.5 in. [verified]"
+tier = "verified"
+gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry over 7,000,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacks, so the value is in inches and carries no unit here."
+rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
+used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
+
+[[entry]]
 id = "street-cost-urban-area-size"
 not_a_corpus_claim = true
 value = "small urban"

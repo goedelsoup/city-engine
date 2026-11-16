@@ -191,6 +191,7 @@ rolling-noise-probe
 stand-probe
 street-albedo-probe
 street-design-probe
+street-redesign-probe
 transformer-load-probe
 transformer-cycle-probe
 turns-probe
