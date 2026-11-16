@@ -1551,3 +1551,18 @@ steady cycle's unchanged load. The transformer cycle probe
 (crates/game/examples/transformer-cycle-probe.rs, in the probe list) runs the starter city under
 both cycles, both peak draws, the measured mode, the time constant's ends and a sweep of peaks.
 The crate's 26 tests pass in release.
+
+At 60d4cc01 Ledger gains principal and paid: accrue reads owed() before booking and adds what it
+fell by, at least zero, to principal, and pushes (interest_paid, principal) at each close;
+principal_paid and debt_service (the latest close's pair as differences, None without borrowing
+or a close) read them; Booked gains principal and Closed interest and principal, all with
+serde(default), carry_on restores them and checked requires them finite and non-negative.
+TAX_LABELS is ["property tax", "tax on floor for work"], used by Game::budget. DebtServiceDefaults
+{ rates: binding::DebtServiceRates, carry: PriceCarry } loads through traffic_design's choices
+and the civic pack; read(&Ledger) -> Option<DebtServiceYear> { year, interest, principal, levy,
+spends } with service, share_of_levy, as_rate(levy_rate) and covering_rate(levy_rate). The
+borrowing test adds the principal, a closed year's pair, a second year and a carried map; a new
+test holds the split 0.00525 and 0.001475, the cap 0.019, tier Verified, the nodes, the refusal
+of a pack with two ad-valorem rates and the ring's first year's read. The debt service probe
+(crates/game/examples/debt-service-probe.rs, in the probe list) runs the ring at 0, 4 and 8%.
+The crate's 27 tests pass in release.
