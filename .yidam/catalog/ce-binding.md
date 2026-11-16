@@ -624,3 +624,11 @@ game_street_revenue(civic, defaults) -> StreetRevenueRates { levy, paygo, per_la
 tier }: street-paygo-rate in Percent, above nothing and below the levy; street-paygo-per-lane-mile
 in Thousands, above nothing, to_si giving dollars; tier the lower. paygo_share and per_lane_metre
 (by Unit::Mile.to_si) derive from it. Read by game::StreetRevenueDefaults::load.
+
+Re-read at 090aae9e. QuarterlyYear { Mean } is how the game reads a year from a price index series
+that prints quarters: the mean of the quarters it prints for the year, the game's step and not the
+corpus's, read by nothing in play. game_quarterly_index_year(defaults) -> Result<QuarterlyYear,
+String> reads quarterly-index-year through choice_str and accepts "mean" alone, refusing any other
+value with "the game reads a year from a quarterly series as the mean of its printed quarters".
+game_ledger_index is unchanged and still requires an annual average in unit index. Read by
+game::index_year_rule.

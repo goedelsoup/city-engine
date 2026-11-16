@@ -235,6 +235,20 @@ description: |
   is followed up with three questions: the portion as a line, what it spent on streets with the
   lane-miles maintained, and the street rental fees as instruments. [verified] Source: the draft
   at 9df90229.
+  **Read at 090aae9e.** The pack's third price index series, FHWA's NHCCI, is 90 quarters with
+  no year's value, and the corpus's NHCCI node and price-index-class decision leave which
+  quarter, or which mean of quarters, stands for a year to the reader, computing none. The engine
+  takes the step as [a gameplay default of its own](../engine-choice/quarterly-index-year.yml),
+  the mean of the printed quarters, read by [a probe](../../catalog/ce-price-index-probe.md) and
+  nothing in play, which sets the three series beside each other over the ring's charge: ENR's
+  index 0.7% below CPI-U into 2022, the NHCCI 17.0% above, and 30.2% above into a 2025 of two
+  quarters. [The ledger's carrier](../engine-choice/ledger-price-index.yml) stays CPI-U. [verified]
+  Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) at the pin,
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and the probe at 090aae9e. [The
+  outstanding draft](../../catalog/oq-ci-outstanding.md) asks nothing for the NHCCI and names a
+  source for ENR's 2023 to 2025 averages, held open in the ENR node, as what would let a
+  construction series reach the takings' years; nothing is written to the sibling. [verified]
+  Source: the draft at 24eae259.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
