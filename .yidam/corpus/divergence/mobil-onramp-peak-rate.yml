@@ -103,6 +103,27 @@ description: |
   [verified] Source: [the onramp example](../../catalog/ce-onramp.md) at c3be68c. So the
   peak sits on a plateau of rates that the binning shaves by about a tenth at most, and the
   measure's binning is not the excess either. [inference]
+  **Along the road.** One reading no run had separated: that the excess sits in traffic still
+  settling from the upstream boundary, where the harness enters vehicles at their drawn
+  speeds, or in the ramp's queue reaching back into the section. [inference] With the 1 km
+  section moved along the same runs, the symmetric peaks at p 0 are 2,052, 1,789, 1,914,
+  1,814, 1,726 and 1,861 per hour and km from 1 to 6 km, at densities of 10 to 14 a km and
+  lane, and at p 1 1,001, 971, 907, 880, 816 and 803, at 12 to 14. [verified] Source:
+  [the onramp example](../../catalog/ce-onramp.md) at 93a078a5. So the rate falls from the entry
+  over the first 2 km at p 0 and the first 5 km at p 1, and is a plateau by the scenario's
+  section: from 5 to 6 km it moves 1.6% at p 1 and stays within the p 0 plateau's scatter; and
+  the section before the ramp, 6 to 7 km, is no higher at the peak density, so the ramp's
+  queue does not reach it there. [inference] The settling accounts for a fifth of the p 1 rate
+  at 1 km and for none of the excess at 5 km. What the engine can vary is now exhausted: its
+  run, its second build, their order, the least time between changes, the update and its
+  step, the merge, the arrivals, the binning, the density reading, δ, s1 and the place
+  measured all leave both peaks high. [inference] Two readings remain, neither the engine's to
+  test: the floor on s*, which unfloored brings the p 1 peak to the top of its band and leaves
+  p 0, and the source's figures, which traffic-design reads from a plot at inference and holds
+  as "model outputs from the authors' own code, not observations of drivers". [verified]
+  Source: [the finding](../../catalog/td-mobil-onramp-finding.md), read at 0bd97e7b. The
+  cause is not known and the status stays unexplained; the engine is not tuned towards the
+  bands and the harness keeps its values. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-three-units.md

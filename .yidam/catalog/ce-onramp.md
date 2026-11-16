@@ -117,3 +117,10 @@ at p 1, at densities from 4 to 12, wherever a single interval reached 50 cells.
 
 At 33d6ecd2 the --keep-right probe reads v_crit, 60 km/h, from MOBIL's set rather than writing it
 in; its figures do not move.
+
+At 93a078a5 `--section=<km>` moves the 1 km measuring section along the same runs, a probe of
+where the rate sits. Under the symmetric rules on the rules' seed, from 1 to 6 km, the p 0
+peaks were 2,052, 1,789, 1,914, 1,814, 1,726 and 1,861 per hour and km, at densities of 10 to
+14 a km and lane, and the p 1 peaks 1,001, 971, 907, 880, 816 and 803, at 12 to 14. At p 1 the
+interval of 12–14 a km and lane read 1,001 at 1 km, 850 at 3 km, 816 at 5 km and 803 at 6 km,
+and the intervals either side fell with it. The 5 km figures are conformance's.
