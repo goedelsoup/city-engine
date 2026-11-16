@@ -33,6 +33,9 @@
 //! number of cells an interval needs is a harness rule from no source: `--interval=<per km and
 //! lane>` and `--min-cells=<n>` replace `onramp-density-interval` and `onramp-min-cells`.
 //!
+//! `--section=<km>` moves the 1 km measuring section to start there, in place of the scenario's
+//! 5 km, as a probe of where along the road the rate sits; it must end before the ramp.
+//!
 //! `--changes` is a diagnostic, not a probe: under each inflow it also prints who changed
 //! lane on the main road before the ramp, and how soon a vehicle changed back.
 
@@ -125,7 +128,7 @@ fn main() -> Result<(), String> {
             .transpose()
     };
     let (delta, s1, dt) = (valued("--delta=")?, valued("--s1=")?, valued("--dt=")?);
-    const VALUED: [&str; 5] = ["--delta=", "--s1=", "--dt=", "--interval=", "--min-cells="];
+    const VALUED: [&str; 6] = ["--delta=", "--s1=", "--dt=", "--interval=", "--min-cells=", "--section="];
     let args: Vec<f64> = std::env::args()
         .skip(1)
         .filter(|a| !FLAGS.contains(&a.as_str()) && !VALUED.iter().any(|v| a.starts_with(v)))
@@ -177,7 +180,10 @@ fn main() -> Result<(), String> {
         update: if euler { Update::Euler } else { Update::Ballistic },
         warm_up: rule(&rules, "onramp-warm-up")?,
         duration: rule(&rules, "onramp-duration")?,
-        section: (q("section_start")?, q("section_end")?),
+        section: match valued("--section=")? {
+            Some(km) => (km * 1000.0, km * 1000.0 + q("cell_length")?),
+            None => (q("section_start")?, q("section_end")?),
+        },
         cell: (q("cell_length")?, q("cell_duration")?),
         seed: args.get(2).map_or(rule(&rules, "onramp-seed"), |s| Ok(*s))? as u64,
     };
@@ -195,7 +201,12 @@ fn main() -> Result<(), String> {
         car.s1
     );
     println!("update {}; step {} s", if euler { "forward Euler, a probe" } else { "ballistic, the engine's" }, base.dt);
-    println!("p = {politeness}; per hour and km of both lanes, density per km and lane");
+    println!(
+        "measured {:.0}–{:.0} m{}; p = {politeness}; per hour and km of both lanes, density per km and lane",
+        base.section.0,
+        base.section.1,
+        if valued("--section=")?.is_some() { ", a probe" } else { ", the scenario's" }
+    );
     let mut cells = Vec::new();
     let mut k = 0;
     loop {
