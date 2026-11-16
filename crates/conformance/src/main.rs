@@ -567,7 +567,7 @@ fn write_pack(report: &mut String, rel: &str, pack: &Pack, defaults: &ChoicesFil
         let _ = writeln!(
             report,
             "Game transformers age by IEEE C57.91 on sets `{aging}` and `{rated}`: a transformer serves every block of \
-             street {cycle} at the {} °C reference ambient, its loss ratio drawn uniformly from {lo} to {hi} from a fixed \
+             street at the {} °C reference ambient, {cycle}, its loss ratio drawn uniformly from {lo} to {hi} from a fixed \
              seed{peak}. Its insulation ages against the {} °C reference, a steady {load} at R {lo} running about {:.1} °C \
              and {:.3} times normal (gameplay defaults `transformer-load-per-unit`, `transformer-load-cycle`, \
              `transformer-peak-load-draw` and `transformer-loss-ratio-draw`, not corpus claims; the rises, exponents, \
