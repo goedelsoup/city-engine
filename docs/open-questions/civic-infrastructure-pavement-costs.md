@@ -12,7 +12,8 @@ now carries the layer coefficients per inch at `[inference]`, with NHI-05-037's 
 and m2 of 1.0, and exports FHWA's HERS pavement improvement rule as a macro model: its urban
 deficiency and reconstruction levels by functional class, the PSR a resurfacing adds and caps at,
 and SN after improvement per inch of overlay. The overlay thicknesses (HERS Table 4-9) stay out
-for want of an inch unit, and the costs, Maryland's and HERS-ST's urban resurfacing and
+for want of an inch unit (from city-engine `8ba96f4c` the engine reads the six around the pack as
+gameplay defaults, for a probe and nothing in play), and the costs, Maryland's and HERS-ST's urban resurfacing and
 reconstruction among them, stay held as lifecycle-cost lines for want of a money unit and cost
 section. NCDOT's age-based schedule stays held and is not exported. At civic-infrastructure
 `d58fb2c`, answering a later prompt given inline, the corpus decided the costs stay out until
