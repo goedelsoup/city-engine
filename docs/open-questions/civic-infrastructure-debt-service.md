@@ -6,7 +6,8 @@ city-engine never writes to a corpus.
 `revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml`,
 `revenue-instrument/fort-worth-property-tax.yml` and the pack, which exports the fiscal 2025
 rate of $0.6725 per $100 of assessed value as one ad-valorem revenue and nothing on borrowing.
-**Status:** drafted at city-engine `60d4cc01`, not yet carried over.
+**Status:** drafted at city-engine `60d4cc01`; its engine evidence re-read with the ring open at
+city-engine `9c308378`. Not yet carried over.
 
 ---
 
@@ -43,17 +44,24 @@ debt stock, and no limit on what it may owe. The outstanding prompt's item 10 na
 
 ## Engine evidence
 
-The `debt-service-probe` example at `60d4cc01`, for the starter city with the ring round the
-grid built at once on an empty ledger that borrows; thousands of 2025 dollars carried by CPI-U:
+The `debt-service-probe` example at `9c308378`, for the starter city with the ring round the
+grid built at once on an empty ledger that borrows and its works run until they open; thousands
+of 2025 dollars carried by CPI-U:
 
-- Founded and with the ring, the city takes 3,628.9 a year carried, 2,871.2 of it the property
-  tax levy, and spends 531.5, so 3,097.4 a year goes to the debt.
-- At 4% the ring's 14,172.7 is paid down in 5.05 budget years. Each closed year's debt service
-  is the whole 3,097.4, 107.9% of the levy, 0.7255 per $100 of the taxable base beside Fort
-  Worth's 0.1475; spending and service together would take 0.8500 per $100, under the Charter's
-  1.90. Interest over the run is 1,444.4 at 4%, nothing at 0%, 3,289.6 at 8%.
-- Serviced at Fort Worth's share of the levy instead, 629.7 a year, the ring would take 58.8
+- Founded and with the ring open, the city takes 3,629.6 a year carried, 2,871.9 of it the
+  property tax levy, and spends 541.4, so 3,088.2 a year goes to the debt.
+- At 4% the ring's 14,172.7 is paid down in 5.06 budget years. Each closed year's debt service
+  is the whole 3,088.2, 107.5% of the levy, 0.7232 per $100 of the taxable base beside Fort
+  Worth's 0.1475; spending and service together would take 0.8499 per $100, under the Charter's
+  1.90. Interest over the run is 1,449.4 at 4%, nothing at 0%, 3,302.8 at 8%.
+- Serviced at Fort Worth's share of the levy instead, 629.9 a year, the ring would take 58.7
   budget years at 4% and 22.5 at no interest. The engine holds no such schedule; that is
   arithmetic beside the ledger, not a run of it.
+
+At `60d4cc01` the probe read the budget straight after the build, before any frame ran, which is
+the works' state: the ring not yet laid and each street it meets a lane narrower each way. It then
+took 3,628.9 and spent 531.5, paid the ring off in 5.05 budget years with 1,444.4 of interest, and
+its debt service was 107.9% of the levy, 0.7255 per $100; the ring would have taken 58.8 budget
+years at Fort Worth's share. Nothing above moved by as much as half a percent.
 
 This is evidence about the engine, never about cities, and is not written to civic-infrastructure.

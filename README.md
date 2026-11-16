@@ -630,19 +630,20 @@ it, booked to the 2025 account, and a build is refused that would leave it owing
 budget years of its carried takings; both are gameplay defaults, as no corpus holds a city's
 borrowing rate or debt limit, and running costs are never refused. The founded city may owe up to
 18,144.8 thousand, so the ring can be built at once, leaving it owing 14,172.7 with room for two
-crosses more; at 4% it owes nothing after 5.05 budget years and pays 1,444.4 thousand in interest,
-against 4.58 years at no interest. Under a limit of one budget year's takings it would have to
-save 3.51 budget years before the ring is allowed (`--example borrowing-probe`).
+crosses more; read with the ring's works run open, at 4% it owes nothing after 5.06 budget years
+and pays 1,449.4 thousand in interest, against 4.59 years at no interest. Under a limit of one
+budget year's takings it would have to save 3.51 budget years before the ring is allowed
+(`--example borrowing-probe`).
 The ledger splits what it pays on that debt into interest and principal at each budget-year close,
 and the budget readout gives the latest closed year's debt service as a share of the property tax
 levy and as a rate per $100 of the taxable base, beside Fort Worth's own rate split read around
 civic-infrastructure's pack: $0.5250 of its $0.6725 for general operating and $0.1475 for debt
 service, with the City Charter's $1.90 cap on the whole, both gameplay defaults the binding
 refuses the day the pack carries the split, and both comparators the game plays nothing by. The
-city levies the whole rate and repays with its whole surplus, so with the ring built its debt
-service is 107.9% of the levy a year, 0.7255 per $100 against Fort Worth's 0.1475, and spending
-and service together would take 0.85 per $100 under the cap; at Fort Worth's share of the levy
-the ring would take 58.8 budget years to pay down at 4% (`--example debt-service-probe`).
+city levies the whole rate and repays with its whole surplus, so with the ring built and open its
+debt service is 107.5% of the levy a year, 0.7232 per $100 against Fort Worth's 0.1475, and
+spending and service together would take 0.85 per $100 under the cap; at Fort Worth's share of the
+levy the ring would take 58.7 budget years to pay down at 4% (`--example debt-service-probe`).
 The same pack's rate node holds the 7.25-cent pay-as-you-go portion of the rate that Fort Worth
 dedicates to street maintenance and other capital needs, and its own ceiling of about $10,000 a
 lane-mile a year if all of it went to streets; both are read around the pack as gameplay defaults
@@ -655,7 +656,9 @@ base against the 328.3 the streets then spend, with the ring's 14,172.7 of capit
 its take. Comparators, played by nothing (`--example street-revenue-probe`). That probe also reads
 the budget with the ring's works started and not yet open, when each street they meet keeps one
 through lane fewer each way and the ring is not laid; the borrowing and debt service figures above
-read it in that state, which the street line shows as 376.7 thousand against 328.3 once open.
+read it in that state until `9c308378`, when their probes were made to run the works open before
+reading (`Game::run_works`); the street line shows the two states as 376.7 thousand against 328.3,
+and the borrowing and debt service figures moved by under half a percent.
 A distribution transformer serves every block too, and its insulation ages by IEEE C57.91 from
 civic-infrastructure's pack: Dong et al.'s aging constants, Ross, Vuylsteke and Mathieu's rated
 rises, and the 30 °C reference ambient. Each is rated, as the city is founded, to carry a steady
