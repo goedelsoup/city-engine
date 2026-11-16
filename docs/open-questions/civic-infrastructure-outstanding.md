@@ -84,7 +84,9 @@ claim about infrastructure.
     rate, term or debt stock behind it (`ledger-borrowing-rate`, `ledger-debt-limit-years`);
     from `60d4cc01` the engine reads the split and the Charter's $1.90 cap around the pack as
     comparators (`property-tax-rate-split`, `property-tax-rate-cap`) and asks for the rest in
-    [civic-infrastructure-debt-service.md](civic-infrastructure-debt-service.md).
+    [civic-infrastructure-debt-service.md](civic-infrastructure-debt-service.md). The comparators of items 8, 9 and 10 are gathered into one ask, a
+    design-point field on each rate line, in
+    [civic-infrastructure-rate-design-points.md](civic-infrastructure-rate-design-points.md).
 11. The pack exports three series. ENR's ends at 2022, and the NHCCI is quarterly from 2003 Q1 to
     2025 Q2, with no annual value, no 2002 and no whole 2025, so no construction series carries
     the ledger's 2002 and 2021 street dollars to 2025. No source read settles an index for the

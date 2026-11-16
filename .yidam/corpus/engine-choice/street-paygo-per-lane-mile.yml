@@ -31,6 +31,11 @@ description: |
   improved on a pavement schedule; that they cost more a lane-mile than the ceiling says what
   those costs are over the engine's lanes, not what a city's streets cost or what Fort Worth
   spends on one. [inference]
+  With the budget's six other comparators it is read as one decision, [the budget's comparators are
+  read around the pack and bind nothing](../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml), which
+  sets the seven beside each other and names the one question to the corpus that would close most
+  of them, [a design-point field on each rate line](../../catalog/oq-ci-rate-design-points.md).
+
 properties:
   choice_kind: gameplay-default
   key: street-paygo-per-lane-mile
@@ -56,6 +61,8 @@ links:
   - target: street-cost-urban-area-size.yml
     relationship: related-to
   - target: ../design-decision/street-improvements-priced-in-their-cost-year.yml
+    relationship: related-to
+  - target: ../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

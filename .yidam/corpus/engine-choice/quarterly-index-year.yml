@@ -35,6 +35,11 @@ description: |
   the node does not hold to be a city street's, so the game shows it as a comparator and books
   nothing by it. [inference] The figures are evidence about the engine, never about cities.
   [inference]
+  With the budget's six other comparators it is read as one decision, [the budget's comparators are
+  read around the pack and bind nothing](../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml), which
+  sets the seven beside each other and names the one question to the corpus that would close most
+  of the others, this one having no gap to close, [a design-point field on each rate line](../../catalog/oq-ci-rate-design-points.md).
+
 properties:
   choice_kind: gameplay-default
   key: quarterly-index-year
@@ -54,6 +59,8 @@ links:
   - target: ledger-price-index.yml
     relationship: related-to
   - target: ../design-decision/price-index-held-as-printed.yml
+    relationship: related-to
+  - target: ../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

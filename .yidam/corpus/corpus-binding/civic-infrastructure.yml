@@ -268,6 +268,13 @@ description: |
   its class and rate, its meter sizes and the share of dwellings so billed, which the service
   charge node holds open; nothing is written to the sibling. [verified] Source: the draft at
   d1aa0376.
+  The seven budget figures the engine reads around this pack are read together in [the budget's
+  comparators are read around the pack and bind nothing](../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml),
+  and [the gathered draft](../../catalog/oq-ci-rate-design-points.md) asks the corpus for a design-point
+  field on each rate line that would retire six of them and the billed average the game plays by; it
+  waits on the engine's schema, and nothing is written to the sibling. [verified] Source: the decision
+  and the draft at 06d269ab.
+
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

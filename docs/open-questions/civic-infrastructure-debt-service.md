@@ -7,7 +7,9 @@ city-engine never writes to a corpus.
 `revenue-instrument/fort-worth-property-tax.yml` and the pack, which exports the fiscal 2025
 rate of $0.6725 per $100 of assessed value as one ad-valorem revenue and nothing on borrowing.
 **Status:** drafted at city-engine `60d4cc01`; its engine evidence re-read with the ring open at
-city-engine `9c308378`. Not yet carried over.
+city-engine `9c308378`. Question 3 is gathered with its kin into
+[civic-infrastructure-rate-design-points.md](civic-infrastructure-rate-design-points.md), one field
+for every design point the rate nodes hold. Not yet carried over.
 
 ---
 
