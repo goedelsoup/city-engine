@@ -1,0 +1,59 @@
+class: engine-choice
+label: "Quarterly index year: a quarterly price index series' year is the mean of the quarters it prints, the game's step and not the corpus's, read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 090aae9e the game reads a year from a price index
+  series that prints quarters as the mean of the quarters the series prints for that year,
+  however many, and says beside the figure how many it rests on, so a year of fewer than four is
+  a part of the year and is labelled so. The value is "mean", the only one the binding accepts.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 090aae9e.
+  Its gap is absent: civic-infrastructure holds FHWA's NHCCI as printed, 90 quarters from 2003
+  Q1 to 2025 Q2, and its node says the dataset prints no annual average, so no year has one
+  value, and that which quarter, or which mean of quarters, stands for a year is the reader's
+  step; its price-index-class decision rejected averaging the quarters into a year in the corpus
+  because no value is computed there. No corpus holds a year's value for the series or a rule for
+  reading one. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md)
+  at the pin and [the draft question on an index](../../catalog/oq-ci-price-index.md), which
+  records the decision. The mean of four quarters is the nearest thing to the annual average the
+  other two series print, which is why it rather than one quarter; it is the game's choice all
+  the same, as [the pack carries each series as
+  printed](../design-decision/price-index-held-as-printed.yml) and any conversion by one is the
+  engine's. [inference]
+  **What it does.** Nothing in play: [the ledger carries its accounts by CPI-U
+  alone](ledger-price-index.yml), and that choice stands. The rule lets [the price index
+  probe](../../catalog/ce-price-index-probe.md) set the NHCCI's carry beside CPI-U's and ENR's
+  over the years they share. Read so, the NHCCI's mean rises 26.3% from 2021 to 2022, where CPI-U
+  rises 8.0% and ENR's index 7.2%, and carries the ring's 11,928.8 thousand 2021 dollars to
+  15,069.1 thousand in 2022, 17.0% above CPI-U's 12,883.4, with ENR's 12,787.9 0.7% below; into
+  2025, which the NHCCI prints as two quarters, it carries the charge to 18,449.9 thousand, 30.2%
+  above the 14,172.7 the game owes. Over the 2023 main costs the NHCCI and CPI-U agree to the
+  tenth of a thousand, and the NHCCI's 2025 is below its 2024, so it carries the 2024 property tax
+  4.1% lower. The 2002 street lines are reached by no construction series. [verified] Source: the
+  price index probe at 090aae9e. Were the ring's charge carried by the highway index the city
+  would owe about three tenths more in 2025 dollars than the game books, and its payback would be
+  longer by about that share; the figure rests on a 2025 of two quarters and on a highway index
+  the node does not hold to be a city street's, so the game shows it as a comparator and books
+  nothing by it. [inference] The figures are evidence about the engine, never about cities.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: quarterly-index-year
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ledger-price-index.yml
+    relationship: related-to
+  - target: ../design-decision/price-index-held-as-printed.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
