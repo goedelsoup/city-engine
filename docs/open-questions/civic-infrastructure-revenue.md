@@ -17,6 +17,9 @@ fuel-tax distribution stay open. The game bills its dwellings the water charge f
 city-engine wrote nothing to civic-infrastructure. Followed up at city-engine `387c9d91`: the
 streets' share is read around the pack from the rate node's PAYGo portion, as comparators; see
 the follow-up below.
+Questions 2 and 5, with the fixed revenue target no question here asked for, are gathered into
+[civic-infrastructure-rate-design-points.md](civic-infrastructure-rate-design-points.md), one field for
+every design point the rate nodes hold.
 
 ---
 
