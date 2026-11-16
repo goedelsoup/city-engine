@@ -174,6 +174,9 @@ pub enum Unit {
     /// length; converted to 1990 dollars a trip, never to another year's.
     #[serde(rename = "cents1990/trip")]
     Cents1990PerTrip,
+    /// A lane-mile of street, as the lane-miles a city maintains; SI lane-metres.
+    #[serde(rename = "lane-mi")]
+    LaneMile,
 }
 
 /// What a cost is per, in the pack's spelling.
@@ -356,7 +359,7 @@ impl Unit {
             Unit::KilometrePerHour => 1.0 / 3.6,
             Unit::Percent => 0.01,
             Unit::Foot => 0.3048,
-            Unit::Mile => 1609.344,
+            Unit::Mile | Unit::LaneMile => 1609.344,
             Unit::MilePerHour => 1609.344 / 3600.0,
             Unit::Day => 86_400.0,
             Unit::Year => 365.25 * 86_400.0,
@@ -463,7 +466,77 @@ impl Unit {
             Unit::VehiclePerWorker => "veh/worker",
             Unit::Cents1990PerMile => "1990 ¢/mi",
             Unit::Cents1990PerTrip => "1990 ¢/trip",
+            Unit::LaneMile => "lane-mi",
         }
+    }
+}
+
+/// The unit of a design point a rate's source prints beside the rate: the line's own rate unit
+/// (a part of the rate, a portion earmarked, a cap), a listed [`Unit`] (a use in CCF, a share in
+/// %, a stock in lane-mi) or dated money per what it is per (a ceiling in `USD2025/lane-mi`).
+/// Spelled as the source spells it; a unit none of the three parse is a pack error.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum PointUnit {
+    Rate(RevenueUnit),
+    Quantity(Unit),
+    Money(MoneyUnit),
+}
+
+impl PointUnit {
+    pub fn parse(s: &str) -> Result<Self, String> {
+        if let Ok(u) = RevenueUnit::parse(s) {
+            return Ok(PointUnit::Rate(u));
+        }
+        if let Ok(u) = MoneyUnit::parse(s) {
+            return Ok(PointUnit::Money(u));
+        }
+        serde_json::from_value::<Unit>(serde_json::Value::String(s.to_owned()))
+            .map(PointUnit::Quantity)
+            .map_err(|_| format!("{s:?} is not a design point's unit: a revenue unit, a money unit or a unit on the schema's list"))
+    }
+
+    /// The value in SI, as the unit it is converts: dollars per SI measure of a rate or of
+    /// money, or the listed unit's SI.
+    pub fn to_si(self, v: f64) -> f64 {
+        match self {
+            PointUnit::Rate(u) => u.to_si(v),
+            PointUnit::Quantity(u) => u.to_si(v),
+            PointUnit::Money(u) => u.to_si(v),
+        }
+    }
+
+    /// The year the unit carries, if its money is dated.
+    pub fn year(self) -> Option<u16> {
+        match self {
+            PointUnit::Rate(u) => u.year,
+            PointUnit::Money(u) => Some(u.year),
+            PointUnit::Quantity(_) => None,
+        }
+    }
+}
+
+impl std::fmt::Display for PointUnit {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            PointUnit::Rate(u) => u.fmt(f),
+            PointUnit::Money(u) => u.fmt(f),
+            PointUnit::Quantity(u) => {
+                let s = serde_json::to_value(u).map_err(|_| std::fmt::Error)?;
+                f.write_str(s.as_str().unwrap_or_default())
+            }
+        }
+    }
+}
+
+impl Serialize for PointUnit {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(&self.to_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for PointUnit {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        PointUnit::parse(&String::deserialize(d)?).map_err(serde::de::Error::custom)
     }
 }
 
@@ -588,6 +661,26 @@ mod tests {
         for s in ["USD/CCF", "USD2025/kgal", "USD2025/100 USD", "EUR2025/CCF"] {
             assert!(RevenueUnit::parse(s).is_err(), "{s}");
         }
+    }
+
+    #[test]
+    fn a_design_point_s_unit_is_a_rate_s_a_listed_one_or_dated_money_and_a_lane_mile_is_1609_344_lane_metres() {
+        assert_eq!(PointUnit::parse("USD/100 USD").unwrap(), PointUnit::Rate(RevenueUnit::parse("USD/100 USD").unwrap()));
+        assert_eq!(PointUnit::parse("CCF").unwrap(), PointUnit::Quantity(Unit::HundredCubicFeet));
+        assert_eq!(PointUnit::parse("lane-mi").unwrap(), PointUnit::Quantity(Unit::LaneMile));
+        assert_eq!(PointUnit::parse("USD2025/lane-mi").unwrap(), PointUnit::Money(MoneyUnit::parse("USD2025/lane-mi").unwrap()));
+        for s in ["USD/100 USD", "%", "CCF", "lane-mi", "USD2025/lane-mi", "1000 USD2025/lane-mi", "USD2025/CCF"] {
+            assert_eq!(PointUnit::parse(s).unwrap().to_string(), s);
+        }
+        for s in ["USD", "lane-miles", "USD2025", "percent"] {
+            assert!(PointUnit::parse(s).is_err(), "{s}");
+        }
+        assert_eq!(PointUnit::parse("lane-mi").unwrap().year(), None);
+        assert_eq!(PointUnit::parse("USD2025/lane-mi").unwrap().year(), Some(2025));
+        assert_eq!(PointUnit::parse("USD/100 USD").unwrap().year(), None);
+        assert!((Unit::LaneMile.to_si(8622.0) - 8622.0 * 1609.344).abs() < 1e-6);
+        assert!((PointUnit::parse("USD/100 USD").unwrap().to_si(1.90) - 0.019).abs() < 1e-15);
+        assert!((PointUnit::parse("USD2025/lane-mi").unwrap().to_si(10_000.0) * 1609.344 - 10_000.0).abs() < 1e-9);
     }
 
     #[test]

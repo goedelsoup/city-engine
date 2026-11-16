@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::model::{Component, Fixture, IndexPeriod, Pack, Parameter, PriceIndex, Revenue, Source};
 use crate::tier::Tier;
-use crate::units::{Per, Unit};
+use crate::units::{Per, PointUnit, Unit};
 
 /// The schema the engine holds every corpus to.
 pub const SCHEMA: &str = include_str!("../../../schema/engine-pack.schema.json");
@@ -226,6 +226,21 @@ fn revenue_problems(r: &Revenue) -> Vec<String> {
             say("blocks start at 0 and each begins where the one before ends, only the last open");
         }
     }
+    let points = r.design_points.as_deref().unwrap_or_default();
+    let mut keys: Vec<&str> = points.iter().map(|p| p.key.as_str()).collect();
+    keys.sort_unstable();
+    if keys.windows(2).any(|w| w[0] == w[1]) {
+        say("a design point's key appears twice");
+    }
+    if points.iter().any(|p| p.value.is_nan() || p.value < 0.0) {
+        say("a design point is 0 or more");
+    }
+    if points.iter().any(|p| matches!(p.unit, PointUnit::Rate(u) if u != r.unit)) {
+        say("a design point in a rate's unit is in the line's own");
+    }
+    if points.iter().any(|p| p.year.is_some() && p.unit.year().is_some()) {
+        say("a design point's year is in its unit or beside it, not both");
+    }
     problems
 }
 
@@ -306,6 +321,15 @@ pub fn inference_uses(pack: &Pack) -> Vec<InferenceUse<'_>> {
         let blocks = r.blocks.iter().flatten().map(|b| (format!("revenue/{}/from {}", r.node, b.from), b.value, &b.source));
         let one = r.value.map(|v| (format!("revenue/{}", r.node), v, &r.source));
         out.extend(keyed.chain(blocks).chain(one).map(|(location, v, source)| InferenceUse { location, value: Some(v), unit, source }));
+    }
+    // A design point carries its own tier, so it is listed whatever its line's.
+    for r in &pack.revenues {
+        out.extend(r.design_points.iter().flatten().filter(|p| p.tier == Tier::Inference).map(|p| InferenceUse {
+            location: format!("revenue/{}/point {}", r.node, p.key),
+            value: Some(p.value),
+            unit: "point",
+            source: &p.source,
+        }));
     }
     for v in pack.values.iter().filter(|v| v.tier == Tier::Inference) {
         let unit = "money";

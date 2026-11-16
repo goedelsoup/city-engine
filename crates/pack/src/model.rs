@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::tier::Tier;
-use crate::units::{MoneyUnit, RevenueUnit, Unit};
+use crate::units::{MoneyUnit, PointUnit, RevenueUnit, Unit};
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -262,6 +262,9 @@ pub struct Revenue {
     pub unit: RevenueUnit,
     #[serde(default)]
     pub year_note: Option<String>,
+    /// The design points the source prints beside the rate, where the corpus exports them.
+    #[serde(default)]
+    pub design_points: Option<Vec<DesignPoint>>,
     pub tier: Tier,
     pub source: Source,
     pub scope: Source,
@@ -273,6 +276,29 @@ impl Revenue {
     pub fn get(&self, key: &str) -> Option<f64> {
         self.by_key.as_ref()?.iter().find(|k| k.key == key).map(|k| k.value)
     }
+
+    /// The design point `key` names, if the line carries one.
+    pub fn point(&self, key: &str) -> Option<&DesignPoint> {
+        self.design_points.as_ref()?.iter().find(|p| p.key == key)
+    }
+}
+
+/// A figure a rate's source prints beside the rate and the rate was set against or is held
+/// beside: a part of the rate by purpose, a portion of it earmarked, a cap on it, the use a
+/// typical account is billed, a share of revenue a utility targets or the stock a figure is
+/// spread over. Keyed as the source names it, in the unit the source prints, with the year it
+/// is of where its unit carries none, its own tier and the verbatim text it is read from, which
+/// may sit on another node than the line's.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct DesignPoint {
+    pub key: String,
+    pub value: f64,
+    pub unit: PointUnit,
+    #[serde(default)]
+    pub year: Option<String>,
+    pub tier: Tier,
+    pub source: Source,
 }
 
 /// Which part of a charge a revenue line is.

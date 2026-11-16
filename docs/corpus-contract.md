@@ -20,7 +20,14 @@ What the engine expects from a corpus, and what it promises in return.
      a key the source names, or a water rate's usage blocks with their bounds, in the unit the
      source prints (`USD2025/account*month`, `USD2025/CCF`, or `USD/100 USD` for an ad-valorem
      rate, with the year levied as a note), with the rate's basis quoted verbatim as its scope.
-     The engine converts what a rate is per to SI and never its year;
+     The engine converts what a rate is per to SI and never its year. Where the source prints
+     design points beside the rate — a part of the rate by purpose, a portion earmarked, a cap,
+     the use a typical account is billed, a share of revenue targeted, the stock a figure is
+     spread over — the line carries them as `design_points`, each keyed as the source names it,
+     in the unit it prints (the line's own, a listed unit such as `CCF` or `lane-mi`, or dated
+     money such as `USD2025/lane-mi`), with its year where the unit carries none, its own tier
+     and its span, which may sit on another node than the line's. A point is a figure the rate
+     was set against, never a rate; what the engine reads beside one is the engine's step;
    - values, where the corpus has them: what an asset is worth, a market, appraised or taxable
      value or a sale price, as a value or values by a key the source names, in dated money per
      dwelling or per square foot of floor (`USD2024/dwelling`, `USD2024/ft^2`), naming the
