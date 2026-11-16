@@ -19,6 +19,10 @@ description: |
   It also holds the engine-state binary, which reads the baseline and the packs with the same
   loaders and never runs a fixture. [verified] Source: [engine-state](../../catalog/ce-engine-state.md),
   crates/conformance/src/bin/engine-state.rs.
+  From 856023b9 the report's transformer paragraph names the load cycle, the peak draw and
+  DOE's triangle beside the C57.91 constants it already printed, with the reference ambient
+  before the cycle; it changes no outcome, and conformance stays 20 of 39. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at 873df579.
 properties:
   crate: conformance
   source_path: crates/conformance

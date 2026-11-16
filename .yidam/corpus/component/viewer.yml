@@ -116,6 +116,9 @@ description: |
   residents highly annoyed by Guski 2017's curve, the dwellings it comes to, the shares at the
   quietest and the loudest home and the node the curve is read from. [verified] Source: [the
   viewer](../../catalog/ce-viewer.md) at 8a40ba37.
+  From 856023b9 the link panel's transformer line names the cycle, the load as steady or at its
+  peak hour, and the aging rate as F_AA or F_EQA, so a day run by hour is told from a steady one.
+  [verified] Source: [the viewer](../../catalog/ce-viewer.md) at 856023b9.
 
 properties:
   crate: viewer

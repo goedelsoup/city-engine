@@ -1,5 +1,5 @@
 class: component
-label: sim-core::transformer — IEEE C57.91's insulation aging at a steady load
+label: sim-core::transformer — IEEE C57.91's insulation aging at a steady load or over a day
 description: |
   Thermal holds a distribution transformer's ambient temperature, its rated top-oil and
   hottest-spot rises and the exponents n and m, and gives the winding hottest-spot temperature at
@@ -31,6 +31,23 @@ description: |
   run at 0.85 as founded and the 16 on streets meeting a gate carry nothing. [verified] Source:
   [the game crate](../../catalog/ce-game.md) and [the transformer aging
   probe](../../catalog/ce-transformer-aging-probe.md) at 9205b4d8.
+  From 856023b9 Thermal also gives the day: top_oil_ultimate and hot_spot_ultimate give each
+  rise's ultimate value at a load K, and day takes 24 hourly loads, R, the oil and winding time
+  constants and a step, runs each rise toward its ultimate value exponentially by C57.91's
+  Clause 7 over a periodic 24 hours, repeated until the top-oil rise returns to within a
+  hundredth of a degree of where it began or a thousand days pass, and returns the hottest-spot
+  temperature at every step; Aging::equivalent gives F_EQA, the mean of F_AA over those
+  temperatures. The rated oil time constant is used unscaled, where C57.91 corrects it by the
+  initial and ultimate rises (see [the load cycle](../engine-choice/transformer-load-cycle.yml)).
+  Its test holds that a steady day equals the closed form, that a day peaking at rated load
+  stays under 110 °C and ages below 1, and that a lower winding constant settles the hottest
+  spot sooner. [verified] Source: crates/sim-core/src/transformer.rs and
+  [sim-core](../../catalog/ce-sim-core.md) at 856023b9. The game runs the day at a 60-second
+  step from each block's trip ends by hour under the cycle by hour, and still the closed form
+  under the steady one; the starter city's 24 served units peaking at 0.85 then reach 79.0 to
+  87.1 °C and F_EQA 0.007 to 0.013. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) and [the transformer cycle
+  probe](../../catalog/ce-transformer-cycle-probe.md) at 856023b9.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/transformer.rs

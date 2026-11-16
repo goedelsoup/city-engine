@@ -333,6 +333,23 @@ description: |
   it and [the noise annoyance probe](../../catalog/ce-noise-annoyance-probe.md) gives 23.36% as
   founded and 19.63% with every street at 30 km/h. Nothing in play reads it. [verified] Source:
   [the game crate](../../catalog/ce-game.md) at 8a40ba37.
+  From 856023b9 the transformers run a day. trip_ends_by_hour gives each block's weekday vehicle
+  trip ends by hour, summed from the units' hourly profiles, and Basis keeps them as founded;
+  PowerDefaults carries the binding's cycle, peak draw, DOE's triangle, per-unit load range and
+  measured peak mode beside the C57.91 sets, and each Transformer carries its oil time constant,
+  drawn uniformly over the pack's observed range on a seed of its own, and the day's shape. Under
+  [the steady cycle](../engine-choice/transformer-load-cycle.yml), the game's, each unit's load
+  is its peak scaled by its trip ends now against those as founded and its aging F_AA, as
+  before; under the cycle by hour its load each hour is the peak scaled by that hour's trip ends
+  against the busiest founding hour, sim-core runs the day at a 60-second step and its aging is
+  F_EQA. The peak is 0.85 for every unit, or drawn from DOE's triangle by its inverse
+  distribution function on a third seed under [the peak
+  draw](../engine-choice/transformer-peak-load-draw.yml) doe-triangle. life_years divides the
+  normal life by the aging factor, so the viewer and the probes read either cycle alike. Its
+  tests hold that a unit's day follows its block's trip ends by hour, peaks at its busiest hour,
+  ages less than the same peak held steady, and draws its peak inside the triangle. [verified]
+  Source: [the game crate](../../catalog/ce-game.md) and [the transformer cycle
+  probe](../../catalog/ce-transformer-cycle-probe.md) at 856023b9.
 
 properties:
   crate: game

@@ -998,3 +998,18 @@ is read by binding::game_road_noise_annoyance, refused once the pack exports an 
 high-noise-annoyance, through game::NoiseExposureDefaults::load. check-spans holds 22 unexported
 spans in the file; the quote check now reads a minus with a space before its digits, as the node
 writes the curve's second coefficient.
+
+At 856023b9 the file gains six transformer entries and revises transformer-load-per-unit, whose
+gap now says the node leaves which units carry which peak open and names the three entries read
+around it, and whose rationale says 0.85 is read as a peak under the cycle. transformer-load-cycle
+is "steady" (gap absent; alternative "trip-ends-by-hour"), its rationale that the city's trip
+ends by hour are the one daily shape the engine has and that the rated oil time constant is used
+unscaled; transformer-peak-load-draw is "median" (gap selection; alternative "doe-triangle");
+transformer-oil-time-constant-draw is "uniform" (gap selection). Three are read around the pack
+from load-condition/distribution-transformer-peak-load.yml, gap unexported, each with its verbatim
+span: transformer-initial-peak-load-triangle [50, 75, 130] in %, tier inference, the span the
+2024 rule's sentence through the node's inference that the two descriptions "differ by only a
+couple of points"; transformer-per-unit-load-range [0.27, 0.32] dimensionless, verified; and
+transformer-measured-peak-mode 0.46 dimensionless, verified, Dominion's span. Each is read by
+binding::game_transformers, refused once a C57.91 parameter's source is the node, through
+game::PowerDefaults::load. check-spans holds 25 unexported spans in the file.

@@ -218,3 +218,8 @@ At f5d6edaa, with travel-demand re-pinned at 3f87979, the corpus header moves to
 and the trip distribution paragraph says game trips spread from each end over the others by
 NCHRP 365's gamma gravity model, singly constrained, its friction factor table-14/hbw, b -0.02
 and c -0.002050 per s. Conformance stays 20 of 39, every outcome matching the baseline.
+
+At 873df579 the transformer paragraph names the reference ambient before the load cycle, steady
+or by the block's trip ends by hour, the peak draw, median or from DOE's triangle, and the
+triangle's minimum, apex and maximum, beside the C57.91 constants it printed before. Conformance
+stays 20 of 39, every outcome matching the baseline.

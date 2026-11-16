@@ -107,6 +107,17 @@ description: |
   and refuses them the day the pack exports an effect measuring health-outcome/high-noise-annoyance.yml
   (see [the curve](../engine-choice/road-noise-annoyance-curve.yml)). [verified] Source: [the
   binding crate](../../catalog/ce-binding.md) at 8a40ba37.
+  From 856023b9 game_transformers returns a Transformers struct: the two C57.91 sets, the thermal
+  and aging constants, the loss ratio's and the oil time constant's observed ranges (the latter
+  from Minute to seconds), the winding constant, the load, and from gameplay defaults the cycle
+  (gap absent), the peak draw and the oil time constant's draw (gaps selection), and three
+  values read around the pack from load-condition/distribution-transformer-peak-load.yml, each
+  required to be a gap of kind unexported on that node with its span and tier: DOE's triangle
+  (validated 0 < lo ≤ apex ≤ hi, percent to per unit), its per-unit load range and Dominion's
+  measured peak mode, the tier the highest of the three. It refuses them the day any C57.91
+  parameter's source is that node (see [the
+  triangle](../engine-choice/transformer-initial-peak-load-triangle.yml)). [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md) at 856023b9.
 
 properties:
   crate: binding

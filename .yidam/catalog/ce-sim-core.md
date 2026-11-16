@@ -1139,3 +1139,14 @@ equal at 30 and 40 dB and at 90 and 80, and the odds 3.033 from 60 to 70 dB, its
 and 1 at no change; annoyance_over_a_population_weights_each_level_and_counts_none_where_nothing_is_heard
 holds the weighting with an unheard hundred counting toward the population and not the annoyed,
 and None for no population. The crate's 247 tests pass.
+
+At 856023b9 transformer gives the day beside the steady form. Thermal::top_oil_ultimate and
+hot_spot_ultimate return each rise's ultimate value at a load K; Thermal::day takes 24 hourly
+loads, R, the oil and winding time constants in seconds and a step, runs the top-oil and
+hottest-spot rises toward their ultimate values exponentially, repeats the 24 hours until the
+top-oil rise returns to within 0.01 °C of its start or a thousand days pass, and returns the
+hottest-spot temperature at every step; Aging::equivalent returns F_EQA, the mean of F_AA over
+a slice of temperatures. The test a_day_s_aging_follows_the_hours_through_the_time_constants
+holds that a steady day equals the closed form at every step, that a day peaking at rated load
+with a trough stays under 110 °C and gives F_EQA below 1, and that a shorter winding constant
+reaches a higher hottest spot sooner. The crate's 28 tests pass.
