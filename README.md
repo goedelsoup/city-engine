@@ -555,6 +555,20 @@ the pack's; the meter, the use and one account a dwelling are gameplay defaults.
 in 2025 dollars and the mains' renewal in 2023's, so the two are shown apart and never netted,
 and the charges pay for the whole utility, with no node to say what share renewal may draw.
 Floor for work is not billed, as the pack's volume rate is residential.
+Two figures the rate nodes hold around the pack are read as comparators, at verified, and set
+beside that bill (`--example water-bill-probe`): the billed winter volume, 6.00 CCF a month,
+which Fort Worth reads as indoor use, and the utility's target of 30 percent of water revenue
+taken through its fixed charges. The service charge is 34.0 percent of the game's bill, above
+the target; at the indoor volume alone the bill is 27.43 a month, 329.16 a year, so of a year's
+121.08 CCF some 40.5 percent is water used outside and 32.2 percent of the bill is charged for
+it, the rising blocks pricing outdoor water above indoor. A year of three winter months at 6.00
+CCF and nine at 11.45 bills exactly what the flat year does, both volumes lying in the second
+block where the bill is linear, and only a month over 18 CCF raises it, by 7.50 for one at 20.
+A block of 240 dwellings billed as 240 accounts pays 116.6 thousand a year; the same use pooled
+on one master meter and run through the residential blocks pays 155.5 to 181.1 thousand, a
+third to a half more, by the meter's size, nearly all of it the volume. Which dwellings are
+master-metered, and on what class and meter, is open in the node, so the sizes are swept and the
+game keeps one account a dwelling.
 The city levies civic-infrastructure's fiscal 2025 property tax, 0.6725 dollars per 100, on each
 dwelling's net taxable value from urban-land-markets' pack: Tarrant's 2025 roll's average Fort
 Worth single-family parcel, 233,538 dollars at 2024 prices. That is 1,570.54 a dwelling and
