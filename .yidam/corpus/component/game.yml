@@ -435,6 +435,10 @@ description: |
   speed reads 1.0668 m/s, the 18 m crossing clearing 0.05 s later than at 1.07; and the parameter
   turned to ft refuses by name. [verified] Source: [the game crate](../../catalog/ce-game.md) at
   67ef622e.
+  At fe7a9850 a test sets the component on the two cost lines the gameplay defaults name by node,
+  Fort Worth's renewal and U01's capital as their nodes hold them, and reads the same renewal and
+  build cost as with none; then each the other way and reads the binding's refusal naming the
+  default to re-point. [verified] Source: [the game crate](../../catalog/ce-game.md) at fe7a9850.
 properties:
   crate: game
   source_path: crates/game

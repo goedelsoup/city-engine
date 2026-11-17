@@ -36,6 +36,11 @@ description: |
   and for the component each node holds. [verified] Source: [the draft](../../catalog/oq-ci-main-costs.md)
   at 3267178f.
 
+  **The component asked for exists at 10ed2314.** The cost line carries component and the binding
+  refuses the replacement line the day it carries any part but renewal, so the selection among
+  the four renewal lines stays the engine's and narrows the day the corpus exports the field.
+  The decision stands. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  fe7a9850 and [the draft](../../catalog/oq-ci-main-costs.md) at b8104617.
 properties:
   status: decided
   decided_at: "49916516"

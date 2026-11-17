@@ -190,6 +190,17 @@ description: |
   carry a speed's unit, refusing one with none, "gives {v} with no unit", or in another measure,
   "is in {symbol}". [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
   67ef622e.
+  From fe7a9850 require_component checks a cost line a gameplay default names by node against
+  the part of the life cycle the reader prices, the day the line carries one: game_main_renewal
+  refuses [the replacement cost](../engine-choice/water-main-replacement-cost.yml) as anything
+  but renewal and game_street_build_cost refuses [the build cost](../engine-choice/street-build-cost.yml)
+  as anything but capital, each "is a {component} line; the game prices {part} — name a {part}
+  line for gameplay default {id}". Until the corpus exports the component the lines are read by
+  node alone, as before, and when it exports what each node holds, renewal and capital, nothing
+  the game reads changes. The two HERS readers check nothing: at the pin the corpus holds the
+  2002 resurfacing and reconstruction lines as renewal and the 2016 ones as capital, so no one
+  part is the reader's. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  fe7a9850.
 properties:
   crate: binding
   source_path: crates/binding

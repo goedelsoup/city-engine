@@ -87,3 +87,9 @@ charges carrying to 0.13 to 0.42 of the game's 350 a foot, Fort Worth's bands on
 it, Philadelphia's 2018 distribution rate 1.15 by CPI-U and 1.60 by the NHCCI, the 1982 relays
 carried by nothing, and that every node holds a cost component the engine's schema has no field
 for, pointing at the new main costs draft.
+
+Re-read at b8104617. The status line adds 10ed2314, the cost line's component in the schema and
+the binding refusing a line named by node that carries another part. Item 7 now says the
+engine's cost line carries a field for the component from 10ed2314, empty until the corpus
+exports it, that the binding refuses the replacement line the day it carries any part but
+renewal, and that the main costs draft is ready to carry over.

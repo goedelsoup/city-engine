@@ -26,6 +26,17 @@ description: |
   HERS-ST's to price its street improvements (see [street improvements priced in their cost
   year](street-improvements-priced-in-their-cost-year.yml)). [verified] Source: [the
   pack](../../catalog/pack-civic-infrastructure.md), read at f517fd86.
+  **The line carries its component from 10ed2314.** civic-infrastructure's every lifecycle-cost
+  node holds a cost_component, capital, operation, maintenance, renewal or debt-service, and
+  the line had no field for it, so the part a cost priced left the pack only inside the scope it
+  quotes. The schema now carries it as component, optional until the corpus exports it, and the
+  binding reads it the day it is carried: a line a gameplay default names by node for one part is
+  refused when it carries another (see [the binding](../component/binding.yml) at fe7a9850). The
+  decision widens by one field and bends nowhere: a cost still travels in its own year with its
+  scope, and the component names what the scope is of. The pinned pack carries the field on no
+  line, so the main costs draft asks the corpus to export it and is ready to carry over.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md) at 10ed2314 and [the
+  draft](../../catalog/oq-ci-main-costs.md) at b8104617.
 properties:
   status: decided
   decided_at: 07cdbe3

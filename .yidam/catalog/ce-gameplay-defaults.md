@@ -1125,3 +1125,10 @@ in "1/(km*yr)" on the N(t0) node, spanning Kleiner and Rajani 2004's "at age zer
 gap says the pack exports two sets and none of the fits by material, each rationale that the
 figure is a comparator read by nothing in play and stands until the pack carries the fit as a
 set, when the binding refuses it. check-spans now holds 42 unexported spans in the file.
+
+Re-read at fe7a9850. water-main-replacement-cost's gap now ends that every one of the nine nodes
+holds a cost_component, renewal for Fort Worth's, Philadelphia's and the relays and capital for
+Lubbock's, which the pack leaves out until the corpus exports the cost line's component field;
+its rationale ends that the binding refuses the line the day the pack carries its component as
+anything but renewal, and that among the four renewal lines the selection stays the engine's.
+No value changed; check-spans still holds 42 unexported spans.
