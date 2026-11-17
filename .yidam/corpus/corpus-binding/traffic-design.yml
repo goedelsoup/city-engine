@@ -151,6 +151,23 @@ description: |
   at db3d9c6b. A draft asks for the room and time of the turn, whether a dead end's turn is the
   node's one sweep, and a U-turn kind of its own. [verified] Source:
   [the U-turn at a street's end draft](../../../docs/open-questions/traffic-design-u-turn-at-a-street-end.md).
+  **The foot a second, at 67ef622e.** The pin's omissions file leaves four parameters out for a
+  unit: the MUTCD timing's clearance walking speed and the HCM critical gap's walking speed for
+  "unit 'ft/s' has no engine unit", and the fastest-path coefficients for "unit 'mph, with R in
+  ft' has no engine unit"; the corpus's unit table maps neither mph nor ft/s. [verified] Source:
+  [traffic-design's omissions file](../../catalog/td-engine-pack-omissions.md), read at
+  5d7dac29. The engine's schema carries ft/s from dabc23f0 beside mph, and the binding reads
+  [the clearance speed](../engine-choice/pedestrian-clearance-speed.yml) from the timing's set
+  the day it carries clearance_walking_speed, as it reads
+  [the coefficient](../engine-choice/fastest-path-speed-radius-coefficient.yml) from its set;
+  both wait on the corpus's table, not the engine. [verified] Source:
+  [the schema](../../catalog/ce-engine-pack-schema.md) at dabc23f0 and
+  [the binding crate](../../catalog/ce-binding.md) at 67ef622e.
+  [The ft/s draft](../../../docs/open-questions/traffic-design-fts-export.md) asks for the mapping
+  and where the HCM's 4 ft/s goes, and leaves the coefficients' unit to the bend radius draft.
+  [verified] Source: [the ft/s draft](../../catalog/oq-td-fts-export.md). Nothing in play moves,
+  and conformance holds 20 of 39. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at 67ef622e.
 properties:
   corpus: traffic-design
   pack_commit: 0bd97e7bbd960c2fd257688de43c23005cecd4e8

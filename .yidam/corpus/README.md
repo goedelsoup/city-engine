@@ -20,10 +20,10 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 30v / 0i / 0o | 2v / 0i / 0o | 196 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 31v / 0i / 0o | 2v / 0i / 0o | 206 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 83v / 7i / 0o | 9v / 0i / 0o | 472 |
-| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 52 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 84v / 7i / 0o | 9v / 0i / 0o | 479 |
+| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 7v / 1i / 0o | 3v / 0i / 0o | 56 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 18v / 4i / 0o | 2v / 0i / 0o | 110 |
@@ -53,10 +53,10 @@ Sorted by: kind, then alphabetically.
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
-| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 14v / 5i / 0o | 1v / 0i / 0o | 87 |
+| [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 65v / 9i / 0o | 2v / 0i / 0o | 344 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 50v / 7i / 0o | 3v / 0i / 0o | 230 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 34v / 2i / 0o | 2v / 0i / 0o | 167 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 38v / 2i / 0o | 2v / 0i / 0o | 184 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 32v / 8i / 0o | 1v / 0i / 0o | 152 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 26v / 4i / 0o | 2v / 0i / 0o | 136 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 24v / 3i / 0o | 1v / 0i / 0o | 123 |
@@ -169,7 +169,7 @@ Sorted by: kind, then alphabetically.
 | [development-pace.yml](engine-choice/development-pace.yml) | engine-choice | Development pace: a year's round, at a tenth of the floor supply elasticity's decade | 7 | 8v / 3i / 0o | 4v / 0i / 0o | 64 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays (retired) | 6 | 17v / 10i / 0o | 3v / 0i / 0o | 108 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired) | 5 | 21v / 12i / 0o | 3v / 0i / 0o | 115 |
-| [fastest-path-speed-radius-coefficient.yml](engine-choice/fastest-path-speed-radius-coefficient.yml) | engine-choice | Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack | 6 | 6v / 1i / 0o | 3v / 0i / 0o | 50 |
+| [fastest-path-speed-radius-coefficient.yml](engine-choice/fastest-path-speed-radius-coefficient.yml) | engine-choice | Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack | 6 | 7v / 1i / 0o | 3v / 0i / 0o | 58 |
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
@@ -277,7 +277,7 @@ Sorted by: kind, then alphabetically.
 | [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 44 |
 | [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: SUDAS's 2.5 for a major collector or arterial | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
-| [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s | 4 | 4v / 1i / 0o | 2v / 0i / 0o | 35 |
+| [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 53 |
 | [pedestrian-route-choice.yml](engine-choice/pedestrian-route-choice.yml) | engine-choice | Pedestrian route choice: a shortest way, drawn among those open | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-signal-compliance.yml](engine-choice/pedestrian-signal-compliance.yml) | engine-choice | Pedestrian signal compliance: walkers cross only at crossings, and step off only on WALK | 4 | 2v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 38 |

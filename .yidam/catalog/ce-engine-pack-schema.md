@@ -190,3 +190,9 @@ after in. The loader mirrors it as Unit::Psi with factor 4.4482216152605 / 0.025
 "psi"; the test that every schema unit deserializes covers it, and the conversion tests hold
 1 psi to 6894.757293168362 Pa and 3800 psi through SI and back. The pinned civic-infrastructure
 pack at 9db9476c states no value in it.
+
+At dabc23f0 the unit enum adds ft/s, "a speed in feet a second, as the MUTCD states a pedestrian
+clearance walking speed, converted to m/s (×0.3048)", after psi. The loader mirrors it as
+Unit::FootPerSecond with factor 0.3048 and symbol "ft/s"; the test that every schema unit
+deserializes covers it, and the conversion tests hold 3.5 ft/s to 1.0668 m/s and 15 mph to
+22 ft/s. The pinned traffic-design pack at 0bd97e7b states no value in it.

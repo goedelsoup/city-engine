@@ -1658,3 +1658,12 @@ them", the entry as the string m_r_silty_clay reading 7500, m_r_soft_clay readin
 larger structural number at 500 ESALs a day, m_r_granite refused naming the two carried, and
 the soft clay turned to PerInch refused "/m_r_soft_clay is in 1/in". The crate's tests pass in
 release.
+
+Re-read at 67ef622e. A test,
+the_clearance_speed_is_read_from_the_pack_in_ft_s_the_day_the_timing_carries_it, reads the walk
+and speed as the defaults stand, 7 s and 1.07 m/s; turns the default's unit to None and reads
+"with no unit", to Foot and reads "is in ft;"; pushes a clone of walk_minimum renamed
+clearance_walking_speed, 3.5 in FootPerSecond, into the timing's set and reads "now carries
+clearance_walking_speed" and "delete gameplay default"; removes the default and reads 1.0668 m/s
+within 1e-12, the 18 m crossing taking 0.0505 s longer than at 1.07; and turns the parameter to
+Foot and reads "clearance_walking_speed is in ft;". The crate's 144 tests pass in release.

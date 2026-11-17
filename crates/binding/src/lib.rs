@@ -704,9 +704,11 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
 
 /// When the game's crossings let walkers start, and how fast a crossing's clearance is timed
 /// at: the walk, s, the MUTCD timing's parameter the gameplay default `pedestrian-walk-interval`
-/// names, and the clearance speed, m/s, from `pedestrian-clearance-speed`, the walking speed
-/// node's figure, which the pack gives only in the timing's formulation. That walkers step off
-/// only on WALK is `pedestrian-signal-compliance`, read by [`game_walker_arrivals`].
+/// names, and the clearance speed, m/s: the set's `clearance_walking_speed`, in ft/s or another
+/// speed, the day the pack carries it, and until then the gameplay default
+/// `pedestrian-clearance-speed`, the walking speed node's figure, refused once the set carries
+/// the parameter. That walkers step off only on WALK is `pedestrian-signal-compliance`, read by
+/// [`game_walker_arrivals`].
 pub fn game_walk_signals(pack: &Pack, defaults: &ChoicesFile) -> Result<(f64, f64), String> {
     let model = pack.models.iter().find(|m| m.node == MUTCD_PEDESTRIAN_TIMING_NODE).ok_or("pack has no MUTCD pedestrian signal timing")?;
     let [set] = model.parameter_sets.as_slice() else {
@@ -716,10 +718,32 @@ pub fn game_walk_signals(pack: &Pack, defaults: &ChoicesFile) -> Result<(f64, f6
         name @ ("walk_minimum" | "walk_low_volume") => si(set, name)?,
         other => return Err(format!("pedestrian-walk-interval is {other}; the game walks walk_minimum or walk_low_volume")),
     };
+    // The clearance speed is the MUTCD's 3.5 ft/s, held by the corpus as a parameter in ft/s and
+    // left out of the pack until the corpus maps that unit; the gameplay default quotes it around
+    // the pack and is refused the day the set carries it.
     let id = "pedestrian-clearance-speed";
-    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
-    let speed = c.unit.map_or(v, |u| u.to_si(v));
+    let name = "clearance_walking_speed";
+    let is_speed = |u: Unit| matches!(u, Unit::MetrePerSecond | Unit::KilometrePerHour | Unit::MilePerHour | Unit::FootPerSecond);
+    let speed = match set.get(name) {
+        Some(p) => {
+            if defaults.get(id).is_some() {
+                return Err(format!("the pack's set {} now carries {name}; delete gameplay default {id} and read the pack's", set.id));
+            }
+            if !is_speed(p.unit) {
+                return Err(format!("{}'s {name} is in {}; the clearance speed is a speed", set.id, p.unit.symbol()));
+            }
+            si(set, name)?
+        }
+        None => {
+            let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+            let v = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
+            let unit = c.unit.ok_or_else(|| format!("{id} gives {v} with no unit; the clearance speed is a speed"))?;
+            if !is_speed(unit) {
+                return Err(format!("{id} is in {}; the clearance speed is a speed", unit.symbol()));
+            }
+            unit.to_si(v)
+        }
+    };
     if walk > 0.0 && speed > 0.0 {
         Ok((walk, speed))
     } else {

@@ -40,8 +40,10 @@ vehicles a day where the straight one carries 3823; the question does not turn o
   that each carry only the exponent B.
 - `parameter/fastest-path-speed-radius-coefficient-minus.yml` and `-plus.yml`: A as "3.4614
   mph, with R in ft" and "3.4415 mph, with R in ft", both [verified], neither exported. The
-  engine's schema lists mph from city-engine `6b1e52df`, so a speed in mph can now reach it;
-  a coefficient whose unit carries R's unit still cannot be stated as one unit.
+  engine's schema lists mph from city-engine `6b1e52df`, so a speed in mph can now reach it,
+  and `binding::game_bend_speed` reads a set's coefficient in place of the default the day the
+  set carries one, from `dc75586c`; a coefficient whose unit carries R's unit still cannot be
+  stated as one unit, which is what question 1 asks.
 - `design-parameter/horizontal-curve-radius.yml`: Hu et al.'s 85th-percentile fits over seven
   radii from 200 to 650 m on two-lane secondary highways, "stated to apply only to secondary
   roads in plain areas", and a critical radius of 600 m.

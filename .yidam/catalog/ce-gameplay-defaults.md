@@ -1101,3 +1101,13 @@ schema lacked until city-engine 00053a55", that the value is in psi, the unit th
 takes, and that the day the pack carries the moduli the entry must name one of them in place of
 a figure. gap_kind stays absent and the rationale is unchanged. check-spans still holds 37
 unexported spans in the file.
+
+Re-read at 67ef622e. pedestrian-clearance-speed keeps 1.07 m/s, unexported against
+design-standard/mutcd-pedestrian-walking-speed.yml with its span and tier unchanged. Its gap now
+says the pack at 0bd97e7b exports the timing's walk and buffer intervals and gives v_p in the
+formulation, that the corpus holds the speed as the timing's parameter
+mutcd-pedestrian-signal-timing-clearance-walking-speed, 3.5 ft/s, "which its generator leaves out
+of the pack because its unit table maps no ft/s", that the engine's schema carries ft/s and the
+binding refuses the default the day the set carries clearance_walking_speed, and that 3.5 ft/s is
+1.0668 against the node's 1.07. The rationale and used_by are unchanged. check-spans still holds
+37 unexported spans in the file.

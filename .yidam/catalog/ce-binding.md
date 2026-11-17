@@ -688,3 +688,13 @@ the parameter must be in Psi, refusing "{set}/{name} is in {symbol}; …"; and i
 An entry neither a number nor a string refuses. The pascals convert back by Unit::Psi.from_si
 into Design.mr_psi, as the regression takes log10 of M_R in psi. The z_r, years and growth reads
 are unchanged. Clippy is clean.
+
+Re-read at 67ef622e. game_walk_signals now reads the clearance speed in two ways. If the MUTCD
+timing's set carries clearance_walking_speed it refuses a default beside it, "the pack's set {id}
+now carries clearance_walking_speed; delete gameplay default pedestrian-clearance-speed and read
+the pack's", refuses the parameter unless its unit is MetrePerSecond, KilometrePerHour,
+MilePerHour or FootPerSecond, "{set}'s clearance_walking_speed is in {symbol}; the clearance speed
+is a speed", and reads it by si. Otherwise the default must be a number with a unit, "gives {v}
+with no unit", in one of the same four, "is in {symbol}", converted by to_si. The walk's reading
+and the positivity check are unchanged. Its doc says the pack's parameter is read the day the
+pack carries it and the default is refused then. Clippy is clean.

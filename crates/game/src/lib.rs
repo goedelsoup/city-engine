@@ -7785,6 +7785,46 @@ mod tests {
     }
 
     #[test]
+    fn the_clearance_speed_is_read_from_the_pack_in_ft_s_the_day_the_timing_carries_it() {
+        let root = pack::repo_root().expect("repo root");
+        let (mut td, mut defaults) = traffic_design(&root).expect("defaults");
+        let id = "pedestrian-clearance-speed";
+        let (walk, as_default) = binding::game_walk_signals(&td, &defaults).expect("timing");
+        assert_eq!((walk, as_default), (7.0, 1.07));
+        fn entry<'a>(defaults: &'a mut pack::defaults::ChoicesFile, id: &str) -> &'a mut pack::defaults::Choice {
+            defaults.entries.iter_mut().find(|c| c.id == id).expect("entry")
+        }
+        fn timing(td: &mut pack::Pack) -> &mut pack::model::ParameterSet {
+            let m = td.models.iter_mut().find(|m| m.node == binding::MUTCD_PEDESTRIAN_TIMING_NODE).expect("MUTCD");
+            m.parameter_sets.first_mut().expect("the 11th edition's set")
+        }
+        // A default in no unit, or in one that is not a speed, is refused.
+        entry(&mut defaults, id).unit = None;
+        let e = binding::game_walk_signals(&td, &defaults).expect_err("no unit");
+        assert!(e.contains("with no unit"), "{e}");
+        entry(&mut defaults, id).unit = Some(pack::units::Unit::Foot);
+        let e = binding::game_walk_signals(&td, &defaults).expect_err("a length");
+        assert!(e.contains("is in ft;"), "{e}");
+        entry(&mut defaults, id).unit = Some(pack::units::Unit::MetrePerSecond);
+        // The pack carries the MUTCD's speed as the sibling's generator would name it, in ft/s.
+        let mut p = timing(&mut td).get("walk_minimum").expect("walk_minimum").clone();
+        p.name = "clearance_walking_speed".into();
+        p.value = Some(3.5);
+        p.unit = pack::units::Unit::FootPerSecond;
+        timing(&mut td).parameters.push(p);
+        let e = binding::game_walk_signals(&td, &defaults).expect_err("figure beside the pack's");
+        assert!(e.contains("now carries clearance_walking_speed") && e.contains("delete gameplay default"), "{e}");
+        defaults.entries.retain(|c| c.id != id);
+        let (_, from_pack) = binding::game_walk_signals(&td, &defaults).expect("read from the pack");
+        assert!((from_pack - 1.0668).abs() < 1e-12, "{from_pack}");
+        // The node's "about 1.07 m/s" is 0.3% above the exact figure; an 18 m crossing clears 0.05 s later.
+        assert!((18.0 / from_pack - 18.0 / as_default - 0.0505).abs() < 0.001);
+        timing(&mut td).parameters.iter_mut().find(|p| p.name == "clearance_walking_speed").unwrap().unit = pack::units::Unit::Foot;
+        let e = binding::game_walk_signals(&td, &defaults).expect_err("a length in the pack");
+        assert!(e.contains("clearance_walking_speed is in ft;"), "{e}");
+    }
+
+    #[test]
     fn the_subgrade_modulus_is_read_in_psi_and_picked_from_the_pack_the_day_it_carries_one() {
         let root = pack::repo_root().expect("repo root");
         let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
