@@ -50,5 +50,7 @@ links:
     relationship: governs
     claim_tag: verified
     source: ce-engine-pack-schema
+  - target: units-are-listed-the-day-a-node-needs-them.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

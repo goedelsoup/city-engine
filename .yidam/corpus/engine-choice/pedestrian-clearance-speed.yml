@@ -49,5 +49,7 @@ links:
     source: ce-gameplay-defaults
   - target: pedestrian-walk-interval.yml
     relationship: related-to
+  - target: ../design-decision/units-are-listed-the-day-a-node-needs-them.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

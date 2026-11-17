@@ -111,6 +111,11 @@ description: |
   base](../engine-choice/property-tax-base.yml); the roll's gross area a flat stays open in the
   corpus and is asked for in the refreshed outstanding draft. [verified] Source: the apartment
   tax probe at ab90a5b2 and the draft at 773f4008.
+  **The unit series read as one, at 19fac922.** Of the nine parameters the pin's omissions file
+  leaves out, one is for a unit, the hedonic test-score coefficient's MEAP point, which the
+  engine does not list and no node it reads needs, and eight are open. [verified] Source: [the
+  omissions file](../../catalog/ulm-engine-pack-omissions.md) at 19fac922. By [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) it enters the
+  schema the day a node the engine reads needs it. [verified] Source: the decision.
 properties:
   corpus: urban-land-markets
   pack_commit: adfc721cc76a2eb4b85566d856f6a56468095822

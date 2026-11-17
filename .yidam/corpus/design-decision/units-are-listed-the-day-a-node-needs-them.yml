@@ -1,0 +1,117 @@
+class: design-decision
+label: A unit enters the pack schema the day a node the engine reads needs it, and the omission then waits in the sibling's unit table
+description: |
+  Over four Extraction phases the engine took one decision four times and records it as one
+  here, in the unit-series Synthesis. A sibling's omissions file leaves a parameter out for
+  "unit 'X' has no engine unit" and no other reason, and the engine reads around its pack for
+  that parameter with a gameplay default of the unexported kind, carrying the node, the
+  verbatim span and the tier. The engine's half is then to list the unit in the pack schema's
+  enum with its SI factor, mirrored in the loader, and to have the binding read the pack's
+  value the day the set carries it, refusing the default beside it; the other half, mapping
+  the unit's spelling in the sibling's `UNITS` table and regenerating, is the sibling's, asked
+  in a draft, and nothing is written there. So mph entered at 6b1e52df and
+  [the bend coefficient](../engine-choice/fastest-path-speed-radius-coefficient.yml) is read
+  from its set from dc75586c; the inch at 7f56928c and
+  [the six HERS thicknesses](../engine-choice/pavement-hers-thickness-to-50000-esal.yml) from
+  c06c2a4a; the psi at 00053a55 and
+  [the subgrade modulus](../engine-choice/pavement-subgrade-resilient-modulus-psi.yml) from
+  3a74251f; the foot a second at dabc23f0 and
+  [the clearance speed](../engine-choice/pedestrian-clearance-speed.yml) from 67ef622e.
+  [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md) at dabc23f0, [the
+  binding crate](../../catalog/ce-binding.md) at 67ef622e, [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 7f368e88, [the thickness
+  draft](../../catalog/oq-ci-thickness-export.md) and [the ft/s
+  draft](../../catalog/oq-td-fts-export.md).
+  **The alternatives, each declined.** Converting the figure by hand into a unit the schema
+  already held, and holding it as a plain default, would carry a span in one unit and a value
+  in another, which check-spans holds verbatim against the node; adding the value to the copied
+  pack is ruled out by [packs pinned unedited](packs-pinned-unedited.yml); taking the exact
+  converted figure into play, 1.0668 m/s for 3.5 ft/s or 3,800 psi beside 7,500, was offered
+  at each run's end and declined by the person as no play change, so each default's figure
+  stands until the pack carries the value; and listing a unit before a node the engine reads
+  needs it was declined as widening the contract for nothing, which is why the four phases
+  added one unit each and [the coefficient units](coefficient-units-name-their-measure.yml)
+  added six for 13 of 16 coefficients and no more. [verified] Source: the four engine-choice
+  nodes and the gameplay defaults at 7f368e88. The rule follows from what a unit is in the
+  contract: a spelling the pack's reader converts, not a claim; the claim is the node's value
+  and span, and only the sibling can say which spelling its node means. [inference]
+  **What the six pins say together.** Read at 19fac922 against the schema's 64 units, the six
+  omissions files leave 97 parameters out for a unit: traffic-design 36 of 43 omitted,
+  land-use-activity 45 of 45, travel-demand 6 of 11, urban-land-markets 1 of 9,
+  civic-infrastructure 8 of 9 and urban-environment-health 1 of 1. Ten are for a unit the
+  schema lists and the sibling's table does not map, the series' own: the six inches, the two
+  psi and the two ft/s. Two are for the compound 'mph, with R in ft', which waits on more than a
+  mapping. The other 85 are for units the schema does not list: land-use-activity's 45 rates in
+  "vehicles per 1000 sq. ft. area" and per employee, student or fueling position, which its
+  table's comment leaves out on purpose and [the area-units
+  draft](../../catalog/oq-lua-area-units.md) asks about; the social force set's ten in 'm/s per
+  ped/m²' and its square, [the social force draft](../../catalog/oq-td-social-force-units.md)'s
+  subject; McFadden's six dollar units, held under [no currency units
+  yet](no-currency-units-yet.yml); and 24 no draft asks for and no node the engine reads needs,
+  traffic-design's 22 in passenger-car equivalents, cells, mass, force, 'unstated' and
+  'arbitrary', urban-land-markets' MEAP point and urban-environment-health's km/trip. [verified]
+  Source: [traffic-design's](../../catalog/td-engine-pack-omissions.md),
+  [land-use-activity's](../../catalog/lua-trip-rate-omissions.md),
+  [travel-demand's](../../catalog/tdem-engine-pack-omissions.md),
+  [urban-land-markets'](../../catalog/ulm-engine-pack-omissions.md),
+  [civic-infrastructure's](../../catalog/ci-engine-pack-omissions.md) and
+  [urban-environment-health's](../../catalog/ueh-engine-pack-omissions.md) omissions files, all
+  at 19fac922. So the series' claim, that a unit-only omission is the sibling's to map, holds
+  for ten of the 97 and no more: the 87 others are the engine's question first, whether a node
+  it reads needs the unit, and for 61 of them a draft or a standing decision already holds that
+  question, while the 24 wait on a node needing them, which by this decision is when one enters
+  the schema. The census is a count and not a threshold; it opens nothing, since each of the
+  97 has a draft, a decision, or no reader. [inference]
+  **Nothing in play moved.** The inch run changed 0 of 197 probes, the psi run 1, the first
+  line of the street design probe, and the ft/s run 0; check-spans holds 37 unexported spans,
+  conformance 20 of 39, and the defaults stand at the six thicknesses, 7,500 psi and 1.07 m/s
+  until the siblings map the units and the engine re-pins. [verified] Source: [the street
+  design probe](../../catalog/ce-street-design-probe.md) at 3a74251f, [the conformance
+  report](../../catalog/ce-conformance-report.md) at 67ef622e and the gameplay defaults at
+  7f368e88. The figures are evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: "7f56928c"
+links:
+  - target: ../component/pack.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../contract-term/units.yml
+    relationship: governs
+    claim_tag: verified
+    source: ce-engine-pack-schema
+  - target: coefficient-units-name-their-measure.yml
+    relationship: related-to
+  - target: no-currency-units-yet.yml
+    relationship: related-to
+  - target: area-rates-keep-their-basis.yml
+    relationship: related-to
+  - target: packs-pinned-unedited.yml
+    relationship: related-to
+  - target: budget-comparators-are-read-around-the-pack-and-bind-nothing.yml
+    relationship: related-to
+  - target: ../engine-choice/pavement-hers-thickness-to-50000-esal.yml
+    relationship: related-to
+  - target: ../engine-choice/pavement-hers-thickness-to-150000-esal.yml
+    relationship: related-to
+  - target: ../engine-choice/pavement-hers-thickness-to-500000-esal.yml
+    relationship: related-to
+  - target: ../engine-choice/pavement-hers-thickness-to-2000000-esal.yml
+    relationship: related-to
+  - target: ../engine-choice/pavement-hers-thickness-to-7000000-esal.yml
+    relationship: related-to
+  - target: ../engine-choice/pavement-hers-thickness-over-7000000-esal.yml
+    relationship: related-to
+  - target: ../engine-choice/pavement-subgrade-resilient-modulus-psi.yml
+    relationship: related-to
+  - target: ../engine-choice/pedestrian-clearance-speed.yml
+    relationship: related-to
+  - target: ../engine-choice/fastest-path-speed-radius-coefficient.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

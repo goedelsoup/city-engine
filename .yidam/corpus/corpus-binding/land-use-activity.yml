@@ -210,6 +210,13 @@ description: |
   is of area or length. [verified] Source: [the design measures
   probe](../../catalog/ce-design-measures-probe.md) at 6594e2ce, and the corpus at f4f05c1,
   read and not written.
+  **The unit series read as one, at 19fac922.** The pin's omissions file leaves 45 parameters
+  out, every one for a unit the engine does not list, Clifton's rates in "vehicles per 1000 sq.
+  ft. area" and the ITE rates per employee, student and fueling position, and its table's
+  comment says they are left out on purpose, for an area the rate does not name. [verified]
+  Source: [the omissions file](../../catalog/lua-trip-rate-omissions.md) at 19fac922. By [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml)
+  none enters the schema until a node the engine reads needs it; [the area-units
+  draft](../../catalog/oq-lua-area-units.md) holds the question. [verified] Source: the decision.
 properties:
   corpus: land-use-activity
   pack_commit: f4f05c166a0634ce2c498c65bf36d394911637d1
