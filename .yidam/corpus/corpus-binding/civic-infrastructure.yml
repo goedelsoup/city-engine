@@ -380,6 +380,13 @@ description: |
   10ed2314, [the binding crate](../../catalog/ce-binding.md) at fe7a9850 and [the
   draft](../../catalog/oq-ci-main-costs.md) at b8104617.
 
+  **The water system read as one.** The seventeen gameplay defaults the engine holds on this
+  corpus's water nodes, ten the game plays by and seven comparators read around the pack, are
+  read together in [the water system plays by the engine's own figures and reads the corpus's
+  held ones around the pack as comparators](../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml); of the three water drafts,
+  the design points and the main costs have their engine halves done and are ready to carry
+  over, and the break rates draft waits on the corpus naming where a new main's rate and a target
+  would go. Nothing is written to the sibling. [verified] Source: the decision.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

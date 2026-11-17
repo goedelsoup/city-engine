@@ -13,6 +13,11 @@ description: |
   service charge is 0.1% of the pooled bill on this meter and 14.2% on the 10", beside [the
   utility's 30 percent target](water-fixed-revenue-share.yml). [verified] Source: the probe at
   a0ef8b93.
+  With the water system's sixteen other gameplay defaults it is read as one decision, [the water
+  system plays by the engine's own figures and reads the corpus's held ones around the pack as
+  comparators](../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml), where it is one of the ten the game plays by; the decision
+  sets the seven comparators beside the game's figures and says which water draft would retire
+  what. [verified] Source: the decision.
 properties:
   choice_kind: gameplay-default
   key: water-meter-size
@@ -30,6 +35,8 @@ links:
     claim_tag: verified
     source: ce-gameplay-defaults
   - target: water-fixed-revenue-share.yml
+    relationship: related-to
+  - target: ../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

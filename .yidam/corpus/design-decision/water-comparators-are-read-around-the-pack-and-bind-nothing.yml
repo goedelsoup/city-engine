@@ -1,0 +1,153 @@
+class: design-decision
+label: The water system plays by the engine's own figures and reads the corpus's held ones around the pack as comparators that bind nothing in play
+description: |
+  Over three phases on civic-infrastructure's water nodes, at a0ef8b93, 2ebf428e and 392d5e9a,
+  the engine took one decision three times and records it as one here, in the water-comparators
+  Synthesis. The water system's seventeen gameplay defaults fall three ways. Ten the game plays
+  by: four with no corpus figure behind them, [a main's rate when
+  laid](../engine-choice/water-main-initial-break-rate.yml), [the replacement
+  level](../engine-choice/water-main-replacement-break-rate.yml), [one account a
+  dwelling](../engine-choice/water-accounts-per-dwelling.yml) and [mains new at
+  founding](../engine-choice/water-main-age-at-founding.yml); five selections among what the pack
+  exports, [the restated range](../engine-choice/water-main-break-set.yml) for a and [its uniform
+  draw](../engine-choice/water-main-break-coefficient-draw.yml), [Fort Worth's
+  estimate](../engine-choice/water-main-replacement-cost.yml) at [its 6–8 inch
+  band](../engine-choice/water-main-replacement-cost-key.yml) and [the smallest
+  meter](../engine-choice/water-meter-size.yml); and [the billed
+  average](../engine-choice/water-use-per-account.yml) every account uses, read around the pack
+  from the volume rate's node. Seven are read around the pack at verified as comparators nothing
+  in play reads: from the rate nodes [the billed winter
+  volume](../engine-choice/water-indoor-use-per-account.yml) and [the fixed revenue
+  target](../engine-choice/water-fixed-revenue-share.yml), and from Shamir and Howard's N(t0)
+  and a nodes [cast iron's N0](../engine-choice/water-main-n0-cast-iron-1961-71.yml) and
+  [a](../engine-choice/water-main-a-cast-iron-1961-71.yml), [ductile
+  iron's](../engine-choice/water-main-n0-ductile-iron-1972-77.yml) and
+  [its a](../engine-choice/water-main-a-ductile-iron-1972-77.yml), and [the 0.1 at age
+  zero](../engine-choice/water-main-n0-at-age-zero.yml). Each comparator is an unexported
+  default with the node, the verbatim span and the tier it rests on, held by check-spans; the
+  binding reads each around the pack and refuses it the day the pack carries the figure, as a
+  design point of the rate line or a parameter of a set; a probe sets the game's figure beside
+  it. The game's mains break by the range from 0.02 and are replaced at 1.0 a kilometre a year
+  at Fort Worth's 350 dollars a foot, and its bills charge the average on the smallest meter, and
+  those choices stand. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at fe7a9850, [the binding crate](../../catalog/ce-binding.md) at 2ebf428e and fe7a9850, and
+  [the game crate](../../catalog/ce-game.md) at a0ef8b93.
+  **What the seven say together.** On every comparator the game's city lands on the engine's own
+  side. Every held starting rate, 0.054, 0.064, 0.073 and 0.1, lies above the 0.02 a main is laid
+  at, and every held a, 0.027, 0.037 and 0.046, below the range's 0.05, so a main reaches the
+  level in 26 to 72 years under the game's defaults against 85 to 145 under the fits, and under
+  the pack's one fitted set nothing is replaced in a century; the level, 161 breaks per hundred
+  miles a year, is some fifteen times the 11 the corpus holds as the surveyed utilities' target,
+  and the renewed network's 35.4 sits between Folkman's pooled 14.0 and cast iron's 34.8. The
+  century's renewal, 14.65 million 2023 dollars, is priced at the lowest renewal line the pack
+  exports: Fort Worth's other bands run to 2.6 times it, Philadelphia's 2018 distribution rate
+  1.15 by CPI-U and 1.60 by the NHCCI, and only Lubbock's new-main charges, capital lines, lie
+  below at 0.13 to 0.42. The service charge is 34.0 percent of the game's bill against the 30
+  percent target, and the indoor volume is 59.5 percent of the billed average. [verified] Source:
+  [the water break set probe](../../catalog/ce-water-break-set-probe.md) at a182fbff, [the main
+  cost probe](../../catalog/ce-main-cost-probe.md) at 392d5e9a and [the water bill
+  probe](../../catalog/ce-water-bill-probe.md) at a0ef8b93. The three findings have three causes
+  and not one. The mains' defaults were set for a playable century, a laid rate and a range under
+  which renewal falls due inside the game's hundred years, where the corpus's fits are cohort
+  fits of networks decades old that would leave the starter city's new mains unreplaced; the
+  cost was picked by tier and shape, the one renewal line given a foot by diameter at verified,
+  which happens to be the lowest; and the fixed share sits above the target because every
+  account is billed the average and the average lies low in the rising blocks, whatever the
+  city builds. So the seven agree in sign and not in cause, and none of them is evidence that a
+  water rule is wrong, as [the budget's seven](budget-comparators-are-read-around-the-pack-and-bind-nothing.yml)
+  are not for the budget's: what they ask is that the corpus hold the figures as fields the pack
+  carries, so the engine reads them from it and not around it. [inference] The figures are
+  evidence about the engine, never about cities. [inference]
+  **The alternatives, each declined.** Each phase offered a water rule a comparator could have
+  become, and each was declined for the one reason: it would have been a default beside nothing.
+  Ductile iron's pair as the game's own N0 and a gives every main one life, 74 years, so the
+  forty fall due together within one twenty-year span and need a spread no node gives; a
+  replacement level of 0.25, which brings the renewed network to the pooled 14 per hundred miles
+  for 1.7 times the cost, reads a target that sits in a service-level node the pack has no
+  section for, in a unit the schema does not list, so the engine would be setting its level
+  against a figure it cannot cite from the pack; Fort Worth's inventory average or Philadelphia's
+  rate in place of the 6–8 inch band prices mains of no stated diameter at a mix of diameters, or
+  at a figure whose scope and source the node holds open; the exact indoor volume as the game's
+  use would bill the winter and not the year. Each is recorded on its node. [verified] Source:
+  [water mains renewed at a break level](water-mains-renewed-at-a-break-level.yml), [the water
+  main break set](../engine-choice/water-main-break-set.yml), [the replacement
+  level](../engine-choice/water-main-replacement-break-rate.yml), [the replacement
+  cost](../engine-choice/water-main-replacement-cost.yml) and [the billed
+  average](../engine-choice/water-use-per-account.yml). A figure a node holds is a figure of the
+  network or the utility whose figure it is, and the engine's city is neither; set beside the
+  engine's line it shows the player the distance, and a rule fitted to it would be the engine's
+  invention in the corpus's name. [inference]
+  **What is wired and what waits.** The three water drafts ask for different things and no
+  gathered question would close more than they do. Two had an engine half and have it done:
+  [the rate lines' design points](../../catalog/oq-ci-rate-design-points.md), a field from
+  ca8bf504 the binding refuses the two bill comparators and the billed average against from
+  e6ba169b, and [the main costs](../../catalog/oq-ci-main-costs.md), whose cost component is a
+  field from 10ed2314 the binding reads from fe7a9850; both are ready to carry over. The third,
+  [the main break rates](../../catalog/oq-ci-main-break-rates.md), asks for a new main's rate as a
+  parameter and the fits as sets with the mains' age at the fit year, which the pack's model
+  section carries already, so the binding's refuse_carried_parameter would retire the five break
+  comparators and the laid rate the day the corpus exports them with no engine work; and for a
+  target break rate, for which the engine's schema has neither a service-level section nor a
+  per-hundred-mile unit, and adds neither until the corpus names the place, as [units are listed
+  the day a node needs them](units-are-listed-the-day-a-node-needs-them.yml). So the water
+  system's next move is the corpus's: nothing more is the engine's to do here before a re-pin,
+  and nothing is written to the sibling. [verified] Source: the three drafts at 3e810dea, b8104617
+  and 485a8861, and [the binding crate](../../catalog/ce-binding.md) at fe7a9850.
+properties:
+  status: decided
+  decided_at: a0ef8b93
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: water-mains-renewed-at-a-break-level.yml
+    relationship: related-to
+  - target: water-charged-in-its-rates-year.yml
+    relationship: related-to
+  - target: budget-comparators-are-read-around-the-pack-and-bind-nothing.yml
+    relationship: related-to
+  - target: costs-carry-their-year-and-scope.yml
+    relationship: related-to
+  - target: units-are-listed-the-day-a-node-needs-them.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-initial-break-rate.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-replacement-break-rate.yml
+    relationship: related-to
+  - target: ../engine-choice/water-accounts-per-dwelling.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-age-at-founding.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-break-set.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-break-coefficient-draw.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-replacement-cost.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-replacement-cost-key.yml
+    relationship: related-to
+  - target: ../engine-choice/water-meter-size.yml
+    relationship: related-to
+  - target: ../engine-choice/water-use-per-account.yml
+    relationship: related-to
+  - target: ../engine-choice/water-indoor-use-per-account.yml
+    relationship: related-to
+  - target: ../engine-choice/water-fixed-revenue-share.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-n0-cast-iron-1961-71.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-a-cast-iron-1961-71.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-n0-ductile-iron-1972-77.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-a-ductile-iron-1972-77.yml
+    relationship: related-to
+  - target: ../engine-choice/water-main-n0-at-age-zero.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

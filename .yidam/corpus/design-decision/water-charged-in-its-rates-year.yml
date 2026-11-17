@@ -19,6 +19,10 @@ description: |
   shape in the same 2025 dollars, the indoor bill, the two-level year and a block pooled on one
   meter, and nets none of it against the mains either; the decision covers it as it covers the
   water revenue probe. [verified] Source: the probe at a0ef8b93.
+  The two comparators the water bill probe reads beside the bill are read as one with the mains'
+  in [the water system plays by the engine's own figures and reads the corpus's held ones around
+  the pack as comparators](water-comparators-are-read-around-the-pack-and-bind-nothing.yml): billing the average is the bill's own cause, shared with neither
+  the breaks nor the cost. [inference]
 properties:
   status: decided
   decided_at: 0587bc6f
@@ -31,5 +35,7 @@ links:
     relationship: related-to
     claim_tag: inference
     source: ce-water-revenue-probe
+  - target: water-comparators-are-read-around-the-pack-and-bind-nothing.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of
