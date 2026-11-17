@@ -62,3 +62,12 @@ baseline soils, 7,500 psi silty clay and 3,800 psi soft clay, out of the pack at
 of a psi unit the schema holds from 00053a55, and says the engine reads its entry in psi from
 3a74251f and must name one of the two the day the pack carries them, pointing at the thickness
 draft's ask 2; the rest of the item is unchanged.
+
+Re-read at 25d98fed. The status adds item 5 measured at ded961a6, the truck-factor probe reading
+the pack's eight sets against the game. Item 5 keeps its three sentences and adds the probe's
+reading: heavy vehicles carry 98 to 99.8 percent of the city's ESALs, so a car's factor moves them
+under 1 percent and a SUDAS mix could take NHI's light vehicle; the dwelling mix weighs NHI's
+classes 5 and 9 to 0.519, beside SUDAS Type A's 0.492 and half the default's 1.09, and classes 6
+and 9 to 1.263; "Which factor the heavy vehicle takes is the engine's choice, not the corpus's",
+and what the corpus could add is Table 5F-1.06's class-by-class rows, pointing at the new truck
+mix draft.

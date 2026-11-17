@@ -148,6 +148,7 @@ road-supply-probe
 street-limit-probe
 near-trips-probe
 pavement-load-probe
+truck-factor-probe
 accessibility-vkt-probe
 borrowing-probe
 debt-service-probe

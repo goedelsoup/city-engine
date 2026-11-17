@@ -7,7 +7,8 @@ main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15
 2 effects, 49 cost lines, 3 revenue rates and 3 price indices.
 **Status:** this prompt gathers what is still open, refreshed at city-engine `a0ef8b93`, items 1
 and 3 at `8ba96f4c`, item 1 again at `c06c2a4a`, its engine half done, and item 3's subgrade at
-`3a74251f`, the psi in the schema and the binding ready to pick a modulus from the pack.
+`3a74251f`, the psi in the schema and the binding ready to pick a modulus from the pack, and item 5
+measured at `ded961a6`, the truck-factor probe reading the pack's eight sets against the game.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -73,7 +74,14 @@ claim about infrastructure.
 5. The truck factors come in eight sets and the corpus prefers none
    (`pavement-esal-heavy-factor`). SUDAS's city-street truck mixes give no car's factor, so a
    game with cars and one heavy vehicle cannot take its set whole. The empty truck's factor and
-   the AASHTO load-equivalency equation are held open.
+   the AASHTO load-equivalency equation are held open. At city-engine `ded961a6` the truck-factor
+   probe runs the starter city under every pairing the pack allows: heavy vehicles carry 98 to
+   99.8 percent of its ESALs, so a car's factor moves them under 1 percent and a SUDAS mix could
+   take NHI's light vehicle; the game's dwelling mix, QRFM's single-unit and combination trucks,
+   weighs NHI's classes 5 and 9 to 0.519, beside SUDAS Type A's 0.492 and half the default's
+   1.09, and classes 6 and 9 to 1.263. Which factor the heavy vehicle takes is the engine's
+   choice, not the corpus's; what the corpus could add is Table 5F-1.06's class-by-class rows,
+   asked in [civic-infrastructure-truck-mix.md](civic-infrastructure-truck-mix.md).
 
 ## Water
 

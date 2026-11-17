@@ -334,6 +334,21 @@ description: |
   omissions file](../../catalog/ci-engine-pack-omissions.md) at 19fac922. [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) records the rule
   the inch and psi phases followed, a unit enters the schema the day a node the engine reads
   needs it, and that nothing in play moved. [verified] Source: the decision.
+  **The truck factors read against the pack, at ded961a6.** The pack at the same pin exports eight
+  sets of truck factors under the design-ESAL model and prefers none, the model node holding
+  which set fits a street open; the engine's heavy vehicle takes one by [a gameplay
+  default](../engine-choice/pavement-esal-heavy-factor.yml), and [the truck-factor
+  probe](../../catalog/ce-truck-factor-probe.md) reads the starter city under every pairing the
+  sets allow. Heavy vehicles carry 98.0 to 99.8 percent of its ESALs, so a car's factor moves them
+  by under 1 percent and SUDAS's composites, which give no car's, could be read beside NHI's light
+  vehicle; the factors scale the city's weekday ESALs from 6,530 to 82,614 against 26,901 at the
+  default, and the game's own dwelling mix weighs NHI's classes 5 and 9 to 0.519 beside SUDAS Type
+  A's 0.492, half the default's class 9. [verified] Source: the probe at ded961a6. The default is
+  kept; [the truck mix draft](../../catalog/oq-ci-truck-mix.md) asks for Table 5F-1.06's
+  class-by-class rows, which the SUDAS catalog lists as unread, and [the outstanding
+  prompt](../../catalog/oq-ci-outstanding.md) carries item 5's reading; the pin is unchanged at
+  9db9476c, nothing is written to the sibling. [verified] Source: the draft and the prompt at
+  25d98fed.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

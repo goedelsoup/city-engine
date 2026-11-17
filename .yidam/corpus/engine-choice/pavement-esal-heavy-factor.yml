@@ -22,6 +22,29 @@ description: |
   sudas-2019-iowa-urban-truck-mixes-flexible, composite factors for three urban truck mixes and no
   light vehicle's factor, so the car would need a factor from another set; the entry keeps
   NHI-05-037's class 9. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at ffeec9a4.
+  **Read against every factor the pack exports, at ded961a6.** [The truck-factor
+  probe](../../catalog/ce-truck-factor-probe.md) designs the starter city for its founding ESALs
+  under each pairing of a car's and a heavy vehicle's factor the eight sets allow. Heavy vehicles
+  carry 98.0 to 99.8 percent of the city's weekday ESALs under every pairing, so the car's factor,
+  0.0008 or Fwa's 0.0004, moves the city's by under 1 percent, and SUDAS's mixes, which give no
+  car's, could take NHI's light vehicle beside them; the heavy factor scales the load, weekday
+  ESALs from 6,530 at Pavement Interactive's class 5 to 82,614 at NHI's class 7 against 26,901 at
+  class 9, and the median structural number from 2.395 to 3.643 against 3.029, the median HERS
+  floor above it in every pairing. [verified] Source: the probe at ded961a6. The game's heavy
+  vehicle is QRFM's single-unit and combination trucks at a dwelling, 72.3 percent single-unit,
+  and ITE's land-use-130 share, which names no class; weighed by the dwelling's mix NHI's classes
+  5 and 9 give 0.519 and Pavement Interactive's 0.521, beside SUDAS Type A's 0.492, three
+  readings within 6 percent and half this entry's 1.09, while class 6 for the single unit gives
+  1.263. [verified] Source: the same. The entry's reading of a 12 m heavy vehicle as class 9 is
+  therefore the heavier of the readings the pack allows, class 5 or Type A the lighter, and the
+  choice between them is the engine's, not a figure the corpus prefers. [inference] A smaller
+  factor designs a thinner street, and the thinner street loses serviceability faster under load
+  beyond its design: with the heavy share times 1.5 the mean after 15 years is 1.4688 at class 9
+  and 0.3285 at class 5. [verified] Source: the probe at ded961a6. The entry is kept at this
+  commit; [the truck mix draft](../../catalog/oq-ci-truck-mix.md) asks the corpus for Table
+  5F-1.06's class-by-class rows, which would let a known mix be composed at SUDAS's stated SN and
+  serviceability, and nothing in play turns on the answer. [verified] Source: the draft at
+  25d98fed.
 properties:
   choice_kind: gameplay-default
   key: pavement-esal-heavy-factor
