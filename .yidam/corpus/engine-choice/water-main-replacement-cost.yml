@@ -8,7 +8,19 @@ description: |
   source" stated. [verified] Source: [civic-infrastructure's
   pack](../../catalog/pack-civic-infrastructure.md), re-read at 49916516. Fort Worth's label
   names cast iron main replacement, and its inclusions are not stated, so the game prices a
-  main of no material at a cast iron main's estimate. [inference]
+  main of no material at a cast iron main's estimate. [inference]  **Read beside every exported line at 392d5e9a.** The main cost probe prices the century's
+  renewal, 85 replacements relaying 12.76 km, at all nine lines: Lubbock's 2022 new-main charges
+  carry into 2023 at 0.13 to 0.42 of this line's 350 a foot, Fort Worth's own bands run one to
+  2.57 times it and the inventory average its scope quotes is 1.09, Philadelphia's 2018
+  distribution rate carries to 1.15 by CPI-U and 1.60 by the NHCCI, and Walski's 1982 relays are
+  carried by nothing, as no held series prints 1982; carried by CPI-U the renewal lines a series
+  reaches lie within 15 percent of one another and this one at the low end. [verified] Source:
+  [the main cost probe](../../catalog/ce-main-cost-probe.md) at 392d5e9a. Every one of the nine
+  nodes holds a cost component, renewal or capital, and the engine's cost line has no field for
+  it, so this selection stands in for a field the corpus already fills as much as for a choice
+  the corpus has not made. [verified] Source: [the draft](../../catalog/oq-ci-main-costs.md) at
+  3267178f. The line stands.
+
 properties:
   choice_kind: gameplay-default
   key: water-main-replacement-cost
@@ -25,5 +37,10 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: water-main-replacement-cost-key.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-binding
+
   - target: ../engine-choice.ont.yml
     relationship: instance-of
