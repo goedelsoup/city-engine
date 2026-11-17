@@ -56,3 +56,8 @@ constant should be held. Its new evidence is the `transformer-cycle-probe` examp
 at the same 0.85 peak the day ages the 24 served units about 24 times slower than the steady
 load, 0.0099 against 0.2389 units a year, as a steady 0.52 would; drawn from DOE's triangle the
 steady city loses 0.6369; at the measured mode of 0.46 it loses 0.0061 steady and 0.0016 cycled.
+
+Re-read at 485a8861. Unchanged; its question 5, N(t0) as a parameter with the fits held as sets
+by material and vintage and the fits' own a beside the range, is restated with the water break
+set probe's evidence in [the main break rates draft](oq-ci-main-break-rates.md), which the index
+row now points at.

@@ -1667,3 +1667,13 @@ clearance_walking_speed, 3.5 in FootPerSecond, into the timing's set and reads "
 clearance_walking_speed" and "delete gameplay default"; removes the default and reads 1.0668 m/s
 within 1e-12, the 18 m crossing taking 0.0505 s longer than at 1.07; and turns the parameter to
 Foot and reads "clearance_walking_speed is in ft;". The crate's 144 tests pass in release.
+
+Re-read at 2ebf428e and a182fbff. MainBreakFitDefaults wraps binding::MainBreakFits and loads it
+from gameplay-defaults.toml and civic-infrastructure's pack; nothing in play reads it. Its test
+reads (0.073, 0.046), (0.064, 0.037), 0.1 at Verified; checks every held N0 above the game's
+initial and every held a below the range's low end; turns the cast iron's a to PerKilometreYear
+and reads "must be in 1/yr"; pushes a clone of Kleiner and Rajani's n_t0 re-sourced to the N(t0)
+node at 0.073 and reads "now carries n_t0" and "delete gameplay default
+water-main-n0-cast-iron-1961-71"; and reads no refusal at 0.116 or at 0.073 in PerYear. The
+crate's 145 tests pass in release. The water-break-set-probe example is listed in the probes'
+run-list after water-break-probe; see [the probe](ce-water-break-set-probe.md).

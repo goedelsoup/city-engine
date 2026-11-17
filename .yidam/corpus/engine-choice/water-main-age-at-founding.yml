@@ -10,6 +10,12 @@ description: |
   [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md). It matches every
   street's pavement being built new; a starter city of new streets has no older mains to
   inherit. [verified] Source: the entry's rationale.
+  **Read against the held fits at a182fbff.** The fits by material are fitted from a year when
+  the mains were 1 to 11 and 0 to 4 years old, so a fit's N0 is the rate at that age and not at
+  laying, and the probe lays the mains at it new, as the game lays its own at 0.02; the age the
+  entry gives stays 0. [verified] Source: [the water break set probe](../../catalog/ce-water-break-set-probe.md) at a182fbff. The draft asks for the mains' age at each fit year, which is what
+  would let the engine place a fit in a main's life. [verified] Source: [the
+  draft](../../catalog/oq-ci-main-break-rates.md) at 485a8861.
 properties:
   choice_kind: gameplay-default
   key: water-main-age-at-founding

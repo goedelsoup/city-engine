@@ -18,6 +18,18 @@ description: |
   not new pipe's, and the game reads [the restated range](water-main-break-set.yml), which gives
   no rate when laid; the entry keeps 0.02. [verified] Source: [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
   ffeec9a4.
+  **Read against the held fits at a182fbff.** The fits by material the N(t0) node holds and the
+  pack leaves out are read around the pack as comparators, [cast iron's 0.073](water-main-n0-cast-iron-1961-71.yml),
+  [ductile iron's 0.064](water-main-n0-ductile-iron-1972-77.yml) and [the 0.1 at age zero](water-main-n0-at-age-zero.yml),
+  and every one of them and the 2002 set's 0.054 lies above 0.02. Laid at 0.064 and 0.073 with the
+  fits' own a the mains live 74.3 and 56.9 years against 26.1 to 71.9 here, and the network costs
+  11.48 thousand 2023 dollars a kilometre a year to renew against 24.10; laid at 0.1 under the
+  range they live 15.4 to 42.3 years and cost 45.40. [verified] Source: [the water break set probe](../../catalog/ce-water-break-set-probe.md) at a182fbff.
+  The rate and [the level](water-main-replacement-break-rate.yml) are read together, since the
+  level fixes a main's life only through the rate it starts from and its a; a higher start with
+  the same level is a shorter life, and a lower a with the same start a longer one. [inference]
+  The entry keeps 0.02; a new draft asks the corpus for a new main's rate as a parameter so it can
+  be refused. [verified] Source: [the draft](../../catalog/oq-ci-main-break-rates.md) at 485a8861.
 properties:
   choice_kind: gameplay-default
   key: water-main-initial-break-rate
