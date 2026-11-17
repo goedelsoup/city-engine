@@ -54,6 +54,8 @@ pub const ARSW_NODE: &str = "model/ahlfeldt-redding-sturm-wolf-quantitative-city
 pub const PRO_FORMA_NODE: &str = "model/residual-land-value-pro-forma.yml";
 pub const C57_91_NODE: &str = "model/ieee-c57-91-insulation-aging-acceleration.yml";
 pub const SHAMIR_HOWARD_NODE: &str = "model/shamir-howard-exponential-break-model.yml";
+pub const SHAMIR_HOWARD_N_T0_NODE: &str = "parameter/shamir-howard-exponential-break-model-n-t0.yml";
+pub const SHAMIR_HOWARD_A_NODE: &str = "parameter/shamir-howard-exponential-break-model-a.yml";
 pub const START_TIME_NODE: &str = "model/nts-2025-weekday-start-time-distribution.yml";
 pub const ITE_TIME_OF_DAY_NODE: &str = "model/ite-2022-weekday-vehicle-time-of-day.yml";
 pub const CLIFTON_URBAN_CONTEXT_NODE: &str = "model/clifton-2015-urban-context-adjustment.yml";
@@ -1770,6 +1772,71 @@ pub fn game_water_mains(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, 
         return Err(format!("{id} must not be negative: {age}"));
     }
     Ok((set.id.clone(), initial, (lo, hi), age))
+}
+
+/// The fits of Shamir and Howard's model that civic-infrastructure holds and its pack leaves out,
+/// read around the pack as comparators for the mains the game lays ([`game_water_mains`]): Kleiner,
+/// McDonald and Rajani 2003's initial breakage rate N0 and ageing coefficient for Ottawa's cast
+/// iron laid 1961–71, fitted from 1972, and its ductile iron laid 1972–77, fitted from 1976, each
+/// a rate a kilometre a year with a coefficient a year, and the rate at age zero Kleiner and
+/// Rajani 2004 assume for an illustration (gameplay defaults `water-main-n0-cast-iron-1961-71`,
+/// `water-main-a-cast-iron-1961-71`, `water-main-n0-ductile-iron-1972-77`,
+/// `water-main-a-ductile-iron-1972-77` and `water-main-n0-at-age-zero`, read around the pack from
+/// [`SHAMIR_HOWARD_N_T0_NODE`] and [`SHAMIR_HOWARD_A_NODE`]), and the weakest of their tiers. Read
+/// by nothing in play. Each default is refused the day a set of the model carries its figure from
+/// its node, when the probe reads the set.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MainBreakFits {
+    /// N0 a kilometre a year and a a year for the cast iron of 1961–71.
+    pub cast_iron: (f64, f64),
+    /// N0 a kilometre a year and a a year for the ductile iron of 1972–77.
+    pub ductile_iron: (f64, f64),
+    /// The rate a kilometre a year assumed at age zero.
+    pub age_zero: f64,
+    pub tier: Tier,
+}
+
+/// Reads [`MainBreakFits`] from `defaults` and civic-infrastructure's pack.
+pub fn game_main_break_fits(civic: &Pack, defaults: &ChoicesFile) -> Result<MainBreakFits, String> {
+    let model = civic.models.iter().find(|m| m.node == SHAMIR_HOWARD_NODE).ok_or("pack has no Shamir and Howard break model")?;
+    let mut tier = Tier::Verified;
+    let mut read = |id: &str, node: &str, unit: Unit, as_: &str| -> Result<f64, String> {
+        let (c, t) = read_around(civic, defaults, id, node, unit, as_)?;
+        let v = c.as_f64().filter(|v| *v > 0.0).ok_or_else(|| format!("{id} must be above nothing"))?;
+        refuse_carried_parameter(model, id, node, v, unit)?;
+        tier = tier.max(t);
+        Ok(v)
+    };
+    let (n0, a) = (Unit::PerKilometreYear, Unit::PerYear);
+    let cast_iron = (
+        read("water-main-n0-cast-iron-1961-71", SHAMIR_HOWARD_N_T0_NODE, n0, "breaks a kilometre a year")?,
+        read("water-main-a-cast-iron-1961-71", SHAMIR_HOWARD_A_NODE, a, "1/yr")?,
+    );
+    let ductile_iron = (
+        read("water-main-n0-ductile-iron-1972-77", SHAMIR_HOWARD_N_T0_NODE, n0, "breaks a kilometre a year")?,
+        read("water-main-a-ductile-iron-1972-77", SHAMIR_HOWARD_A_NODE, a, "1/yr")?,
+    );
+    let age_zero = read("water-main-n0-at-age-zero", SHAMIR_HOWARD_N_T0_NODE, n0, "breaks a kilometre a year")?;
+    Ok(MainBreakFits { cast_iron, ductile_iron, age_zero, tier })
+}
+
+/// Refuses gameplay default `id`, read around `model` from `node`, if a set of the model carries a
+/// parameter read from that node with the default's `value` in its `unit`: the pack then carries
+/// the figure the default stood in for, so the default is deleted and the set read.
+fn refuse_carried_parameter(model: &pack::model::Model, id: &str, node: &str, value: f64, unit: Unit) -> Result<(), String> {
+    for set in &model.parameter_sets {
+        for p in &set.parameters {
+            if p.source.node == node && p.unit == unit && p.value.is_some_and(|v| (v - value).abs() <= 1e-12) {
+                return Err(format!(
+                    "the pack's set {} now carries {} from {node}, {value} {}; delete gameplay default {id} and read the set",
+                    set.id,
+                    p.name,
+                    unit.symbol()
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// How the game renews its water mains, with the cost's price year: a main is replaced when its

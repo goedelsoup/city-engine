@@ -748,6 +748,25 @@ impl WaterDefaults {
     }
 }
 
+/// The held fits of Shamir and Howard's model, read around civic-infrastructure's pack as
+/// comparators for [`WaterDefaults`] (gameplay defaults `water-main-n0-cast-iron-1961-71`,
+/// `water-main-a-cast-iron-1961-71`, `water-main-n0-ductile-iron-1972-77`,
+/// `water-main-a-ductile-iron-1972-77` and `water-main-n0-at-age-zero`,
+/// [`binding::MainBreakFits`]). Read by nothing in play.
+#[derive(Debug, Clone)]
+pub struct MainBreakFitDefaults {
+    pub fits: binding::MainBreakFits,
+}
+
+impl MainBreakFitDefaults {
+    /// Reads them from gameplay-defaults.toml and civic-infrastructure's pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (_, defaults) = traffic_design(root)?;
+        let ci = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+        Ok(MainBreakFitDefaults { fits: binding::game_main_break_fits(&ci, &defaults)? })
+    }
+}
+
 /// A water main under one block of street, both its links, one each way.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Main {
@@ -7955,6 +7974,45 @@ mod tests {
         assert!((c.tariff.monthly_bill(c.used) - bill).abs() < 1e-9);
         let dwellings: f64 = g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
         assert!((g.water_charges(&c) - dwellings * 12.0 * bill).abs() < 1e-6);
+    }
+
+    #[test]
+    fn the_held_break_fits_are_read_around_the_pack_and_refused_the_day_a_set_carries_one() {
+        let root = pack::repo_root().expect("repo root");
+        let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
+        let (_, defaults) = traffic_design(&root).expect("defaults");
+        let f = binding::game_main_break_fits(&ci, &defaults).expect("fits");
+        assert_eq!(f.cast_iron, (0.073, 0.046));
+        assert_eq!(f.ductile_iron, (0.064, 0.037));
+        assert_eq!((f.age_zero, f.tier), (0.1, pack::Tier::Verified));
+        // Every held fit starts above the game's 0.02 and grows slower than the range's low end.
+        let w = WaterDefaults::load(&root).expect("water");
+        assert!(w.initial < f.ductile_iron.0 && f.ductile_iron.0 < f.cast_iron.0 && f.cast_iron.0 < f.age_zero);
+        assert!(f.ductile_iron.1 < f.cast_iron.1 && f.cast_iron.1 < w.a.0, "{:?} {:?}", f.cast_iron, w.a);
+        // The default must be in the node's unit.
+        let mut d = defaults.clone();
+        d.entries.iter_mut().find(|c| c.id == "water-main-a-cast-iron-1961-71").unwrap().unit = Some(pack::units::Unit::PerKilometreYear);
+        let e = binding::game_main_break_fits(&ci, &d).expect_err("a rate, not a coefficient");
+        assert!(e.contains("water-main-a-cast-iron-1961-71 must be in 1/yr"), "{e}");
+        // The pack carries the cast iron's N0 in Kleiner and Rajani's set, read from the N(t0) node.
+        let carry = |ci: &mut pack::Pack, value: f64, unit: pack::units::Unit| {
+            let m = ci.models.iter_mut().find(|m| m.node == binding::SHAMIR_HOWARD_NODE).expect("model");
+            let set = m.parameter_sets.iter_mut().find(|s| s.get("n_t0").is_some()).expect("Kleiner and Rajani's set");
+            set.parameters.retain(|p| p.source.node != binding::SHAMIR_HOWARD_N_T0_NODE);
+            let mut p = set.get("n_t0").unwrap().clone();
+            p.value = Some(value);
+            p.unit = unit;
+            p.source.node = binding::SHAMIR_HOWARD_N_T0_NODE.into();
+            set.parameters.push(p);
+        };
+        carry(&mut ci, 0.073, pack::units::Unit::PerKilometreYear);
+        let e = binding::game_main_break_fits(&ci, &defaults).expect_err("the figure beside the pack's");
+        assert!(e.contains("now carries n_t0") && e.contains("delete gameplay default water-main-n0-cast-iron-1961-71"), "{e}");
+        // A set carrying another figure from the node, or this one in another unit, refuses nothing.
+        carry(&mut ci, 0.116, pack::units::Unit::PerKilometreYear);
+        binding::game_main_break_fits(&ci, &defaults).expect("another fit");
+        carry(&mut ci, 0.073, pack::units::Unit::PerYear);
+        binding::game_main_break_fits(&ci, &defaults).expect("another unit");
     }
 
     #[test]

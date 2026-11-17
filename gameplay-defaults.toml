@@ -1155,6 +1155,76 @@ rationale = "Every main is laid new when the city is founded, as every street's 
 used_by = "binding::game_water_mains, through game::WaterDefaults::load; game::Game::mains ages the mains."
 
 [[entry]]
+id = "water-main-n0-cast-iron-1961-71"
+not_a_corpus_claim = true
+value = 0.073
+unit = "1/(km*yr)"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/shamir-howard-exponential-break-model-n-t0.yml"
+span = "Figs. 1, 5, 6) [verified]: | Group | Material | Vintage | km | Fit from | N0 | Ageing | |---|---|---|---|---|---|---| | 1a, no retrofit | cast iron | 1961–71 | 280 | 1972 | 0.073 | 0.046 |"
+tier = "verified"
+gap = "civic-infrastructure's Shamir and Howard model exports two sets at 9db9476, the restated range for a and Kleiner and Rajani's 2002 network fit, and none of the fits by material its N(t0) node holds; the node holds Kleiner, McDonald and Rajani 2003's initial breakage rate N0 for Ottawa's cast iron laid 1961 to 1971, fitted from 1972 when the mains were 1 to 11 years old, at verified, with the unit, breaks a kilometre a year, the node's inference, and holds N(t0) for a given material and age cohort open, so no fit is exported."
+rationale = "The initial breakage rate N0 of Kleiner, McDonald and Rajani 2003's fit for Ottawa's cast iron laid 1961 to 1971, 280 km, fitted from 1972, in breaks a kilometre a year, at the node's tier: a comparator, read by nothing in play. The game lays every main at 0.02 breaks a kilometre a year with a drawn over the restated range (water-main-initial-break-rate, water-main-break-set); the water break set probe lays the starter city's mains at this fit's pair beside them, so a player can see what a held fit's starting rate and growth do to the city's breaks, lives and renewal against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the fit as a set of the model, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_main_break_fits, through game::MainBreakFitDefaults::load; the water break set probe prints it."
+
+[[entry]]
+id = "water-main-a-cast-iron-1961-71"
+not_a_corpus_claim = true
+value = 0.046
+unit = "1/yr"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/shamir-howard-exponential-break-model-a.yml"
+span = "The text reads 0.046 and 0.037 as \"about 4.6%\" and \"about 3.7%\" a year [verified]."
+tier = "verified"
+gap = "civic-infrastructure's Shamir and Howard model exports a only as the restated range of 0.05 to 0.15 a year and Kleiner and Rajani's 2002 network fit of 0.027, and none of the fits by material its a node holds; the node holds Kleiner, McDonald and Rajani 2003's ageing coefficient for Ottawa's cast iron laid 1961 to 1971 at verified, the text reading it as about 4.6% a year, and holds a by material open, so no fit is exported."
+rationale = "The ageing coefficient of Kleiner, McDonald and Rajani 2003's fit for Ottawa's cast iron laid 1961 to 1971, 280 km, fitted from 1972 with freezing index, rain deficit and cathodic protection as covariates, in a year, at the node's tier: a comparator, read by nothing in play. The game lays every main at 0.02 breaks a kilometre a year with a drawn over the restated range (water-main-initial-break-rate, water-main-break-set); the water break set probe lays the starter city's mains at this fit's pair beside them, so a player can see what a held fit's starting rate and growth do to the city's breaks, lives and renewal against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the fit as a set of the model, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_main_break_fits, through game::MainBreakFitDefaults::load; the water break set probe prints it."
+
+[[entry]]
+id = "water-main-n0-ductile-iron-1972-77"
+not_a_corpus_claim = true
+value = 0.064
+unit = "1/(km*yr)"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/shamir-howard-exponential-break-model-n-t0.yml"
+span = "Figs. 1, 5, 6) [verified]: | Group | Material | Vintage | km | Fit from | N0 | Ageing | |---|---|---|---|---|---|---| | 1a, no retrofit | cast iron | 1961–71 | 280 | 1972 | 0.073 | 0.046 | | Crystal Beach, retrofitted | cast iron | 1961–70 | 9 | 1972 | 0.116 | 0.079 | | 2a, no retrofit | ductile iron | 1972–77 | 126 | 1976 | 0.064 | 0.037 |"
+tier = "verified"
+gap = "civic-infrastructure's Shamir and Howard model exports two sets at 9db9476, the restated range for a and Kleiner and Rajani's 2002 network fit, and none of the fits by material its N(t0) node holds; the node holds Kleiner, McDonald and Rajani 2003's initial breakage rate N0 for Ottawa's ductile iron laid 1972 to 1977, fitted from 1976 when the mains were 0 to 4 years old, at verified, with the unit, breaks a kilometre a year, the node's inference, and holds N(t0) for a given material and age cohort open, so no fit is exported."
+rationale = "The initial breakage rate N0 of Kleiner, McDonald and Rajani 2003's fit for Ottawa's ductile iron laid 1972 to 1977, 126 km, fitted from 1976, which the node calls close to new pipe's rate, in breaks a kilometre a year, at the node's tier: a comparator, read by nothing in play. The game lays every main at 0.02 breaks a kilometre a year with a drawn over the restated range (water-main-initial-break-rate, water-main-break-set); the water break set probe lays the starter city's mains at this fit's pair beside them, so a player can see what a held fit's starting rate and growth do to the city's breaks, lives and renewal against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the fit as a set of the model, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_main_break_fits, through game::MainBreakFitDefaults::load; the water break set probe prints it."
+
+[[entry]]
+id = "water-main-a-ductile-iron-1972-77"
+not_a_corpus_claim = true
+value = 0.037
+unit = "1/yr"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/shamir-howard-exponential-break-model-a.yml"
+span = "The text reads 0.046 and 0.037 as \"about 4.6%\" and \"about 3.7%\" a year [verified]."
+tier = "verified"
+gap = "civic-infrastructure's Shamir and Howard model exports a only as the restated range of 0.05 to 0.15 a year and Kleiner and Rajani's 2002 network fit of 0.027, and none of the fits by material its a node holds; the node holds Kleiner, McDonald and Rajani 2003's ageing coefficient for Ottawa's ductile iron laid 1972 to 1977 at verified, the text reading it as about 3.7% a year, and holds a by material open, so no fit is exported."
+rationale = "The ageing coefficient of Kleiner, McDonald and Rajani 2003's fit for Ottawa's ductile iron laid 1972 to 1977, 126 km, fitted from 1976 with the same covariates, in a year, at the node's tier: a comparator, read by nothing in play. The game lays every main at 0.02 breaks a kilometre a year with a drawn over the restated range (water-main-initial-break-rate, water-main-break-set); the water break set probe lays the starter city's mains at this fit's pair beside them, so a player can see what a held fit's starting rate and growth do to the city's breaks, lives and renewal against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the fit as a set of the model, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_main_break_fits, through game::MainBreakFitDefaults::load; the water break set probe prints it."
+
+[[entry]]
+id = "water-main-n0-at-age-zero"
+not_a_corpus_claim = true
+value = 0.1
+unit = "1/(km*yr)"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "parameter/shamir-howard-exponential-break-model-n-t0.yml"
+span = "One is N(t0) = 0.1 \"# / km\" \"at age zero\" in an illustration ([Kleiner and Rajani 2004](../../catalog/wayback-20260409064949-https-nrc-publications-canada-ca-eng.md) p. 31) [verified]."
+tier = "verified"
+gap = "civic-infrastructure's Shamir and Howard model exports no break rate at age zero; its N(t0) node holds the 0.1 breaks a kilometre a year Kleiner and Rajani 2004 assume at age zero for an illustration, at verified, which is assumed and not fitted, and holds N(t0) for a given material and age cohort open, so it is not exported."
+rationale = "The break rate at age zero Kleiner and Rajani 2004 assume for an illustration, which is the one figure the corpus holds for a main when new and which is assumed, not fitted, in breaks a kilometre a year, at the node's tier: a comparator, read by nothing in play. The game lays every main at 0.02 breaks a kilometre a year with a drawn over the restated range (water-main-initial-break-rate, water-main-break-set); the water break set probe lays the starter city's mains at this fit's pair beside them, so a player can see what a held fit's starting rate and growth do to the city's breaks, lives and renewal against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the fit as a set of the model, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_main_break_fits, through game::MainBreakFitDefaults::load; the water break set probe prints it."
+
+[[entry]]
 id = "transformer-load-per-unit"
 not_a_corpus_claim = true
 value = 0.85

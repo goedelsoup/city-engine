@@ -18,6 +18,12 @@ description: |
   From ffeec9a4 the range is the one in the set [the break set](water-main-break-set.yml) names,
   the restated range, beside Kleiner and Rajani's single fitted a; the draw is unchanged.
   [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at ffeec9a4.
+  **Read against the held fits at a182fbff.** Each held fit fixes one a for a cohort, so laid
+  at a fit's pair every main of the starter city lives the same years, 56.9 or 74.3, and the whole
+  network falls due within one twenty-year span; the uniform draw over the range spreads the
+  lives from 26.1 to 71.9 and the renewals over every decade from the third. [verified] Source: [the water break set probe](../../catalog/ce-water-break-set-probe.md) at a182fbff. The draw's
+  spread is what keeps the renewal from arriving all at once, which a fit by material would not
+  give without a spread of its own. [inference]
 properties:
   choice_kind: gameplay-default
   key: water-main-break-coefficient-draw

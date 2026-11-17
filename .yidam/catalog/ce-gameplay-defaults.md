@@ -1111,3 +1111,17 @@ of the pack because its unit table maps no ft/s", that the engine's schema carri
 binding refuses the default the day the set carries clearance_walking_speed, and that 3.5 ft/s is
 1.0668 against the node's 1.07. The rationale and used_by are unchanged. check-spans still holds
 37 unexported spans in the file.
+
+Re-read at 2ebf428e. Five entries follow water-main-age-at-founding, each not_a_corpus_claim,
+gap_kind = "unexported", tier = "verified" and used_by binding::game_main_break_fits through
+game::MainBreakFitDefaults::load, read by the water break set probe: water-main-n0-cast-iron-1961-71
+at 0.073 and water-main-n0-ductile-iron-1972-77 at 0.064 in "1/(km*yr)" on
+parameter/shamir-howard-exponential-break-model-n-t0.yml, their spans the node's table of fits
+from "Figs. 1, 5, 6) [verified]:" through the 1a row, and through the Crystal Beach and 2a rows;
+water-main-a-cast-iron-1961-71 at 0.046 and water-main-a-ductile-iron-1972-77 at 0.037 in "1/yr"
+on parameter/shamir-howard-exponential-break-model-a.yml, both spanning 'The text reads 0.046 and
+0.037 as "about 4.6%" and "about 3.7%" a year [verified].'; and water-main-n0-at-age-zero at 0.1
+in "1/(km*yr)" on the N(t0) node, spanning Kleiner and Rajani 2004's "at age zero" sentence. Each
+gap says the pack exports two sets and none of the fits by material, each rationale that the
+figure is a comparator read by nothing in play and stands until the pack carries the fit as a
+set, when the binding refuses it. check-spans now holds 42 unexported spans in the file.

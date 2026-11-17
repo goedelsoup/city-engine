@@ -698,3 +698,13 @@ is a speed", and reads it by si. Otherwise the default must be a number with a u
 with no unit", in one of the same four, "is in {symbol}", converted by to_si. The walk's reading
 and the positivity check are unchanged. Its doc says the pack's parameter is read the day the
 pack carries it and the default is refused then. Clippy is clean.
+
+Re-read at 2ebf428e. Two constants name the N(t0) and a nodes of Shamir and Howard's model,
+SHAMIR_HOWARD_N_T0_NODE and SHAMIR_HOWARD_A_NODE. MainBreakFits holds cast_iron and ductile_iron
+as (N0, a) pairs, age_zero and the weakest tier; game_main_break_fits reads the five defaults by
+read_around in PerKilometreYear and PerYear, kept in the pack's units as game_water_mains keeps
+its own, requires each above nothing, and calls refuse_carried_parameter, which walks every set
+of the model and refuses "the pack's set {set} now carries {name} from {node}, {value} {unit};
+delete gameplay default {id} and read the set" when a parameter's source node, unit and value
+within 1e-12 match the default's. Its doc says the fits are read by nothing in play. Clippy is
+clean.

@@ -15,6 +15,14 @@ description: |
   engine's choice; the values are the pack's. [inference] The game's mains break as before.
   [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
   ffeec9a4.
+  **Read against the other set and the held fits at a182fbff.** Under Kleiner and Rajani 2002's
+  a of 0.027 a main laid at the game's 0.02 reaches the replacement level in 144.9 years, and
+  from the set's own N(t0) of 0.054 in 108.1, so under the pack's one fitted set nothing is
+  replaced in a century and the network ends it at 0.47 a kilometre a year; the held fits' a,
+  [0.046](water-main-a-cast-iron-1961-71.yml) and [0.037](water-main-a-ductile-iron-1972-77.yml),
+  also lie below the range's 0.05. [verified] Source: [the water break set probe](../../catalog/ce-water-break-set-probe.md) at a182fbff. The selection stands; the draft asks whether the
+  restated range means to cover fits that lie below it. [verified] Source: [the
+  draft](../../catalog/oq-ci-main-break-rates.md) at 485a8861.
 properties:
   choice_kind: gameplay-default
   key: water-main-break-set

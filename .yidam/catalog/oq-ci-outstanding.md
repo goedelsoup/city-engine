@@ -71,3 +71,12 @@ classes 5 and 9 to 0.519, beside SUDAS Type A's 0.492 and half the default's 1.0
 and 9 to 1.263; "Which factor the heavy vehicle takes is the engine's choice, not the corpus's",
 and what the corpus could add is Table 5F-1.06's class-by-class rows, pointing at the new truck
 mix draft.
+
+Re-read at 485a8861. The status adds item 6 measured at a182fbff, the water break set probe
+reading both sets and the held fits by material against the game's mains. Item 6 gains the five
+comparator defaults by name and the probe's reading, every held starting rate above the game's
+0.02 and every held a below the exported range, 85 to 145 years to the level under the fits
+against 26 to 72 under the range, the level 161 breaks per hundred miles a year beside the 11
+the corpus holds as a target, pointing at the new main break rates draft. The shamir-howard-fit
+bullet under the re-pin says the engine reads the fit and the held fits against its mains at
+a182fbff, nothing applied.
