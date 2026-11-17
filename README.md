@@ -652,6 +652,21 @@ on one master meter and run through the residential blocks pays 155.5 to 181.1 t
 third to a half more, by the meter's size, nearly all of it the volume. Which dwellings are
 master-metered, and on what class and meter, is open in the node, so the sizes are swept and the
 game keeps one account a dwelling.
+Read as one, the water system's seventeen gameplay defaults fall three ways: ten the game plays
+by, four with no corpus figure behind them (a main's rate when laid, 0.02; the replacement level,
+1.0; one account a dwelling; mains new at founding), five selections among what the pack exports
+(the restated range for a and its uniform draw, Fort Worth's estimate at its 6–8 inch band, the
+smallest meter) and the billed average every account uses; and seven read around the pack as
+comparators at verified that nothing in play reads, two from the rate nodes and five from Shamir
+and Howard's N(t0) and a nodes. On every comparator the city lands on the engine's own side: its
+mains break sooner than any fit the corpus holds, living 26 to 72 years against 85 to 145, and
+are replaced at fifteen times the target the corpus holds, priced at the lowest renewal band the
+pack exports, and its bills carry a fixed share above the target. The three findings have three
+causes, the playable century the mains' defaults were set for, the tier and shape the cost was
+picked by, and billing the average, not one, and none is evidence that a rule is wrong. The two
+water drafts whose questions had an engine half, the rate lines' design points and the cost
+line's component, have it done and are ready to carry over; the break rates draft has none until
+the corpus names where a new main's rate and a target would go. Nothing in play changed.
 The city levies civic-infrastructure's fiscal 2025 property tax, 0.6725 dollars per 100, on each
 dwelling's net taxable value from urban-land-markets' pack: Tarrant's 2025 roll's average Fort
 Worth single-family parcel, 233,538 dollars at 2024 prices. That is 1,570.54 a dwelling and

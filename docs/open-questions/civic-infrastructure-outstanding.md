@@ -13,6 +13,12 @@ item 6 at `a182fbff`, the water break set probe reading both sets and the held f
 against the game's mains, and item 7 at `392d5e9a`, the main cost probe pricing the renewal
 under every exported line, and at `10ed2314`, the cost line's component in the schema and the
 binding refusing a line named by node that carries another part.
+Items 6, 7 and 8 were read as one in the water-comparators Synthesis: of the three water drafts,
+[civic-infrastructure-rate-design-points.md](civic-infrastructure-rate-design-points.md) and
+[civic-infrastructure-main-costs.md](civic-infrastructure-main-costs.md) have their engine halves
+done and are ready to carry over, and
+[civic-infrastructure-main-break-rates.md](civic-infrastructure-main-break-rates.md) has none
+until the corpus names where a new main's rate and a target break rate would go.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
