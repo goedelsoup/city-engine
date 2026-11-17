@@ -76,6 +76,16 @@ description: |
   The pinned pack at 9db9476c predates it; with in and psi both mapped one of the nine parameters
   the omissions file lists would stay out, the design-ESAL node's N(t0), for its open standing.
   [inference]
+  From dabc23f0 it holds ft/s, a speed in feet a second as the MUTCD states a pedestrian
+  clearance walking speed, converted to m/s by 0.3048. It enters because traffic-design's pack
+  leaves the MUTCD timing's clearance walking speed and the HCM critical gap's walking speed out
+  for "unit 'ft/s' has no engine unit", the one reason
+  [its omissions file](../../catalog/td-engine-pack-omissions.md) gives for each, and
+  [the ft/s draft](../../catalog/oq-td-fts-export.md) asks the corpus to map it. [verified]
+  Source: [the schema](../../catalog/ce-engine-pack-schema.md), re-read at dabc23f0. The pinned
+  pack at 0bd97e7b predates it, so neither speed reaches the engine until the corpus maps the
+  unit and the engine re-pins; the fastest-path coefficients, out for "unit 'mph, with R in ft'",
+  wait on more than the mph the list has held from 6b1e52df, a unit that carries R's. [inference]
 properties:
   schema_pointer: /$defs/unit
 links:

@@ -104,3 +104,12 @@ formulation now reads "tcg = Lx/Sp + tps, the pedestrian critical gap (TCQSM Eq 
 elderly-over-20-percent with walking_speed 1.0 m/s and elderly-20-percent-or-less with 1.2 m/s,
 each verified and each with the start-up time of 3 s, verified. Nothing else is added, removed or
 changed; the pack holds 26 models.
+
+Re-read at 5d7dac29, pinned at traffic-design 0bd97e7bbd960c2f. The pack is unchanged. Its MUTCD
+pedestrian signal timing carries one set, mutcd-11th-edition, with buffer_interval 2 s,
+walk_low_volume 4 s and walk_minimum 7 s, and no speed; the speed, 3.5 ft/s, sits in the
+timing's formulation and in a parameter node the sibling's omissions file leaves out for "unit
+'ft/s' has no engine unit" (see [the omissions file](td-engine-pack-omissions.md)). The HCM
+pedestrian critical gap's two TCQSM sets carry walking_speed 1.0 and 1.2 m/s, and its 4 ft/s
+node is out for the same reason. The fastest-path relation's two sets carry exponent_minus
+0.3673 and exponent_plus 0.3861 and no coefficient.

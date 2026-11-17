@@ -180,6 +180,16 @@ description: |
   [the subgrade](../engine-choice/pavement-subgrade-resilient-modulus-psi.yml)). Where the set
   carries none, as the pinned pack at 9db9476c, the reading is the figure it was. [verified]
   Source: [the binding crate](../../catalog/ce-binding.md) at 3a74251f.
+  From 67ef622e game_walk_signals reads the clearance speed from the MUTCD timing's set the day
+  it carries clearance_walking_speed, the name traffic-design's generator gives a parameter node
+  by its stem past the model's, in m/s, km/h, mph or ft/s, refusing a gameplay default beside it,
+  "the pack's set {id} now carries clearance_walking_speed; delete gameplay default
+  pedestrian-clearance-speed and read the pack's", and a carried speed in another measure by set
+  id and name. Until then it reads the default
+  [pedestrian-clearance-speed](../engine-choice/pedestrian-clearance-speed.yml), now required to
+  carry a speed's unit, refusing one with none, "gives {v} with no unit", or in another measure,
+  "is in {symbol}". [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
+  67ef622e.
 properties:
   crate: binding
   source_path: crates/binding
