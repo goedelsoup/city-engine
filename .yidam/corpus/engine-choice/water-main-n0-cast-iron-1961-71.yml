@@ -1,0 +1,48 @@
+class: engine-choice
+label: "Water main N0 for cast iron of 1961–71: 0.073 a kilometre a year, Kleiner, McDonald and Rajani 2003's fit, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 2ebf428e the engine reads 0.073 breaks a kilometre
+  a year as the initial breakage rate N0 of Kleiner, McDonald and Rajani 2003's fit for Ottawa's
+  cast iron laid 1961 to 1971, 280 km, fitted from 1972 when the mains were 1 to 11 years old.
+  The N(t0) node holds it in its table of fits at verified, with the unit the node's inference,
+  and holds N(t0) for a given material and age cohort open, so the pack exports no fit by material.
+  The figure is the node's; reading it around the pack is the engine's doing, and the entry is of
+  the unexported kind, its verbatim span held by check-spans, which holds 42 such spans from
+  2ebf428e. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the binding crate](../../catalog/ce-binding.md) at 2ebf428e, and [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md). The binding refuses it the day a set of
+  Shamir and Howard's model carries a parameter read from its node with its value in its unit,
+  when the probe reads the set. [verified] Source: [the binding crate](../../catalog/ce-binding.md)
+  and [the game](../../catalog/ce-game.md) at 2ebf428e.
+  **What it does.** Nothing in play: the game lays every main at [0.02](water-main-initial-break-rate.yml)
+  with a over [the restated range](water-main-break-set.yml), and both stand. It lets [the water
+  break set probe](../../catalog/ce-water-break-set-probe.md) lay the starter city's mains at the
+  held figure beside the game's.
+  Laid at it with the fit's own a of 0.046 the mains reach the game's level in 56.9 years, every
+  main alike, and the whole network falls due within one twenty-year span at 11.48 thousand 2023
+  dollars a kilometre a year against the game's 24.10. [verified] Source: the probe at a182fbff.
+  The figures are evidence about the engine, never about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: water-main-n0-cast-iron-1961-71
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: water-main-a-cast-iron-1961-71.yml
+    relationship: related-to
+  - target: water-main-initial-break-rate.yml
+    relationship: related-to
+  - target: water-main-break-set.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
