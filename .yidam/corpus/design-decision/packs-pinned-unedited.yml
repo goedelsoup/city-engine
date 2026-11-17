@@ -24,5 +24,7 @@ links:
     relationship: constrains
     claim_tag: verified
     source: ce-corpora
+  - target: units-are-listed-the-day-a-node-needs-them.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

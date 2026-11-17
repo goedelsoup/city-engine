@@ -48,5 +48,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: ../design-decision/units-are-listed-the-day-a-node-needs-them.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

@@ -328,6 +328,12 @@ description: |
   [the pack crate](../component/pack.yml) at 00053a55, [the binding
   crate](../../catalog/ce-binding.md) at 3a74251f, the omissions file at 9db9476c and the draft
   at 5c527a8e.
+  **The unit series read as one, at 19fac922.** Of the nine parameters the pin's omissions file
+  leaves out, eight are for a unit, the six inches and the two psi, and all eight wait on the
+  corpus's table for a unit the engine lists; the ninth, N(t0), is open. [verified] Source: [the
+  omissions file](../../catalog/ci-engine-pack-omissions.md) at 19fac922. [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) records the rule
+  the inch and psi phases followed, a unit enters the schema the day a node the engine reads
+  needs it, and that nothing in play moved. [verified] Source: the decision.
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

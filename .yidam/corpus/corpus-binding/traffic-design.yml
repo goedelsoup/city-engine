@@ -168,6 +168,13 @@ description: |
   [verified] Source: [the ft/s draft](../../catalog/oq-td-fts-export.md). Nothing in play moves,
   and conformance holds 20 of 39. [verified] Source:
   [the conformance report](../../catalog/ce-conformance-report.md) at 67ef622e.
+  **The unit series read as one, at 19fac922.** Of the 43 parameters the pin's omissions file
+  leaves out, 36 are for a unit: two, the ft/s, wait on the corpus's table for a unit the engine
+  lists, two on the compound 'mph, with R in ft', and 32 on units the engine does not list, ten
+  of them the social force set's. [verified] Source: [the omissions
+  file](../../catalog/td-engine-pack-omissions.md) at 19fac922. [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) records the rule the ft/s
+  and mph phases followed, a unit enters the schema the day a node the engine reads needs it,
+  and that nothing in play moved. [verified] Source: the decision.
 properties:
   corpus: traffic-design
   pack_commit: 0bd97e7bbd960c2fd257688de43c23005cecd4e8

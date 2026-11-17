@@ -196,3 +196,7 @@ clearance walking speed, converted to m/s (×0.3048)", after psi. The loader mir
 Unit::FootPerSecond with factor 0.3048 and symbol "ft/s"; the test that every schema unit
 deserializes covers it, and the conversion tests hold 3.5 ft/s to 1.0668 m/s and 15 mph to
 22 ft/s. The pinned traffic-design pack at 0bd97e7b states no value in it.
+
+Read again at 19fac922 for the unit-series census: the enum lists 64 units. Against the six
+pins' omissions files, 97 parameters are left out for a unit; the enum lists the unit of ten,
+civic-infrastructure's 'in' 6 and 'psi' 2 and traffic-design's 'ft/s' 2, and not of the other 87.

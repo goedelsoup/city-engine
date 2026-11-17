@@ -120,6 +120,11 @@ description: |
   question](../../catalog/oq-ueh-noise-annoyance.md) for it, item 2 of the outstanding prompt
   refreshed at 8a40ba37. Conformance stays 20 of 39. [verified]
 
+  **The unit series read as one, at 19fac922.** The pin's omissions file leaves one parameter
+  out, the WHO HEAT cycling trip distance, for 'km/trip', which the engine does not list and no
+  node it reads needs. [verified] Source: [the omissions
+  file](../../catalog/ueh-engine-pack-omissions.md) at 19fac922. By [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) it enters the schema the
+  day a node the engine reads needs it. [verified] Source: the decision.
 properties:
   corpus: urban-environment-health
   pack_commit: f3704525b2684c6695c83866812aab35d016a16f
