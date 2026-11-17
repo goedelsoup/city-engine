@@ -372,6 +372,13 @@ description: |
   level](../design-decision/water-mains-renewed-at-a-break-level.yml)). [verified] Source: [the
   main cost probe](../../catalog/ce-main-cost-probe.md) at 392d5e9a and [the
   draft](../../catalog/oq-ci-main-costs.md) at 3267178f.
+  **The cost line's component, from 10ed2314.** The engine's schema carries the component the
+  corpus's every cost node holds, optional until the corpus exports it, and the binding refuses
+  the replacement and build lines the day each carries another part than the one the game prices
+  there. The pinned pack carries it on no line; the main costs draft's first question is ready to
+  carry over. [verified] Source: [the schema](../../catalog/ce-engine-pack-schema.md) at
+  10ed2314, [the binding crate](../../catalog/ce-binding.md) at fe7a9850 and [the
+  draft](../../catalog/oq-ci-main-costs.md) at b8104617.
 
 properties:
   corpus: civic-infrastructure

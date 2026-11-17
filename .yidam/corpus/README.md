@@ -20,10 +20,10 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 31v / 0i / 0o | 2v / 0i / 0o | 206 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 32v / 0i / 0o | 2v / 0i / 0o | 217 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 84v / 7i / 0o | 9v / 0i / 0o | 479 |
-| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 7v / 1i / 0o | 3v / 0i / 0o | 56 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 85v / 7i / 0o | 9v / 0i / 0o | 483 |
+| [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 8v / 1i / 0o | 3v / 0i / 0o | 64 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
 | [sim-core-assign.yml](component/sim-core-assign.yml) | component | sim-core::assign — trips routed to user equilibrium under BPR | 3 | 18v / 4i / 0o | 2v / 0i / 0o | 110 |
@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 74v / 9i / 0o | 2v / 0i / 0o | 389 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 75v / 9i / 0o | 2v / 0i / 0o | 396 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 52v / 7i / 0o | 3v / 0i / 0o | 237 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 40v / 2i / 0o | 2v / 0i / 0o | 191 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 34v / 8i / 0o | 1v / 0i / 0o | 158 |
@@ -79,7 +79,7 @@ Sorted by: kind, then alphabetically.
 | [coefficient-units-name-their-measure.yml](design-decision/coefficient-units-name-their-measure.yml) | design-decision | A coefficient's unit names the measure it multiplies | 4 | 10v / 4i / 0o | 2v / 0i / 0o | 56 |
 | [conflict-points-named-by-the-builder.yml](design-decision/conflict-points-named-by-the-builder.yml) | design-decision | Conflict points are named by the network's builder and measured by post-encroachment time | 6 | 12v / 7i / 1o | 2v / 0i / 0o | 103 |
 | [cordon-charge-in-model-money.yml](design-decision/cordon-charge-in-model-money.yml) | design-decision | A cordon charge is a cost per vehicle in Model 26W's money, shared among its riders | 7 | 9v / 8i / 0o | 4v / 2i / 0o | 84 |
-| [costs-carry-their-year-and-scope.yml](design-decision/costs-carry-their-year-and-scope.yml) | design-decision | A cost travels in its own price year's dollars with its scope quoted, or not at all | 4 | 5v / 3i / 0o | 2v / 1i / 0o | 46 |
+| [costs-carry-their-year-and-scope.yml](design-decision/costs-carry-their-year-and-scope.yml) | design-decision | A cost travels in its own price year's dollars with its scope quoted, or not at all | 4 | 6v / 3i / 0o | 2v / 1i / 0o | 57 |
 | [development-holds-the-citys-workers.yml](design-decision/development-holds-the-citys-workers.yml) | design-decision | Development holds the city's workers, with the open city an option it does not take | 3 | 9v / 5i / 0o | 2v / 0i / 0o | 61 |
 | [development-levy-paid-as-fees.yml](design-decision/development-levy-paid-as-fees.yml) | design-decision | A levy on building homes is a share of construction cost paid as the fees are, taken into the ledger | 4 | 6v / 5i / 0o | 3v / 0i / 0o | 59 |
 | [development-round-is-a-year.yml](design-decision/development-round-is-a-year.yml) | design-decision | A round of development is a year, which sets its rates and leaves the clock and the ledger where they are | 3 | 5v / 3i / 0o | 2v / 0i / 0o | 42 |
@@ -145,7 +145,7 @@ Sorted by: kind, then alphabetically.
 | [walkers-apart-from-vehicles.yml](design-decision/walkers-apart-from-vehicles.yml) | design-decision | The starter city's walkers walk its sidewalks and crossings, apart from its vehicles but for the crossings | 5 | 9v / 6i / 2o | 2v / 0i / 0o | 70 |
 | [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held | 3 | 7v / 4i / 1o | 2v / 0i / 0o | 52 |
 | [water-charged-in-its-rates-year.yml](design-decision/water-charged-in-its-rates-year.yml) | design-decision | The city's water charges are kept in their rates' year and never netted against the mains | 3 | 3v / 2i / 0o | 1v / 1i / 0o | 35 |
-| [water-mains-renewed-at-a-break-level.yml](design-decision/water-mains-renewed-at-a-break-level.yml) | design-decision | A water main is renewed when its break rate reaches a level, and priced in 2023 dollars apart from the streets | 6 | 8v / 2i / 0o | 2v / 3i / 0o | 65 |
+| [water-mains-renewed-at-a-break-level.yml](design-decision/water-mains-renewed-at-a-break-level.yml) | design-decision | A water main is renewed when its break rate reaches a level, and priced in 2023 dollars apart from the streets | 6 | 9v / 2i / 0o | 2v / 3i / 0o | 70 |
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 4v / 3i / 2o | 2v / 0i / 0o | 45 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-ring-table-i-set.yml](divergence/idm-ring-table-i-set.yml) | divergence | Table I fails Sugiyama's ring, as traffic-design's own run of it does | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 37 |
@@ -310,7 +310,7 @@ Sorted by: kind, then alphabetically.
 | [speed-limit-share.yml](engine-choice/speed-limit-share.yml) | engine-choice | Speed limit share: drivers give up 40% of their desired speed's excess over a signed limit | 4 | 3v / 4i / 0o | 3v / 0i / 0o | 40 |
 | [stopped-threshold.yml](engine-choice/stopped-threshold.yml) | engine-choice | Stopped threshold | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
 | [street-build-cost-stand-in.yml](engine-choice/street-build-cost-stand-in.yml) | engine-choice | Street build cost stand-in: a built street costs what reconstructing its lanes does (retired) | 3 | 6v / 2i / 0o | 2v / 0i / 0o | 41 |
-| [street-build-cost.yml](engine-choice/street-build-cost.yml) | engine-choice | Street build cost: FDOT's U01 two-lane undivided arterial, shared over its two lanes | 4 | 3v / 2i / 0o | 3v / 0i / 0o | 41 |
+| [street-build-cost.yml](engine-choice/street-build-cost.yml) | engine-choice | Street build cost: FDOT's U01 two-lane undivided arterial, shared over its two lanes | 5 | 4v / 2i / 0o | 4v / 0i / 0o | 51 |
 | [street-construction-days.yml](engine-choice/street-construction-days.yml) | engine-choice | Street construction days: a built street opens a game day after its works start | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [street-paygo-per-lane-mile.yml](engine-choice/street-paygo-per-lane-mile.yml) | engine-choice | Street PAYGo ceiling a lane-mile: at most about $10,000 a lane-mile a year, the rate node's own inference, a comparator | 9 | 6v / 1i / 0o | 4v / 0i / 0o | 72 |
@@ -343,7 +343,7 @@ Sorted by: kind, then alphabetically.
 | [water-main-n0-ductile-iron-1972-77.yml](engine-choice/water-main-n0-ductile-iron-1972-77.yml) | engine-choice | Water main N0 for ductile iron of 1972–77: 0.064 a kilometre a year, Kleiner, McDonald and Rajani 2003's fit, a comparator read by nothing in play | 7 | 3v / 1i / 0o | 3v / 0i / 0o | 49 |
 | [water-main-replacement-break-rate.yml](engine-choice/water-main-replacement-break-rate.yml) | engine-choice | Water main replacement level: 1 break a km a year | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 41 |
 | [water-main-replacement-cost-key.yml](engine-choice/water-main-replacement-cost-key.yml) | engine-choice | Water main replacement cost band: 6–8 in | 5 | 4v / 1i / 0o | 4v / 0i / 0o | 41 |
-| [water-main-replacement-cost.yml](engine-choice/water-main-replacement-cost.yml) | engine-choice | Water main replacement cost: Fort Worth's 2023 estimate | 5 | 4v / 1i / 0o | 4v / 0i / 0o | 46 |
+| [water-main-replacement-cost.yml](engine-choice/water-main-replacement-cost.yml) | engine-choice | Water main replacement cost: Fort Worth's 2023 estimate | 6 | 5v / 1i / 0o | 5v / 0i / 0o | 58 |
 | [water-meter-size.yml](engine-choice/water-meter-size.yml) | engine-choice | Water meter size: 5/8 by 3/4 inch | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [water-use-per-account.yml](engine-choice/water-use-per-account.yml) | engine-choice | Water use per account: 10.09 CCF a month | 5 | 5v / 2i / 0o | 3v / 0i / 0o | 46 |
 | [webster-design-flows.yml](engine-choice/webster-design-flows.yml) | engine-choice | Webster design flows: the critical hour's busiest approaches | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |

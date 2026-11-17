@@ -1,7 +1,7 @@
 //! The loader against the committed packs, and against packs broken on purpose.
 
 use pack::defaults::{corpora_names, load_choices};
-use pack::{inference_uses, load_str, LoadError, Tier, Unit};
+use pack::{inference_uses, load_str, CostComponent, LoadError, Tier, Unit};
 use serde_json::{json, Value};
 
 fn root() -> std::path::PathBuf {
@@ -312,6 +312,31 @@ fn a_cost_s_keys_are_distinct_and_its_values_not_negative() {
     let mut v = with_cost(traffic_design());
     v["costs"][0]["by_key"][1]["value"] = json!(-1.0);
     assert!(matches!(load(&v), Err(LoadError::Invalid(_))));
+}
+
+#[test]
+fn a_cost_may_carry_the_part_of_the_life_cycle_it_prices_and_only_one_the_schema_names() {
+    let v = with_cost(traffic_design());
+    let pack = load(&v).unwrap();
+    assert_eq!(pack.costs[0].component, None, "optional until the corpus exports it");
+    for (name, component) in [
+        ("capital", CostComponent::Capital),
+        ("operation", CostComponent::Operation),
+        ("maintenance", CostComponent::Maintenance),
+        ("renewal", CostComponent::Renewal),
+        ("debt-service", CostComponent::DebtService),
+    ] {
+        let mut b = v.clone();
+        b["costs"][0]["component"] = json!(name);
+        let pack = load(&b).unwrap();
+        assert_eq!(pack.costs[0].component, Some(component), "{name}");
+        assert_eq!(component.to_string(), name);
+    }
+    for name in ["upkeep", "Renewal", "debt_service", ""] {
+        let mut b = v.clone();
+        b["costs"][0]["component"] = json!(name);
+        assert!(matches!(load(&b), Err(LoadError::Schema(_))), "{name:?}");
+    }
 }
 
 /// A water volume rate by blocks, cited to the IDM model's own sources; only the shape is under

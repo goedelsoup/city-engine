@@ -11,7 +11,8 @@ and 3 at `8ba96f4c`, item 1 again at `c06c2a4a`, its engine half done, and item 
 measured at `ded961a6`, the truck-factor probe reading the pack's eight sets against the game, and
 item 6 at `a182fbff`, the water break set probe reading both sets and the held fits by material
 against the game's mains, and item 7 at `392d5e9a`, the main cost probe pricing the renewal
-under every exported line.
+under every exported line, and at `10ed2314`, the cost line's component in the schema and the
+binding refusing a line named by node that carries another part.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -112,8 +113,11 @@ claim about infrastructure.
    century's renewal priced at every line, Lubbock's new-main charges carrying to 0.13 to 0.42
    of the game's 350 a foot, Fort Worth's bands one to 2.6 times it, Philadelphia's 2018
    distribution rate 1.15 by CPI-U and 1.60 by the NHCCI, the 1982 relays carried by nothing.
-   Every node holds a cost component the engine's schema has no field for. What the corpus
-   could add is asked in [civic-infrastructure-main-costs.md](civic-infrastructure-main-costs.md).
+   Every node holds a cost component; from `10ed2314` the engine's cost line carries a field
+   for it, empty until the corpus exports it, and from `fe7a9850` the binding refuses the
+   replacement line the day it carries any part but renewal. What the corpus could add is asked
+   in [civic-infrastructure-main-costs.md](civic-infrastructure-main-costs.md), ready to carry
+   over.
 8. Water use by dwelling type is held open. The billed residential average, 10.09 CCF a month,
    leaves the pack only in a scope (`water-use-per-account`). Nothing says how many accounts a
    dwelling has, or what meter it has (`water-accounts-per-dwelling`, `water-meter-size`). From

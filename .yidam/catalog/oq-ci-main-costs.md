@@ -20,3 +20,10 @@ relaying 12.76 km, priced at every line, Lubbock's charges carrying to 0.13 to 0
 distribution rate 1.15 by CPI-U and 1.60 by the NHCCI, the relays carried by nothing, the renewal
 lines CPI-U reaches within 15 percent of one another and the game's at the low end. Five
 questions follow, as the description lists them. Nothing in it is a claim about a city.
+
+Re-read at b8104617. The status says question 1 had an engine half, the field the schema did not
+carry, that it exists from 10ed2314 as component on a cost line and that from fe7a9850 the binding
+refuses the renewal line the day it carries any other part: ready to carry over, not yet carried
+over. The first section says adding the field was the engine's to do and names the five values;
+question 1 asks the corpus to export each node's cost_component now that the line carries it,
+and says the engine's half is done.

@@ -20,6 +20,14 @@ description: |
   it, so this selection stands in for a field the corpus already fills as much as for a choice
   the corpus has not made. [verified] Source: [the draft](../../catalog/oq-ci-main-costs.md) at
   3267178f. The line stands.
+  **Refused the day it carries another part, from fe7a9850.** The pack's cost line carries
+  component from 10ed2314 and game_main_renewal reads it: this line is refused as anything but
+  renewal, naming the default to re-point. Its gap now says every one of the nine nodes holds a
+  component the pack leaves out until the corpus exports the field, and its rationale that the
+  selection among the four renewal lines stays the engine's (see [costs carry their year and
+  scope](../design-decision/costs-carry-their-year-and-scope.yml)). The line stands. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at fe7a9850.
 
 properties:
   choice_kind: gameplay-default
@@ -42,5 +50,9 @@ links:
     claim_tag: verified
     source: ce-binding
 
+  - target: ../design-decision/costs-carry-their-year-and-scope.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-binding
   - target: ../engine-choice.ont.yml
     relationship: instance-of

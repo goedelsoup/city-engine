@@ -7962,6 +7962,37 @@ mod tests {
     }
 
     #[test]
+    fn a_cost_line_named_by_node_is_refused_the_day_it_carries_another_part_of_the_life_cycle() {
+        use pack::CostComponent::{Capital, Renewal};
+        let root = pack::repo_root().expect("repo root");
+        let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
+        let (_, defaults) = traffic_design(&root).expect("defaults");
+        let w = WaterDefaults::load(&root).expect("water");
+        // At 9db9476 the pack carries no component: the lines are read by node alone.
+        assert!(ci.costs.iter().all(|c| c.component.is_none()));
+        let plain = binding::game_main_renewal(&ci, &defaults, w.initial).expect("renewal");
+        let built = binding::game_street_build_cost(&ci, &defaults).expect("build");
+        let main = defaults.get("water-main-replacement-cost").and_then(|c| c.as_str()).expect("the main line").to_owned();
+        let street = defaults.get("street-build-cost").and_then(|c| c.as_str()).expect("the street line").to_owned();
+        let set = |ci: &mut pack::Pack, node: &str, component| {
+            ci.costs.iter_mut().find(|c| c.node == node).expect("the line").component = Some(component);
+        };
+        // The day the corpus exports what each node holds, Fort Worth's renewal and U01's
+        // capital, nothing the game reads changes.
+        set(&mut ci, &main, Renewal);
+        set(&mut ci, &street, Capital);
+        assert_eq!(binding::game_main_renewal(&ci, &defaults, w.initial).expect("renewal"), plain);
+        assert_eq!(binding::game_street_build_cost(&ci, &defaults).expect("build"), built);
+        // A line carrying the other part is refused, naming the default to re-point.
+        set(&mut ci, &main, Capital);
+        let e = binding::game_main_renewal(&ci, &defaults, w.initial).expect_err("a capital line prices no renewal");
+        assert!(e.contains("is a capital line; the game prices renewal") && e.contains("water-main-replacement-cost"), "{e}");
+        set(&mut ci, &street, Renewal);
+        let e = binding::game_street_build_cost(&ci, &defaults).expect_err("a renewal line prices no build");
+        assert!(e.contains("is a renewal line; the game prices capital") && e.contains("street-build-cost"), "{e}");
+    }
+
+    #[test]
     fn each_dwelling_is_billed_fort_worth_s_2025_water_charge_on_its_use() {
         let root = pack::repo_root().expect("repo root");
         let g = Game::load(&root).expect("starter city");

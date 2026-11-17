@@ -708,3 +708,11 @@ of the model and refuses "the pack's set {set} now carries {name} from {node}, {
 delete gameplay default {id} and read the set" when a parameter's source node, unit and value
 within 1e-12 match the default's. Its doc says the fits are read by nothing in play. Clippy is
 clean.
+
+Re-read at fe7a9850. require_component(cost, id, prices) returns Ok when the line carries no
+component or the one the reader prices, and otherwise "{node} is a {component} line; the game
+prices {part} — name a {part} line for gameplay default {id}". game_main_renewal calls it with
+Renewal on water-main-replacement-cost before the unit check, and game_street_build_cost with
+Capital on street-build-cost; both docs say the line is refused the day it carries another part.
+game_street_costs, reading the HERS resurfacing and reconstruction lines by prefix, checks nothing.
+Clippy is clean.

@@ -200,3 +200,12 @@ deserializes covers it, and the conversion tests hold 3.5 ft/s to 1.0668 m/s and
 Read again at 19fac922 for the unit-series census: the enum lists 64 units. Against the six
 pins' omissions files, 97 parameters are left out for a unit; the enum lists the unit of ten,
 civic-infrastructure's 'in' 6 and 'psi' 2 and traffic-design's 'ft/s' 2, and not of the other 87.
+
+At 10ed2314 the cost definition gains component, an enum of capital, operation, maintenance,
+renewal and debt-service, "which part of the life cycle the line prices, as the node's
+cost_component holds it … optional until the corpus exports it; a reader that prices one part
+refuses a line carrying another the day it is carried". It is not required, so every pinned pack
+still validates. The loader mirrors it as pack::CostComponent, Option on Cost, with name() and
+Display giving the schema's spelling; the loader test holds the five values, the absence and
+refuses "upkeep", "Renewal", "debt_service" and "". The pinned civic-infrastructure pack at
+9db9476c carries it on no line.

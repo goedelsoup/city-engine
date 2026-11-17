@@ -10,6 +10,9 @@ mains at inference, and Walski's two 1982 Philadelphia relay means a foot.
 **Status:** a draft. It gathers the engine's reading of its mains' renewal under every exported
 line, made at city-engine `392d5e9a` by the `main-cost-probe` example, and restates item 7 of
 [civic-infrastructure-outstanding.md](civic-infrastructure-outstanding.md) with that evidence.
+Question 1 had an engine half, a field the pack's schema did not carry; the field exists from
+city-engine `10ed2314`, `component` on a cost line, and from `fe7a9850` the binding refuses the
+renewal line the day it carries any other part. Ready to carry over. Not yet carried over.
 Nothing here is a claim about a city.
 
 ---
@@ -20,9 +23,11 @@ Every water main cost node carries a `cost_component`: Fort Worth's estimate, Ph
 2018 figures and the two 1982 relays are `renewal`, and Lubbock's five schedule prices are
 `capital` `[verified]`. The pack's cost line has no field for it, so the component leaves the
 pack only inside the scope each line quotes, where Lubbock's reads "new main, not renewal" and
-Fort Worth's is a "planning estimate of replacement cost". That is the engine's schema's
-omission, not the corpus's, and adding the field is the engine's to do; this draft asks what the
-corpus would do once it is there.
+Fort Worth's is a "planning estimate of replacement cost". That was the engine's schema's
+omission, not the corpus's, and adding the field was the engine's to do: from `10ed2314` the
+cost line carries `component`, one of `capital`, `operation`, `maintenance`, `renewal` or
+`debt-service`, optional until the corpus exports it; this draft asks what the corpus would do
+now that it is there.
 
 The Fort Worth node holds what the estimate includes, engineering, paving and service
 reconnection, as `[open]`, and its inventory-weighted average, $2,013,303 a mile, as
@@ -87,10 +92,12 @@ Evidence about the engine, never about cities.
 
 ## What the engine asks
 
-1. Once the engine's cost line carries a component, would the corpus export each node's
+1. Now that the engine's cost line carries `component`, would the corpus export each node's
    `cost_component` as it holds it, `renewal` or `capital`, so that a reader can take the
    renewal lines without naming one by node? Among four renewal lines the reader would still
-   choose, so the selection would narrow and not close.
+   choose, so the selection would narrow and not close. The engine's half is done: from
+   `fe7a9850` the binding refuses the replacement line the day it carries any part but renewal,
+   and the street build line any part but capital.
 2. Does the corpus prefer one renewal cost a foot for a distribution main under a residential
    street, or a way of reading one: Fort Worth's 6–8 in band, its inventory-weighted average,
    or Philadelphia's distribution rate? If none, would it say so, so the engine's default

@@ -127,6 +127,10 @@ pub struct SourceTerm {
 pub struct Cost {
     pub node: String,
     pub label: String,
+    /// Which part of the life cycle the line prices, as the node's `cost_component` holds it;
+    /// `None` until the corpus exports it.
+    #[serde(default)]
+    pub component: Option<CostComponent>,
     #[serde(default)]
     pub value: Option<f64>,
     #[serde(default)]
@@ -146,6 +150,38 @@ impl Cost {
     /// The value for `key`, if the cost is given by key and has it.
     pub fn get(&self, key: &str) -> Option<f64> {
         self.by_key.as_ref()?.iter().find(|k| k.key == key).map(|k| k.value)
+    }
+}
+
+/// Which part of the life cycle a cost line prices, as the lifecycle-cost node's
+/// `cost_component` holds it: what building it costs, running it, keeping it up, replacing it
+/// worn, or servicing its debt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CostComponent {
+    Capital,
+    Operation,
+    Maintenance,
+    Renewal,
+    DebtService,
+}
+
+impl CostComponent {
+    /// The component as the schema spells it.
+    pub fn name(self) -> &'static str {
+        match self {
+            CostComponent::Capital => "capital",
+            CostComponent::Operation => "operation",
+            CostComponent::Maintenance => "maintenance",
+            CostComponent::Renewal => "renewal",
+            CostComponent::DebtService => "debt-service",
+        }
+    }
+}
+
+impl std::fmt::Display for CostComponent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.name())
     }
 }
 

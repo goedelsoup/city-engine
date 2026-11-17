@@ -1681,3 +1681,9 @@ run-list after water-break-probe; see [the probe](ce-water-break-set-probe.md).
 Re-read at 392d5e9a. The crate is unchanged; the main-cost-probe example is listed in the
 probes' run-list after water-break-set-probe, and reads Game::mains, Game::main_replacement_costs,
 carry_by and index_year_rule; see [the probe](ce-main-cost-probe.md).
+
+Re-read at fe7a9850. The crate's code is unchanged; one test,
+a_cost_line_named_by_node_is_refused_the_day_it_carries_another_part_of_the_life_cycle, asserts
+the pinned pack carries no component, sets Renewal on the replacement line and Capital on U01 and
+reads the same renewal and build cost as before, then sets each the other way and reads the
+refusals naming water-main-replacement-cost and street-build-cost.

@@ -36,6 +36,14 @@ description: |
   Unit::FootPerSecond with factor 0.3048 and symbol "ft/s"; the conversion tests hold 3.5 ft/s to
   1.0668 m/s and 15 mph to 22 ft/s. [verified] Source:
   [the schema](../../catalog/ce-engine-pack-schema.md) at dabc23f0.
+  From 10ed2314 a cost line may carry component, which part of the life cycle it prices as the
+  lifecycle-cost node's cost_component holds it: capital, operation, maintenance, renewal or
+  debt-service, an enum in the schema mirrored as CostComponent with its kebab-case spelling as
+  its Display, optional until the corpus exports it. The loader test holds the five values, the
+  absence, and refuses a spelling the schema does not name. The copied pack at 9db9476c carries
+  the field on no line, so it fills at a re-pin and never by hand (see [costs carry their year
+  and scope](../design-decision/costs-carry-their-year-and-scope.yml)). [verified] Source: [the
+  schema](../../catalog/ce-engine-pack-schema.md) at 10ed2314 and crates/pack/tests/load.rs.
 properties:
   crate: pack
   source_path: crates/pack

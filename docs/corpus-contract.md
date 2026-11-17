@@ -14,7 +14,9 @@ What the engine expects from a corpus, and what it promises in return.
    - costs, where the corpus has them: what building, resurfacing or replacing a piece of
      infrastructure costs, as a value, a spread or values by a key the source names, in the
      source's own price year's dollars (`USD2002/lane-mi*in`), with the source's cost basis
-     quoted verbatim as its scope. Dollars of different years are never converted into each
+     quoted verbatim as its scope, and which part of the life cycle the line prices, capital,
+     operation, maintenance, renewal or debt service, as `component` where the corpus exports
+     the node's `cost_component`. Dollars of different years are never converted into each
      other unless an exported price index is used, and then the conversion is the engine's;
    - revenues, where the corpus has them: what a city charges or levies, as a value, values by
      a key the source names, or a water rate's usage blocks with their bounds, in the unit the
