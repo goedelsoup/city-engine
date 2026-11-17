@@ -594,6 +594,23 @@ never renewed (`--example water-renewal-probe`). The level, the cost line and th
 gameplay defaults. The water budget is in 2023 dollars and the streets' in 2002 dollars, and
 the game sums neither into the other, but for the one balance carried by CPI-U below. Breaks are an expectation the viewer
 shows, not events in play, and their repair is not priced.
+Both of the model's sets, and the fits by material the corpus holds and its pack leaves out, are
+read beside the game's mains by `--example water-break-set-probe`. Kleiner, McDonald and Rajani
+2003's N0 and a for Ottawa's cast iron of 1961–71, 0.073 breaks a kilometre a year and 0.046 a
+year, and for its ductile iron of 1972–77, 0.064 and 0.037, and the 0.1 at age zero Kleiner and
+Rajani 2004 assume for an illustration, are read around the pack as gameplay defaults with their
+verbatim spans, each refused the day a set of the model carries it, and read by nothing in play.
+Every held starting rate lies above the game's 0.02 and every held a below the range the game
+draws from: a main laid at 0.02 reaches the replacement level in 145 years under Kleiner and
+Rajani 2002's a of 0.027, in 85 under the cast iron's 0.046 and in 26 to 72 under the range. Laid
+at the fits' own pairs the mains live 57 years as cast iron and 74 as ductile iron, the whole
+network replaced within one twenty-year span, at 11.5 thousand 2023 dollars a kilometre a year
+against the game's 24.1; laid at 0.1 under the range they live 15 to 42 years and cost 45.4.
+Renewed at the game's level the network breaks 0.22 times a kilometre a year over 100 years,
+35 per hundred miles a year in the engine's arithmetic; replaced at a quarter of the level it
+breaks 14 per hundred miles for 41.1 thousand a kilometre a year, at an eighth 9 for 58.4. The
+level itself, one a kilometre a year, is 161 per hundred miles a year. The range, the 0.02 and
+the level stand as above.
 The city's water utility bills each of its 1,560 dwellings as one account on a 5/8 by 3/4 inch
 meter using 10.09 CCF a month, Fort Worth's billed residential average, at civic-infrastructure's
 2025 rates: a 13.75 dollar service charge, then 2.28 a CCF for the first 6 and 3.19 for the

@@ -8,7 +8,9 @@ main at `d8b44cf`, whose computed pack is the pin's. It exports 5 models with 15
 **Status:** this prompt gathers what is still open, refreshed at city-engine `a0ef8b93`, items 1
 and 3 at `8ba96f4c`, item 1 again at `c06c2a4a`, its engine half done, and item 3's subgrade at
 `3a74251f`, the psi in the schema and the binding ready to pick a modulus from the pack, and item 5
-measured at `ded961a6`, the truck-factor probe reading the pack's eight sets against the game.
+measured at `ded961a6`, the truck-factor probe reading the pack's eight sets against the game, and
+item 6 at `a182fbff`, the water break set probe reading both sets and the held fits by material
+against the game's mains.
 Answered items are dropped; the earlier prompts hold their history.
 
 ---
@@ -93,6 +95,16 @@ claim about infrastructure.
    (`water-main-initial-break-rate`). No replacement rule is exported
    (`water-main-replacement-break-rate`), and nothing gives a main's age or laying year
    (`water-main-age-at-founding`).
+   The fits by material the N(t0) and a nodes hold, Kleiner, McDonald and Rajani 2003's N0 0.073
+   and a 0.046 for cast iron of 1961–71 and 0.064 and 0.037 for ductile iron of 1972–77, and the
+   0.1 at age zero, are read around the pack as gameplay defaults (`water-main-n0-cast-iron-1961-71`,
+   `water-main-a-cast-iron-1961-71`, `water-main-n0-ductile-iron-1972-77`,
+   `water-main-a-ductile-iron-1972-77`, `water-main-n0-at-age-zero`) and read against the game's
+   mains by `water-break-set-probe`: every held starting rate lies above the game's 0.02 and every
+   held a below the exported range, so a main laid at the game's rate reaches its replacement
+   level in 85 to 145 years under the fits against 26 to 72 under the range, and the level is 161
+   breaks per hundred miles a year beside the 11 the corpus holds as a target. What the corpus
+   could add is asked in [civic-infrastructure-main-break-rates.md](civic-infrastructure-main-break-rates.md).
 7. Nine main costs are exported and none is named for a city's use
    (`water-main-replacement-cost`). Fort Worth's is by diameter band, and the game's mains have
    none (`water-main-replacement-cost-key`).
@@ -171,7 +183,8 @@ answer parts of items 2, 3, 5, 6 and 11; `d8b44cf`, main's tip, changes no line 
   The engine reads the terminal serviceability from SUDAS's set, still 2.5, and keeps its own
   design period, growth factor and truck factors.
 - shamir-howard-fit (`fb29096`) exports Kleiner and Rajani's fit beside the restated range
-  (item 6). The engine keeps the range and its own rate for new pipe.
+  (item 6). The engine keeps the range and its own rate for new pipe; at `a182fbff` it reads the
+  fit and the held fits by material against its mains (`water-break-set-probe`), nothing applied.
 - fdot-new-construction (`6322870`) prices a street where there was none (item 2). The engine
   builds at U01's cost and retires its reconstruction stand-in, and a build is booked to a
   2021 account.
