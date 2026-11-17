@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 73v / 9i / 0o | 2v / 0i / 0o | 380 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 74v / 9i / 0o | 2v / 0i / 0o | 389 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 52v / 7i / 0o | 3v / 0i / 0o | 237 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 40v / 2i / 0o | 2v / 0i / 0o | 191 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 34v / 8i / 0o | 1v / 0i / 0o | 158 |
@@ -145,7 +145,7 @@ Sorted by: kind, then alphabetically.
 | [walkers-apart-from-vehicles.yml](design-decision/walkers-apart-from-vehicles.yml) | design-decision | The starter city's walkers walk its sidewalks and crossings, apart from its vehicles but for the crossings | 5 | 9v / 6i / 2o | 2v / 0i / 0o | 70 |
 | [walkers-hold-walls.yml](design-decision/walkers-hold-walls.yml) | design-decision | Walkers' walls are held | 3 | 7v / 4i / 1o | 2v / 0i / 0o | 52 |
 | [water-charged-in-its-rates-year.yml](design-decision/water-charged-in-its-rates-year.yml) | design-decision | The city's water charges are kept in their rates' year and never netted against the mains | 3 | 3v / 2i / 0o | 1v / 1i / 0o | 35 |
-| [water-mains-renewed-at-a-break-level.yml](design-decision/water-mains-renewed-at-a-break-level.yml) | design-decision | A water main is renewed when its break rate reaches a level, and priced in 2023 dollars apart from the streets | 5 | 6v / 2i / 0o | 2v / 2i / 0o | 50 |
+| [water-mains-renewed-at-a-break-level.yml](design-decision/water-mains-renewed-at-a-break-level.yml) | design-decision | A water main is renewed when its break rate reaches a level, and priced in 2023 dollars apart from the streets | 6 | 8v / 2i / 0o | 2v / 3i / 0o | 65 |
 | [zero-length-connectors.yml](design-decision/zero-length-connectors.yml) | design-decision | Connectors across a junction have no length, for now | 3 | 4v / 3i / 2o | 2v / 0i / 0o | 45 |
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-ring-table-i-set.yml](divergence/idm-ring-table-i-set.yml) | divergence | Table I fails Sugiyama's ring, as traffic-design's own run of it does | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 37 |
@@ -342,8 +342,8 @@ Sorted by: kind, then alphabetically.
 | [water-main-n0-cast-iron-1961-71.yml](engine-choice/water-main-n0-cast-iron-1961-71.yml) | engine-choice | Water main N0 for cast iron of 1961–71: 0.073 a kilometre a year, Kleiner, McDonald and Rajani 2003's fit, a comparator read by nothing in play | 7 | 3v / 1i / 0o | 3v / 0i / 0o | 48 |
 | [water-main-n0-ductile-iron-1972-77.yml](engine-choice/water-main-n0-ductile-iron-1972-77.yml) | engine-choice | Water main N0 for ductile iron of 1972–77: 0.064 a kilometre a year, Kleiner, McDonald and Rajani 2003's fit, a comparator read by nothing in play | 7 | 3v / 1i / 0o | 3v / 0i / 0o | 49 |
 | [water-main-replacement-break-rate.yml](engine-choice/water-main-replacement-break-rate.yml) | engine-choice | Water main replacement level: 1 break a km a year | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 41 |
-| [water-main-replacement-cost-key.yml](engine-choice/water-main-replacement-cost-key.yml) | engine-choice | Water main replacement cost band: 6–8 in | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 28 |
-| [water-main-replacement-cost.yml](engine-choice/water-main-replacement-cost.yml) | engine-choice | Water main replacement cost: Fort Worth's 2023 estimate | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
+| [water-main-replacement-cost-key.yml](engine-choice/water-main-replacement-cost-key.yml) | engine-choice | Water main replacement cost band: 6–8 in | 5 | 4v / 1i / 0o | 4v / 0i / 0o | 41 |
+| [water-main-replacement-cost.yml](engine-choice/water-main-replacement-cost.yml) | engine-choice | Water main replacement cost: Fort Worth's 2023 estimate | 5 | 4v / 1i / 0o | 4v / 0i / 0o | 46 |
 | [water-meter-size.yml](engine-choice/water-meter-size.yml) | engine-choice | Water meter size: 5/8 by 3/4 inch | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [water-use-per-account.yml](engine-choice/water-use-per-account.yml) | engine-choice | Water use per account: 10.09 CCF a month | 5 | 5v / 2i / 0o | 3v / 0i / 0o | 46 |
 | [webster-design-flows.yml](engine-choice/webster-design-flows.yml) | engine-choice | Webster design flows: the critical hour's busiest approaches | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |

@@ -611,6 +611,18 @@ Renewed at the game's level the network breaks 0.22 times a kilometre a year ove
 breaks 14 per hundred miles for 41.1 thousand a kilometre a year, at an eighth 9 for 58.4. The
 level itself, one a kilometre a year, is 161 per hundred miles a year. The range, the 0.02 and
 the level stand as above.
+The nine water main cost lines the pack exports are read beside the game's by `--example
+main-cost-probe`, which prices the century's renewal, 85 replacements relaying 12.76 km, at each
+in its own year's dollars and carries each a foot into 2023 by CPI-U and the NHCCI and into 2022
+by ENR's CCI where the series prints both years, the engine's arithmetic and not the corpus's.
+Lubbock's 2022 new-main charges, 45 to 128 dollars a foot, carry to 0.13 to 0.42 of the game's
+350; Fort Worth's six bands run 350 to 900, one to 2.6 times it, and the inventory average its
+scope quotes is 381 a foot; Philadelphia's 2018 distribution rate, 331 a foot at inference,
+carries to 402 by CPI-U and 559 by the NHCCI; Walski's 1982 relays, 97 and 116 a foot, are
+carried by nothing, as no held series prints 1982, and ENR's prints no 2023. Carried by CPI-U
+the renewal lines a series can reach lie within 15 percent of one another and the game's at the
+low end. Every node holds its cost component, renewal or capital, and the engine's cost line has
+no field for it. The cost line and the band stand as above.
 The city's water utility bills each of its 1,560 dwellings as one account on a 5/8 by 3/4 inch
 meter using 10.09 CCF a month, Fort Worth's billed residential average, at civic-infrastructure's
 2025 rates: a 13.75 dollar service charge, then 2.28 a CCF for the first 6 and 3.19 for the
@@ -1947,7 +1959,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**339 nodes** · 19 open · 333 sources · claims 2697v / 1117i / 39o · edges 807v / 22i / 0o · genesis 2026-10-18
+**339 nodes** · 19 open · 335 sources · claims 2704v / 1117i / 39o · edges 809v / 23i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

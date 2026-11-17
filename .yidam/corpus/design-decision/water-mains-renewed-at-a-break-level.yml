@@ -25,7 +25,17 @@ description: |
   material, which fix one a for a cohort, every main of the starter city lives the same 56.9 or
   74.3 years and the network falls due within one twenty-year span. [verified] Source: [the water break set probe](../../catalog/ce-water-break-set-probe.md) at a182fbff. The decision stands,
   the draft asking where a target an engine may read as a trigger would go. [verified] Source:
-  [the draft](../../catalog/oq-ci-main-break-rates.md) at 485a8861.
+  [the draft](../../catalog/oq-ci-main-break-rates.md) at 485a8861.  **Read under every exported cost line at 392d5e9a.** The same renewal priced at the pack's
+  other eight lines runs from 1.88 million 2022 dollars at Lubbock's 4-inch charge to 37.68
+  million at Fort Worth's largest band and 33.70 million 2018 dollars at Philadelphia's
+  transmission rate, and the carrying between years is the engine's arithmetic by the series the
+  pack holds as printed (see [price index held as printed](price-index-held-as-printed.yml)):
+  ENR's CCI prints no 2023, so the line the game reads is carried by CPI-U or the NHCCI or not at
+  all, and no series prints 1982. [verified] Source: [the main cost probe](../../catalog/ce-main-cost-probe.md)
+  at 392d5e9a. The decision stands; the draft asks which renewal cost the corpus would prefer
+  and for the component each node holds. [verified] Source: [the draft](../../catalog/oq-ci-main-costs.md)
+  at 3267178f.
+
 properties:
   status: decided
   decided_at: "49916516"
@@ -46,5 +56,10 @@ links:
     relationship: related-to
     claim_tag: inference
     source: ce-game
+  - target: price-index-held-as-printed.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-main-cost-probe
+
   - target: ../design-decision.ont.yml
     relationship: instance-of

@@ -363,7 +363,16 @@ description: |
   parameter, the fits as sets with the mains' age at the fit year, whether the range means to
   cover them, and where a target break rate would go. [verified] Source: [the
   draft](../../catalog/oq-ci-main-break-rates.md) at 485a8861. Nothing in play changed.
-  [verified] Source: the probe and [the game](../../catalog/ce-game.md) at a182fbff.
+  [verified] Source: the probe and [the game](../../catalog/ce-game.md) at a182fbff.  **Read across the nine water main cost lines at 392d5e9a.** The pack exports Lubbock's five
+  new-main charges, Fort Worth's banded estimate, Philadelphia's two 2018 rates a mile at
+  inference and Walski's two 1982 relays, and the engine's cost line carries none of the cost
+  components their nodes hold; the main cost probe prices the game's century of renewal at each
+  and carries them by the pack's three series where they print both years, and the game keeps
+  reading Fort Worth's 6–8 in band (see [water mains renewed at a break
+  level](../design-decision/water-mains-renewed-at-a-break-level.yml)). [verified] Source: [the
+  main cost probe](../../catalog/ce-main-cost-probe.md) at 392d5e9a and [the
+  draft](../../catalog/oq-ci-main-costs.md) at 3267178f.
+
 properties:
   corpus: civic-infrastructure
   pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b

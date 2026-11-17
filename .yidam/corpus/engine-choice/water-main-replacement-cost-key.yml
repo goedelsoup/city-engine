@@ -7,7 +7,15 @@ description: |
   pack](../../catalog/pack-civic-infrastructure.md). Its gap is a selection: the estimate is given
   by diameter band and the game's mains have no diameter. [verified] Source: the entry's gap.
   The band is the engine's reading of a distribution main under a block, not a sizing from
-  flows or fire demand. [inference]
+  flows or fire demand. [inference]  **Read across the bands at 392d5e9a.** The six bands price the century's renewal at 14.65,
+  14.65, 16.75, 20.93, 27.21 and 37.68 million 2023 dollars, 24.10 to 61.97 thousand a kilometre
+  a year, and Lubbock's 6 and 8 inch new-main lines, the diameters this band names, carry into
+  2023 at 68 to 103 a foot. [verified] Source: [the main cost probe](../../catalog/ce-main-cost-probe.md)
+  at 392d5e9a. The corpus holds the Ten States Standards' least diameter for a main serving
+  hydrants, 6 inches, and does not export its standards, so the band agrees with a standard the
+  engine cannot read. [verified] Source: [the draft](../../catalog/oq-ci-main-costs.md) at
+  3267178f. The band stands.
+
 properties:
   choice_kind: gameplay-default
   key: water-main-replacement-cost-key
@@ -24,5 +32,10 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: water-main-replacement-cost.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-binding
+
   - target: ../engine-choice.ont.yml
     relationship: instance-of

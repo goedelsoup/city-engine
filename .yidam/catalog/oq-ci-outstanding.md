@@ -80,3 +80,10 @@ against 26 to 72 under the range, the level 161 breaks per hundred miles a year 
 the corpus holds as a target, pointing at the new main break rates draft. The shamir-howard-fit
 bullet under the re-pin says the engine reads the fit and the held fits against its mains at
 a182fbff, nothing applied.
+
+Re-read at 3267178f. The status adds item 7 measured at 392d5e9a, the main cost probe pricing
+the renewal under every exported line. Item 7 gains the probe's reading, Lubbock's new-main
+charges carrying to 0.13 to 0.42 of the game's 350 a foot, Fort Worth's bands one to 2.6 times
+it, Philadelphia's 2018 distribution rate 1.15 by CPI-U and 1.60 by the NHCCI, the 1982 relays
+carried by nothing, and that every node holds a cost component the engine's schema has no field
+for, pointing at the new main costs draft.

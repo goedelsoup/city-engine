@@ -1677,3 +1677,7 @@ node at 0.073 and reads "now carries n_t0" and "delete gameplay default
 water-main-n0-cast-iron-1961-71"; and reads no refusal at 0.116 or at 0.073 in PerYear. The
 crate's 145 tests pass in release. The water-break-set-probe example is listed in the probes'
 run-list after water-break-probe; see [the probe](ce-water-break-set-probe.md).
+
+Re-read at 392d5e9a. The crate is unchanged; the main-cost-probe example is listed in the
+probes' run-list after water-break-set-probe, and reads Game::mains, Game::main_replacement_costs,
+carry_by and index_year_rule; see [the probe](ce-main-cost-probe.md).
