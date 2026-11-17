@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 61d6a967e54894180dc9f5261f95341214439cb1664cffcb7331ca2147edad8f
+input_state: 94f95646761af2e88ecb26f7f7c11eae9b7f22c790bc187a794cdad5d6a5da5b
 input:
-  commit: b2da2b77d200eeb313eefb4e1947c26503546e83
+  commit: 5aa6f445da823515c2d25647a8f9b3d0c77f73f0
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
   reads:
@@ -336,6 +336,8 @@ input:
     sha256: bc1edb506dd7a62664d670258aae44dc74ad914b2f631e62f4f228439e44b32b
   - path: crates/game/examples/loudest-block-probe.rs
     sha256: 8df4d13d05edf8b808f756bf68be7df3bccfae617a506628323c6ce5b2a984e2
+  - path: crates/game/examples/main-cost-probe.rs
+    sha256: 1499254adcb3370505b4ac4fc6705e838b8ba63e7be67f7b432f175ee0319f89
   - path: crates/game/examples/meso-share-probe.rs
     sha256: 81ed04c82deb267914e59a5af6e002c3b313f95a86d132ce4a23c4ce4350b8e8
   - path: crates/game/examples/meso-turner-time-probe.rs
@@ -531,7 +533,7 @@ input:
   - path: crates/game/probes/compare.sh
     sha256: d101cfc1f88ebe453fdea3b6e2c32918aba398f27b3bf2814236cb377cc14648
   - path: crates/game/probes/run-list.txt
-    sha256: 8e2cffc49f81cbfbdb05dd915de99a4a92b060fb49744ed678d6522e7b6d2fee
+    sha256: b0089b7b4337331ff3fbf3da3f5b1eabb9fbce8fd22efb4d1c48053c679385b0
   - path: crates/game/src/city.rs
     sha256: d0bc45496bd3e9f44392f63a45c1776211ea7736cd7db96e857c9272d1bb51bd
   - path: crates/game/src/clock.rs
@@ -670,4 +672,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 6f139d3589f9715dd14b55592ea6bf95bd02f16df6fb78922570083ccad13ebc
+  sha256: 6e1ec958753d39c65a077d37466fb4ec2e72378b1cc84cb55a95b0e2f60b7cbf
