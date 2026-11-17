@@ -41,7 +41,11 @@ slice of traffic:
 
 - [`schema/engine-pack.schema.json`](schema/engine-pack.schema.json) defines the engine pack
   every corpus is held to. Its cost section carries money in its own price year's dollars, as
-  `USD2002/lane-mi*in`, with each line's cost basis quoted as its scope; years are never
+  `USD2002/lane-mi*in`, with each line's cost basis quoted as its scope, and from `10ed2314`
+  which part of the life cycle the line prices, capital, operation, maintenance, renewal or
+  debt service, as the node's `cost_component` holds it, optional until the corpus exports it;
+  from `fe7a9850` the binding refuses a line a gameplay default names by node the day it carries
+  a part other than the one the game prices there. Years are never
   converted into each other in a pack, and only the game carries a line by a price index, as its own choice. Its revenue section carries a
   rate the same way, in the unit the source prints, as `USD2025/CCF` or `USD2025/account*month`,
   a water rate's usage blocks with their bounds, and a property tax as a ratio, `USD/100 USD`,
@@ -621,8 +625,10 @@ scope quotes is 381 a foot; Philadelphia's 2018 distribution rate, 331 a foot at
 carries to 402 by CPI-U and 559 by the NHCCI; Walski's 1982 relays, 97 and 116 a foot, are
 carried by nothing, as no held series prints 1982, and ENR's prints no 2023. Carried by CPI-U
 the renewal lines a series can reach lie within 15 percent of one another and the game's at the
-low end. Every node holds its cost component, renewal or capital, and the engine's cost line has
-no field for it. The cost line and the band stand as above.
+low end. Every node holds its cost component, renewal or capital; the engine's cost line carries
+a field for it from `10ed2314`, empty in the pack at `9db9476` until the corpus exports it, and
+from `fe7a9850` the renewal line is refused the day it carries any other. The cost line and the
+band stand as above.
 The city's water utility bills each of its 1,560 dwellings as one account on a 5/8 by 3/4 inch
 meter using 10.09 CCF a month, Fort Worth's billed residential average, at civic-infrastructure's
 2025 rates: a 13.75 dollar service charge, then 2.28 a CCF for the first 6 and 3.19 for the
