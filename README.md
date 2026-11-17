@@ -400,6 +400,22 @@ draws more of the industrial gates' heavy trips, fewer of them cross the city to
 and the links per heavy trip fall from 5.0439 to 5.0433 (`--example distribution-draw-probe`). That is civic-infrastructure's sign for axle loading
 on pavement condition, though the engine measures serviceability, not the condition index the
 pack names.
+Which factor the heavy vehicle takes scales that load (`--example truck-factor-probe`).
+civic-infrastructure's pack exports eight sets of truck factors and prefers none; under the twenty
+pairings of a car's and a heavy vehicle's factor the pack allows, the starter city's weekday ESALs
+run from 6,530 at Pavement Interactive's class 5 to 82,614 at NHI-05-037's class 7, against
+26,901 at the default's class 9, and the median structural number from 2.40 to 3.64 against 3.03,
+the median HERS floor of 3.75 to 5.25 above it in every pairing. Heavy vehicles carry 98 to 99.8
+percent of the ESALs, so a car's factor, 0.0008 or 0.0004, moves the city's by under 1 percent,
+and SUDAS's urban truck mixes, which give no car's factor, could take NHI's. The game's heavy
+vehicle is QRFM's single-unit and combination trucks at a dwelling, 72 percent single-unit;
+weighed so, NHI's classes 5 and 9 give 0.519 and Pavement Interactive's 0.521, beside SUDAS's
+Type A 0.492, half the default, while class 6 for the single unit gives 1.263. A smaller factor
+builds a thinner street, and the thinner street is the more sensitive to heavy traffic beyond its
+design: with the industrial parks' heavy share times 1.5, the mean serviceability after 15 years
+is 1.47 at class 9 and 0.33 at class 5. The default stands; which factor the heavy vehicle takes
+is the engine's choice, and the corpus's open sentence on which set fits a street is left where
+it is.
 An improvement leaves the structural number as it was. civic-infrastructure's HERS node holds
 otherwise, at `[verified]`: every resurfacing or reconstruction raises it to at least
 1.5 + 0.75 an inch of D_f, Table 4-9's thickness for the ESALs forecast over the design life,
