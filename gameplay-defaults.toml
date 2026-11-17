@@ -1056,8 +1056,8 @@ not_a_corpus_claim = true
 value = "lifecycle-cost/fort-worth-cast-iron-water-main-replacement-estimate-2023.yml"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
-gap = "civic-infrastructure's pack exports nine water main costs, Lubbock's five new-main charges a foot, Fort Worth's replacement estimates a foot by diameter, Philadelphia's 2018 replacement costs a mile at inference and its two 1982 relays, and names none for the engine's use."
-rationale = "The game replaces worn mains, so it prices them at a replacement cost, and Fort Worth's 2023 planning estimate is the one given a foot by diameter at verified. Lubbock's charges are scoped as new main, not renewal; Philadelphia's 2018 figures carry no stated scope or source, and its relays are 1982 contractor prices. Fort Worth's are for cast iron, and its inclusions are not stated."
+gap = "civic-infrastructure's pack exports nine water main costs, Lubbock's five new-main charges a foot, Fort Worth's replacement estimates a foot by diameter, Philadelphia's 2018 replacement costs a mile at inference and its two 1982 relays, and names none for the engine's use. Every one of the nine nodes holds a cost_component, renewal for Fort Worth's, Philadelphia's and the relays and capital for Lubbock's, which the pack leaves out until the corpus exports the cost line's component field."
+rationale = "The game replaces worn mains, so it prices them at a replacement cost, and Fort Worth's 2023 planning estimate is the one given a foot by diameter at verified. Lubbock's charges are scoped as new main, not renewal; Philadelphia's 2018 figures carry no stated scope or source, and its relays are 1982 contractor prices. Fort Worth's are for cast iron, and its inclusions are not stated. The binding refuses this line the day the pack carries its component as anything but renewal; among the four renewal lines the selection stays the engine's."
 used_by = "binding::game_main_renewal, through game::MainRenewalDefaults::load; game::Game::main_replacement_costs prices each replacement."
 
 [[entry]]

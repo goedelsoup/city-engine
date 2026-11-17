@@ -1724,10 +1724,13 @@ pub fn game_street_costs(pack: &Pack, defaults: &ChoicesFile, class: &str) -> Re
 /// What building a street where there was none costs a metre of street, with the price year and
 /// the cost's node: the lifecycle cost the gameplay default `street-build-cost` names, a price
 /// a mile of new construction. In dollars of the price year, never another's. The cost is the
-/// pack's; which cross-section prices the game's streets is the engine's.
+/// pack's; which cross-section prices the game's streets is the engine's, and the line is refused
+/// the day it carries a component other than capital.
 pub fn game_street_build_cost(pack: &Pack, defaults: &ChoicesFile) -> Result<(u16, Picked), String> {
-    let node = choice_str(defaults, "street-build-cost")?;
+    let id = "street-build-cost";
+    let node = choice_str(defaults, id)?;
     let cost = pack.costs.iter().find(|c| c.node == node).ok_or_else(|| format!("the pack has no cost {node}"))?;
+    require_component(cost, id, pack::CostComponent::Capital)?;
     if cost.unit.per != Per::Mile {
         return Err(format!("{node} is in {}; the game prices a length of street", cost.unit));
     }
@@ -1839,12 +1842,25 @@ fn refuse_carried_parameter(model: &pack::model::Model, id: &str, node: &str, va
     Ok(())
 }
 
+/// Refuses `cost` the day it carries a component other than `prices`: a cost line the game
+/// names by node for one part of the life cycle must price that part once the pack says which
+/// part it prices. Until the corpus exports the component, the line's scope is all that says.
+fn require_component(cost: &pack::Cost, id: &str, prices: pack::CostComponent) -> Result<(), String> {
+    match cost.component {
+        Some(c) if c != prices => {
+            Err(format!("{} is a {c} line; the game prices {prices} — name a {prices} line for gameplay default {id}", cost.node))
+        }
+        _ => Ok(()),
+    }
+}
+
 /// How the game renews its water mains, with the cost's price year: a main is replaced when its
 /// breaks a kilometre a year reach the gameplay default `water-main-replacement-break-rate`,
 /// which must lie above the rate `initial` a main is laid at, at the cost a metre of main that
 /// civic-infrastructure's lifecycle cost `water-main-replacement-cost` gives for the key
 /// `water-main-replacement-cost-key`, with the cost's node. In dollars of the price year, never
-/// another's. The cost is the pack's; the level, the line and the key are the engine's.
+/// another's. The cost is the pack's; the level, the line and the key are the engine's, and the
+/// line is refused the day it carries a component other than renewal.
 pub fn game_main_renewal(pack: &Pack, defaults: &ChoicesFile, initial: f64) -> Result<(f64, u16, Picked), String> {
     let id = "water-main-replacement-break-rate";
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -1852,9 +1868,11 @@ pub fn game_main_renewal(pack: &Pack, defaults: &ChoicesFile, initial: f64) -> R
         (Some(v), Some(Unit::PerKilometreYear)) if v > initial => v,
         _ => return Err(format!("{id} must be a rate in 1/(km*yr) above the {initial} a main is laid at")),
     };
-    let node = choice_str(defaults, "water-main-replacement-cost")?;
+    let id = "water-main-replacement-cost";
+    let node = choice_str(defaults, id)?;
     let key = choice_str(defaults, "water-main-replacement-cost-key")?;
     let cost = pack.costs.iter().find(|c| c.node == node).ok_or_else(|| format!("the pack has no cost {node}"))?;
+    require_component(cost, id, pack::CostComponent::Renewal)?;
     if !matches!(cost.unit.per, Per::Foot | Per::Mile) {
         return Err(format!("{node} is in {}; the game prices a length of main", cost.unit));
     }
