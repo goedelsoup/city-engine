@@ -16,6 +16,11 @@ description: |
   entry gives stays 0. [verified] Source: [the water break set probe](../../catalog/ce-water-break-set-probe.md) at a182fbff. The draft asks for the mains' age at each fit year, which is what
   would let the engine place a fit in a main's life. [verified] Source: [the
   draft](../../catalog/oq-ci-main-break-rates.md) at 485a8861.
+  With the water system's sixteen other gameplay defaults it is read as one decision, [the water
+  system plays by the engine's own figures and reads the corpus's held ones around the pack as
+  comparators](../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml), where it is one of the ten the game plays by; the decision
+  sets the seven comparators beside the game's figures and says which water draft would retire
+  what. [verified] Source: the decision.
 properties:
   choice_kind: gameplay-default
   key: water-main-age-at-founding
@@ -28,5 +33,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: ../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

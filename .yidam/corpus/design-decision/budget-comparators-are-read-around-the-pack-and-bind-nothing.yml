@@ -87,6 +87,10 @@ description: |
   pack rather than around it moves no rule in play. [verified] Source: [the
   schema](../../catalog/ce-engine-pack-schema.md) at ca8bf504, [the binding
   crate](../../catalog/ce-binding.md) at e6ba169b and the draft at 3e810dea.
+  The water system's seven comparators, two of which are this decision's, are read the same way
+  in [the water system plays by the engine's own figures and reads the corpus's held ones around
+  the pack as comparators](water-comparators-are-read-around-the-pack-and-bind-nothing.yml), with the same finding: same side, three causes, no gathered
+  question that would close more than the drafts already ask. [inference]
 properties:
   status: decided
   decided_at: "60d4cc01"
@@ -130,6 +134,8 @@ links:
   - target: ../engine-choice/water-fixed-revenue-share.yml
     relationship: related-to
   - target: ../engine-choice/water-use-per-account.yml
+    relationship: related-to
+  - target: water-comparators-are-read-around-the-pack-and-bind-nothing.yml
     relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

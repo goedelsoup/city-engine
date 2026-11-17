@@ -20,6 +20,12 @@ description: |
   It is the slowest held fit's growth after Kleiner and Rajani 2002's 0.027: a main laid at the
   game's 0.02 reaches the level in 105.7 years under it. [verified] Source: the probe at a182fbff.
   The figures are evidence about the engine, never about cities. [inference]
+  With the water system's sixteen other gameplay defaults it is read as one decision, [the water
+  system plays by the engine's own figures and reads the corpus's held ones around the pack as
+  comparators](../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml), where it is one of the seven comparators nothing in play
+  reads; the decision reads the seven together, the game's city on the engine's own side of each
+  for three causes and not one, and says which water draft would retire it. [verified] Source: the
+  decision.
 properties:
   choice_kind: gameplay-default
   key: water-main-a-ductile-iron-1972-77
@@ -41,6 +47,8 @@ links:
   - target: water-main-a-cast-iron-1961-71.yml
     relationship: related-to
   - target: water-main-break-set.yml
+    relationship: related-to
+  - target: ../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

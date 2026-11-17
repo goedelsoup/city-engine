@@ -41,6 +41,11 @@ description: |
   the four renewal lines stays the engine's and narrows the day the corpus exports the field.
   The decision stands. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at
   fe7a9850 and [the draft](../../catalog/oq-ci-main-costs.md) at b8104617.
+  The five break comparators and the nine cost lines this decision was read against are read as
+  one with the bill's two in [the water system plays by the engine's own figures and reads the
+  corpus's held ones around the pack as comparators](water-comparators-are-read-around-the-pack-and-bind-nothing.yml): the playable century is the cause the
+  mains' side of every comparator shares, and the level and the cost stand as declined
+  alternatives there. [inference]
 properties:
   status: decided
   decided_at: "49916516"
@@ -66,5 +71,7 @@ links:
     claim_tag: inference
     source: ce-main-cost-probe
 
+  - target: water-comparators-are-read-around-the-pack-and-bind-nothing.yml
+    relationship: related-to
   - target: ../design-decision.ont.yml
     relationship: instance-of

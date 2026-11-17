@@ -29,6 +29,11 @@ description: |
   Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
   crate](../../catalog/ce-binding.md) at fe7a9850.
 
+  With the water system's sixteen other gameplay defaults it is read as one decision, [the water
+  system plays by the engine's own figures and reads the corpus's held ones around the pack as
+  comparators](../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml), where it is one of the ten the game plays by; the decision
+  sets the seven comparators beside the game's figures and says which water draft would retire
+  what. [verified] Source: the decision.
 properties:
   choice_kind: gameplay-default
   key: water-main-replacement-cost
@@ -54,5 +59,7 @@ links:
     relationship: related-to
     claim_tag: verified
     source: ce-binding
+  - target: ../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

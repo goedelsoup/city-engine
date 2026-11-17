@@ -36,6 +36,12 @@ description: |
   From e6ba169b the binding also refuses it the day the service charge's line carries a design
   point read from its node, the field the gathered draft asks for existing from ca8bf504.
   [verified] Source: [the binding crate](../../catalog/ce-binding.md) at e6ba169b.
+  With the water system's sixteen other gameplay defaults it is read as one decision, [the water
+  system plays by the engine's own figures and reads the corpus's held ones around the pack as
+  comparators](../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml), where it is one of the seven comparators nothing in play
+  reads; the decision reads the seven together, the game's city on the engine's own side of each
+  for three causes and not one, and says which water draft would retire it. [verified] Source: the
+  decision.
 properties:
   choice_kind: gameplay-default
   key: water-fixed-revenue-share
@@ -59,6 +65,8 @@ links:
   - target: water-indoor-use-per-account.yml
     relationship: related-to
   - target: ../design-decision/budget-comparators-are-read-around-the-pack-and-bind-nothing.yml
+    relationship: related-to
+  - target: ../design-decision/water-comparators-are-read-around-the-pack-and-bind-nothing.yml
     relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
