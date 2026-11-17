@@ -27,3 +27,9 @@ baseline initial construction, the sum of two layer prices already exported; two
 drinking-water needs, totals and not per-unit costs; and a water-main cleaning project priced per
 project. It omits one cost row, Philadelphia's 48-inch main at $6,000,000 a mile, one main inside
 the transmission band. It omits no model, revenue or price index.
+
+Read again at city-engine 19fac922, at the same pin, for the unit-series census. It omits nine
+parameters: eight for a unit, 'in' 6 and 'psi' 2, and N(t0) for "standing is open". The
+engine's schema lists both units, 'in' from 7f56928c and 'psi' from 00053a55, and the `UNITS`
+table at the pin, 43 entries, maps neither: it maps "per inch" and "1/in" to `1/in` and has no
+entry for "in" or "psi". All eight wait on the table alone.

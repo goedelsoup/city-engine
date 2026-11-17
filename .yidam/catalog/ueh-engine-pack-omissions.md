@@ -30,3 +30,9 @@ exposure-pathway/road-noise-ischaemic-heart-disease.yml, 54 dB on "The curve sug
 threshold at 54 dB,", proposed as effects[road-noise-raises-ihd-incidence].magnitude.threshold,
 noting "Suggested by the curve, not estimated as a parameter; the effect's basis also says none
 below about 55 dB."
+
+Read again at city-engine 19fac922, at the pin f3704525b268, for the unit-series census. Its
+input commit is 47ba94c0. It omits one parameter, `parameter/who-heat-trip-distance-cycling.yml`,
+for "unit 'km/trip' has no engine unit"; the schema does not list km/trip and the table, 23
+entries, does not map it. The sixteen CNOSSOS coefficients and the road-wear factor read at
+cd5c3380 are no longer among the omitted parameters.

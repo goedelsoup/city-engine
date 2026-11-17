@@ -21,3 +21,15 @@ screens, in "acres", "sq ft" and "land uses", and two NCHRP 758 screens, in "min
 "hours a day". The ITE model's formulation is "T = r × X, where r is the average rate for the
 land use, period and setting, and X the site's intensity in that land use's unit". The
 capability maps a corpus unit to an engine unit only through its `UNITS` table.
+
+Read again at city-engine 19fac922, at the pin f4f05c166a0634ce, for the unit-series census. Its
+input commit is f966ab04. It exports 9 models, 29 sets, 648 parameters, 5 scenarios, 6 fixtures
+and 8 effects, omits no model, and omits 45 parameters, every one for a unit: 27 of Clifton's
+intercepts and land-use coefficients in "vehicles per 1000 sq. ft. area", nine of its
+built-environment slopes in that unit "per unit of" a measure, and nine ITE rates, three each in
+"vehicle trip ends per employee", "per student" and "per vehicle fueling position". The three
+rates per dwelling, per 1,000 sq ft GFA and per GLA, and the NCHRP screens, read out at 54799133
+are no longer among them. The engine's schema lists none of the 45's units, and the `UNITS`
+table's comment at the pin says the leaving out is the corpus's own: "Vehicles per 1000 sq. ft.
+area, whose area Clifton et al. do not name with the rate, its per-measure slopes, and trip ends
+per employee, student or fueling position have none, and are left out."
