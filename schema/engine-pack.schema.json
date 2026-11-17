@@ -497,6 +497,16 @@
         "label": {
           "type": "string"
         },
+        "component": {
+          "enum": [
+            "capital",
+            "operation",
+            "maintenance",
+            "renewal",
+            "debt-service"
+          ],
+          "description": "Which part of the life cycle the line prices, as the node's cost_component holds it: what building it costs, running it, keeping it up, replacing it worn, or servicing its debt. Optional until the corpus exports it; a reader that prices one part refuses a line carrying another the day it is carried."
+        },
         "value": {
           "type": "number"
         },
