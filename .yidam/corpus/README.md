@@ -56,7 +56,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 76v / 9i / 0o | 2v / 0i / 0o | 403 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 52v / 7i / 0o | 3v / 0i / 0o | 237 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 40v / 2i / 0o | 2v / 0i / 0o | 191 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 44v / 2i / 0o | 2v / 0i / 0o | 209 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 34v / 8i / 0o | 1v / 0i / 0o | 158 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 28v / 4i / 0o | 2v / 0i / 0o | 141 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 26v / 3i / 0o | 1v / 0i / 0o | 128 |
@@ -151,7 +151,7 @@ Sorted by: kind, then alphabetically.
 | [idm-ring-draw-dependence.yml](divergence/idm-ring-draw-dependence.yml) | divergence | IDM ring reference figures depend on the perturbation draw | 5 | 9v / 2i / 0o | 4v / 0i / 0o | 61 |
 | [idm-ring-table-i-set.yml](divergence/idm-ring-table-i-set.yml) | divergence | Table I fails Sugiyama's ring, as traffic-design's own run of it does | 3 | 4v / 4i / 0o | 2v / 0i / 0o | 37 |
 | [idm-urban-calibration.yml](divergence/idm-urban-calibration.yml) | divergence | No urban IDM parameter set in traffic-design's pack | 3 | 6v / 3i / 0o | 2v / 0i / 0o | 44 |
-| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 41v / 33i / 0o | 2v / 0i / 0o | 205 |
+| [lankershim-queue-discharge.yml](divergence/lankershim-queue-discharge.yml) | divergence | The engine's queues discharge faster than Lankershim's | 3 | 43v / 35i / 0o | 2v / 0i / 0o | 218 |
 | [macro-bottleneck-capacity.yml](divergence/macro-bottleneck-capacity.yml) | divergence | Seyfried's bottleneck flows sit above the engine's macro capacity | 5 | 7v / 3i / 1o | 4v / 0i / 0o | 59 |
 | [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 25v / 19i / 0o | 2v / 0i / 0o | 140 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
@@ -172,13 +172,26 @@ Sorted by: kind, then alphabetically.
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays (retired) | 6 | 17v / 10i / 0o | 3v / 0i / 0o | 108 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired) | 5 | 21v / 12i / 0o | 3v / 0i / 0o | 115 |
 | [fastest-path-speed-radius-coefficient.yml](engine-choice/fastest-path-speed-radius-coefficient.yml) | engine-choice | Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack | 7 | 7v / 1i / 0o | 3v / 0i / 0o | 60 |
-| [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 4 | 2v / 1i / 0o | 3v / 0i / 0o | 29 |
-| [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 4 | 2v / 0i / 0o | 3v / 0i / 0o | 29 |
+| [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 6 | 4v / 2i / 0o | 3v / 0i / 0o | 45 |
+| [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 7 | 4v / 1i / 0o | 3v / 0i / 0o | 50 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [four-way-vmt-elasticity-ewing-cervero-2010.yml](engine-choice/four-way-vmt-elasticity-ewing-cervero-2010.yml) | engine-choice | Four-way VMT elasticity, Ewing and Cervero: −0.12, read around the pack as a comparator | 9 | 2v / 0i / 0o | 3v / 0i / 0o | 58 |
 | [four-way-vmt-elasticity-stevens-2017.yml](engine-choice/four-way-vmt-elasticity-stevens-2017.yml) | engine-choice | Four-way VMT elasticity, Stevens: −0.06, read around the pack as a comparator | 7 | 2v / 0i / 0o | 3v / 0i / 0o | 47 |
 | [four-way-walking-elasticity.yml](engine-choice/four-way-walking-elasticity.yml) | engine-choice | Four-way walking elasticity: −0.06, read around the pack as a comparator | 8 | 2v / 0i / 0o | 3v / 0i / 0o | 53 |
 | [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: 5.7 one-way commutes a worker, the walk to work WHO HEAT counts | 7 | 12v / 8i / 0o | 3v / 0i / 0o | 90 |
+| [heavy-car-saturation-headway.yml](engine-choice/heavy-car-saturation-headway.yml) | engine-choice | Heavy car saturation headway: 2.19 s, the Kentucky study's cars, a comparator read by nothing in play | 5 | 3v / 2i / 0o | 3v / 0i / 0o | 41 |
+| [heavy-combination-saturation-headway.yml](engine-choice/heavy-combination-saturation-headway.yml) | engine-choice | Heavy combination saturation headway: 4.42 s, the Kentucky study, a comparator read by nothing in play | 7 | 4v / 2i / 0o | 3v / 0i / 0o | 53 |
+| [heavy-freeway-comfortable-deceleration.yml](engine-choice/heavy-freeway-comfortable-deceleration.yml) | engine-choice | Heavy freeway comfortable deceleration: 1.0 m/s², Treiber and Kesting's truck column, a comparator read by nothing in play | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 37 |
+| [heavy-freeway-desired-speed.yml](engine-choice/heavy-freeway-desired-speed.yml) | engine-choice | Heavy freeway desired speed: 80 km/h, Treiber and Kesting's truck column, a comparator read by nothing in play | 6 | 3v / 1i / 0o | 3v / 0i / 0o | 43 |
+| [heavy-freeway-jam-distance.yml](engine-choice/heavy-freeway-jam-distance.yml) | engine-choice | Heavy freeway jam distance: 3 m, Treiber and Kesting's truck column, a comparator read by nothing in play | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 37 |
+| [heavy-freeway-max-acceleration.yml](engine-choice/heavy-freeway-max-acceleration.yml) | engine-choice | Heavy freeway maximum acceleration: 0.5 m/s², Treiber and Kesting's truck column, a comparator read by nothing in play | 7 | 4v / 1i / 0o | 3v / 0i / 0o | 51 |
+| [heavy-freeway-time-headway.yml](engine-choice/heavy-freeway-time-headway.yml) | engine-choice | Heavy freeway time headway: 1.8 s, Treiber and Kesting's truck column, a comparator read by nothing in play | 6 | 3v / 2i / 0o | 3v / 0i / 0o | 41 |
+| [heavy-semitrailer-acceleration.yml](engine-choice/heavy-semitrailer-acceleration.yml) | engine-choice | Heavy semitrailer acceleration: 0.57 m/s² from a stop, a 100 lb/hp truck in 1970 data, a comparator at inference read by nothing in play | 6 | 3v / 2i / 0o | 3v / 0i / 0o | 48 |
+| [heavy-semitrailer-length.yml](engine-choice/heavy-semitrailer-length.yml) | engine-choice | Heavy semitrailer length: 19.8 m, the clearance-time tables' tractor-semitrailer, a comparator read by nothing in play | 7 | 4v / 3i / 0o | 3v / 0i / 0o | 56 |
+| [heavy-simulator-acceleration-factor.yml](engine-choice/heavy-simulator-acceleration-factor.yml) | engine-choice | Heavy simulator acceleration factor: 0.8 of the car's, Treiber and Kesting's simulator, a comparator read by nothing in play | 6 | 3v / 1i / 0o | 3v / 0i / 0o | 44 |
+| [heavy-simulator-city-length.yml](engine-choice/heavy-simulator-city-length.yml) | engine-choice | Heavy simulator city length: 10 m, Treiber and Kesting's city scenario, a comparator read by nothing in play | 6 | 3v / 2i / 0o | 3v / 0i / 0o | 43 |
+| [heavy-simulator-time-headway-factor.yml](engine-choice/heavy-simulator-time-headway-factor.yml) | engine-choice | Heavy simulator time headway factor: 1.1 of the car's, Treiber and Kesting's simulator, a comparator read by nothing in play | 6 | 4v / 2i / 0o | 3v / 0i / 0o | 46 |
+| [heavy-time-headway-order.yml](engine-choice/heavy-time-headway-order.yml) | engine-choice | Heavy time headway of the order of 2 s, Treiber and Kesting, a comparator read by nothing in play | 6 | 3v / 1i / 0o | 3v / 0i / 0o | 43 |
 | [intersection-legs.yml](engine-choice/intersection-legs.yml) | engine-choice | Intersection legs: a junction of three or more legs counts | 6 | 3v / 0i / 1o | 3v / 0i / 0o | 51 |
 | [ite-221-pm-entering-share.yml](engine-choice/ite-221-pm-entering-share.yml) | engine-choice | ITE 221 PM entering share: the node's 61% (retired) | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 35 |
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% (retired) | 4 | 6v / 0i / 0o | 3v / 0i / 0o | 37 |
