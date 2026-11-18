@@ -148,6 +148,16 @@ description: |
   measured value; the keep-right rules now read it from the pack, and the symmetric rules stay
   the game's, since its cities say nothing of a passing side. [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md), [the binding crate](../../catalog/ce-binding.md) and
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md), all at 33d6ecd2.
+  **Room under a rear hanging back, from 76b83c7a.** A change into a lane asks room of a vehicle
+  gone on from that lane whose rear still hangs back onto it, and is refused where that rear
+  leaves none; a vehicle whose own rear is still over the junction it has crossed changes no
+  lane. Before, the heavy-driver probe read 164 pairs across a junction under the semitrailer
+  and a gap of -7.95 m; after, none, and 1.25 m. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) and
+  [the heavy-driver probe](../../catalog/ce-heavy-driver-probe.md), both at 76b83c7a. The rule
+  these follow is [a lane is single file to its
+  end](../design-decision/a-lane-is-single-file-to-its-end.yml), the engine's and not MOBIL's,
+  whose formulation places every vehicle on one lane. [inference]
 properties:
   choice_kind: gameplay-default
   key: micro-lane-change-rules
@@ -166,5 +176,9 @@ links:
     source: ce-gameplay-defaults
   - target: micro-lane-change-for-route.yml
     relationship: related-to
+  - target: ../design-decision/a-lane-is-single-file-to-its-end.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-sim-core
   - target: ../engine-choice.ont.yml
     relationship: instance-of
