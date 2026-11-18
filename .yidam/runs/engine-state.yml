@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 350bd36c7d28fd5fa15f4ccbc84a19b77e3b9692da73dc1e470c30e29be16b42
+input_state: 491b073453205555b6004fb23196b4a49e50dbd0ce44fbddb78fe59d8719927d
 input:
-  commit: 06eb54ab52ad99327f45cd81d3122edcab9854c2
+  commit: 8ce4c0cd96d40aa6e27f387df1a2d13512e178d4
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
   reads:
@@ -221,7 +221,7 @@ input:
   - path: crates/game/examples/headless.rs
     sha256: d8c23180aaf727fbcbbd490574d77792cf2e68d7fb65e0dd70bd88e0ac2d3985
   - path: crates/game/examples/heavy-driver-probe.rs
-    sha256: 0124af91c5adac5405a098e61fd2782fe46dc09f9515490b814dd1ec3102529b
+    sha256: aa52690dd914529343be2e40187b6ea13e6d21ad56756eefeb3d8c78b580c53a
   - path: crates/game/examples/heavy-green-probe.rs
     sha256: 3ec69a5777823f9220dee4bc8a63a69f50ac03da9c91e293156cb0d5f92ec9bc
   - path: crates/game/examples/heavy-route-probe.rs
@@ -581,7 +581,7 @@ input:
   - path: crates/sim-core/src/density.rs
     sha256: e18a87a326e2afa30f0555be42838095e4b2ff5b3e6d6bbab9ad61268ff653b0
   - path: crates/sim-core/src/discharge.rs
-    sha256: 8f0adfa3f5887d734728ac1ce4f971ff2e8463b4e0610cb48fef4b9fd90ca67b
+    sha256: fa6879d86eb2706f329ae284b1204e53ab62e74ab11798990b7f4114152afbe9
   - path: crates/sim-core/src/emission.rs
     sha256: 106a6b1e70d3f09a83544ebeb790d79f1bf83c9b1a4316e4dfee93f01bfbd4aa
   - path: crates/sim-core/src/handover.rs
@@ -597,7 +597,7 @@ input:
   - path: crates/sim-core/src/meso.rs
     sha256: 2e4e9dfa8aeeb0238dd6d3164c2abfba03ed03df9630a1a923f94cd748f10920
   - path: crates/sim-core/src/micro.rs
-    sha256: 60f8cacab76105d51726e5cb55cb163127de2c0472838f55d2256276b4a05dd5
+    sha256: f5c1f5d1ba23a96a5f73b4f89b1c065375e9d5dc4d41c659c4142d5ecb8b6be1
   - path: crates/sim-core/src/mode_choice.rs
     sha256: d471ae9f8eaf08d17bc628a1bc77a3532939a1ca1bba49eea0d2a909c4f127d1
   - path: crates/sim-core/src/network.rs
@@ -674,4 +674,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: f573aa513b75f55ddfeb3d97cb0b29a903f3c8c4d604b76f82d78c007e8063f3
+  sha256: e26ca9f766bebb5819ab71c95d1db11d3276db16840e93d2e06c38df63af36d3
