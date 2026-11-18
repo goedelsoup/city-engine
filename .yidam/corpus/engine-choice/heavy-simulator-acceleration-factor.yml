@@ -1,0 +1,44 @@
+class: engine-choice
+label: "Heavy simulator acceleration factor: 0.8 of the car's, Treiber and Kesting's simulator, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 666b32f0 the engine reads 0.8 as the factor Treiber
+  and Kesting's simulator puts on a car's a to make a truck's, held in prose on their IDM node
+  beside [the time headway factor](heavy-simulator-time-headway-factor.yml). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 666b32f0, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at 0bd97e7b, which exports no vehicle type. The
+  binding refuses it the day a set of the IDM model carries a parameter read from its node with
+  its value in its unit. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and
+  [the game](../../catalog/ce-game.md) at 666b32f0.
+  **What it does.** Nothing in play: the game's heavy vehicle keeps [12 m](fleet-heavy-length.yml)
+  and [two thirds of a car's desired speed](fleet-heavy-desired-speed-ratio.yml) over the car set,
+  and both stand. It lets [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) build
+  the simulator's truck, a 3.051 m/s² on the city set. Against [the column's
+  0.5](heavy-freeway-max-acceleration.yml) it is the other way the corpus's prose makes a truck
+  accelerate, six times the column's, and the probe's queue follows it: 2.43 s at the fourth
+  position where the column's truck takes 8.63; in the starter city the rule's heavy vehicles run
+  3.76 m/s to the cars' 4.20 and stand 0.61 of their samples, the most of the six. [verified]
+  Source: the probe at c07d2129. The figures are evidence about the engine, never about cities.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: heavy-simulator-acceleration-factor
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: heavy-freeway-max-acceleration.yml
+    relationship: related-to
+  - target: heavy-simulator-time-headway-factor.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

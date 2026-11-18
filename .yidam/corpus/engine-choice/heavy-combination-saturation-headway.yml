@@ -1,0 +1,53 @@
+class: engine-choice
+label: "Heavy combination saturation headway: 4.42 s, the Kentucky study, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 666b32f0 the engine reads 4.42 s as the mean of 122
+  through saturation headways of combination trucks at Kentucky's 35–45 mph sites with lanes 10–15
+  ft wide, held in prose on traffic-design's tractor-semitrailer node beside [the cars' 2.19
+  s](heavy-car-saturation-headway.yml). [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 666b32f0, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at 0bd97e7b, which exports no vehicle type. The
+  binding refuses it the day a set of the IDM model carries a parameter read from its node with
+  its value in its unit. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and
+  [the game](../../catalog/ce-game.md) at 666b32f0.
+  **What it does.** Nothing in play: the game's heavy vehicle keeps [12 m](fleet-heavy-length.yml)
+  and [two thirds of a car's desired speed](fleet-heavy-desired-speed-ratio.yml) over the car set,
+  and both stand. It lets [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) read
+  the two as a passenger car equivalent, 4.42 over 2.19, 2.018, and set every driver's heavy
+  headway at its position over the all-car queue's beside it: the game's heavy vehicle 1.40, the
+  drivers that keep the car set's acceleration 1.34 to 1.79 whatever their length, the two that
+  take the column's or the semitrailer's acceleration 4.76 and 4.97. HCM 2000's E_T of 2.0 pc/HV,
+  a parameter node the pin's omissions file holds out for its unit, is the same figure by another
+  road. [verified] Source: traffic-design's
+  parameter/hcm-2000-lane-group-capacity-heavy-vehicle-equivalent.yml and [its omissions
+  file](../../catalog/td-engine-pack-omissions.md) at 0bd97e7b, read and not written. So the
+  game's truck is lighter in a queue than the measured one and the corpus's accelerations make it
+  heavier than both; which figure a city truck takes is asked in [the heavy driver
+  draft](../../catalog/oq-td-heavy-driver.md), with the headways as a finding a harness could
+  count. [inference] [verified] Source: the probe at c07d2129. The figures are evidence about the
+  engine, never about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: heavy-combination-saturation-headway
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: heavy-car-saturation-headway.yml
+    relationship: related-to
+  - target: heavy-freeway-max-acceleration.yml
+    relationship: related-to
+  - target: fleet-heavy-length.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

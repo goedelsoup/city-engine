@@ -1,0 +1,37 @@
+class: engine-choice
+label: "Heavy freeway jam distance: 3 m, Treiber and Kesting's truck column, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 666b32f0 the engine reads 3 m as the jam distance
+  s0 of Treiber and Kesting's freeway truck column, held in prose on their IDM node. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 666b32f0, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at 0bd97e7b, which exports no vehicle type. The
+  binding refuses it the day a set of the IDM model carries a parameter read from its node with
+  its value in its unit. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and
+  [the game](../../catalog/ce-game.md) at 666b32f0.
+  **What it does.** Nothing in play: the game's heavy vehicle keeps [12 m](fleet-heavy-length.yml)
+  and [two thirds of a car's desired speed](fleet-heavy-desired-speed-ratio.yml) over the car set,
+  and both stand. It lets [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) build
+  the column's truck with it beside the car set's 2.983 m, 1.7 cm apart, so in a standing queue
+  the column's truck leaves the gap the game's leaves. [verified] Source: the probe at c07d2129.
+  The figures are evidence about the engine, never about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: heavy-freeway-jam-distance
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: heavy-freeway-time-headway.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

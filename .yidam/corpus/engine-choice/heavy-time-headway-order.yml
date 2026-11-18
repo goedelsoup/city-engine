@@ -1,0 +1,43 @@
+class: engine-choice
+label: "Heavy time headway of the order of 2 s, Treiber and Kesting, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 666b32f0 the engine reads 2 s as the time headway
+  of a truck in any scenario, Treiber and Kesting's "of the order of 2 s" held in prose on their
+  IDM node; an order of magnitude read as a point is the engine's doing. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 666b32f0, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at 0bd97e7b, which exports no vehicle type. The
+  binding refuses it the day a set of the IDM model carries a parameter read from its node with
+  its value in its unit. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and
+  [the game](../../catalog/ce-game.md) at 666b32f0.
+  **What it does.** Nothing in play: the game's heavy vehicle keeps [12 m](fleet-heavy-length.yml)
+  and [two thirds of a car's desired speed](fleet-heavy-desired-speed-ratio.yml) over the car set,
+  and both stand. It lets [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) build a
+  truck from the car set with T 2 s and the game's 12 m. It takes 3.07 s at the fourth position of
+  a placed queue, 1.70 of a car and 1.35 with its follower, between the game's 1.40 and the
+  semitrailer length's 1.79, and in the starter city its heavy vehicles run 3.84 m/s to the cars'
+  4.13 with the heavy share of micro's metres at 0.085, the highest of the six drivers and within
+  the 0.074 to 0.085 the drivers span. [verified] Source: the probe at c07d2129. The figures are
+  evidence about the engine, never about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: heavy-time-headway-order
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: heavy-freeway-time-headway.yml
+    relationship: related-to
+  - target: heavy-simulator-time-headway-factor.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

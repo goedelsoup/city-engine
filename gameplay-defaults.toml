@@ -613,6 +613,188 @@ rationale = "A heavy vehicle's v0 is the game's car set's scaled by the scenario
 used_by = "binding::game_heavy_driver, through game::FleetDefaults::load, with fleet-heavy-length."
 
 [[entry]]
+id = "heavy-freeway-desired-speed"
+not_a_corpus_claim = true
+value = 80
+unit = "km/h"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "Its one truck column is for freeways, v0 80 km/h, T 1.8 s, s0 3 m, a 0.5 and b 1.0 m/s², and \"In any scenario, the time-gap parameter of trucks is of the order of 2 s\". [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The errata's freeway truck column's desired speed, in km/h, at the node's tier: a comparator, read by nothing in play. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. On the starter city's streets the car set's v0 of 19.99 m/s lies under it, so as a cap it binds nothing there. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-freeway-time-headway"
+not_a_corpus_claim = true
+value = 1.8
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "Its one truck column is for freeways, v0 80 km/h, T 1.8 s, s0 3 m, a 0.5 and b 1.0 m/s², and \"In any scenario, the time-gap parameter of trucks is of the order of 2 s\". [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The errata's freeway truck column's safe time headway T, at the node's tier: a comparator, read by nothing in play. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-freeway-jam-distance"
+not_a_corpus_claim = true
+value = 3
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "Its one truck column is for freeways, v0 80 km/h, T 1.8 s, s0 3 m, a 0.5 and b 1.0 m/s², and \"In any scenario, the time-gap parameter of trucks is of the order of 2 s\". [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The errata's freeway truck column's jam distance s0, at the node's tier: a comparator, read by nothing in play. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-freeway-max-acceleration"
+not_a_corpus_claim = true
+value = 0.5
+unit = "m/s^2"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "Its one truck column is for freeways, v0 80 km/h, T 1.8 s, s0 3 m, a 0.5 and b 1.0 m/s², and \"In any scenario, the time-gap parameter of trucks is of the order of 2 s\". [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The errata's freeway truck column's maximum acceleration a, at the node's tier: a comparator, read by nothing in play. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-freeway-comfortable-deceleration"
+not_a_corpus_claim = true
+value = 1.0
+unit = "m/s^2"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "Its one truck column is for freeways, v0 80 km/h, T 1.8 s, s0 3 m, a 0.5 and b 1.0 m/s², and \"In any scenario, the time-gap parameter of trucks is of the order of 2 s\". [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The errata's freeway truck column's comfortable deceleration b, at the node's tier: a comparator, read by nothing in play. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-time-headway-order"
+not_a_corpus_claim = true
+value = 2
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "Its one truck column is for freeways, v0 80 km/h, T 1.8 s, s0 3 m, a 0.5 and b 1.0 m/s², and \"In any scenario, the time-gap parameter of trucks is of the order of 2 s\". [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The order of a truck's time-gap parameter in any scenario, as the errata put it, taken as T of 2 s, at the node's tier: a comparator, read by nothing in play. The one figure the corpus holds for a truck's driving that is not tied to a freeway. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-simulator-time-headway-factor"
+not_a_corpus_claim = true
+value = 1.1
+unit = "1"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "The authors' simulator makes its trucks from its cars: T 1.1 times and a 0.8 times the car's, v0 capped at 80 km/h, s0 and b the car's, and both driven by the ACC model rather than the plain IDM. [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The factor by which the authors' simulator lengthens a car's T for a truck, at the node's tier: a comparator, read by nothing in play. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-simulator-acceleration-factor"
+not_a_corpus_claim = true
+value = 0.8
+unit = "1"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "The authors' simulator makes its trucks from its cars: T 1.1 times and a 0.8 times the car's, v0 capped at 80 km/h, s0 and b the car's, and both driven by the ACC model rather than the plain IDM. [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The factor by which the authors' simulator lowers a car's a for a truck, at the node's tier: a comparator, read by nothing in play. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-simulator-city-length"
+not_a_corpus_claim = true
+value = 10
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "model/intelligent-driver-model.yml"
+span = "Its city scenario draws trucks 10 m long, \"a bit oversize for visualisation\". [verified]"
+tier = "verified"
+gap = "traffic-design's IDM model exports four sets, every one fitted to or chosen for cars; its model node holds the errata's one truck column, for freeways, the authors' simulator's rule for making a truck from a car and the simulator's city truck length in prose, at verified, and reads them as a demonstrator's settings and not a measured truck, so no truck set is exported."
+rationale = "The length the authors' simulator draws a truck at in its city scenario, which the node reads as oversize for visualisation, at the node's tier: a comparator, read by nothing in play. The game's heavy vehicle drives by the car set with 12 m and two thirds of the car's v0 (fleet-heavy-length, fleet-heavy-desired-speed-ratio); the heavy driver probe discharges a signal queue and drives the starter city with a heavy vehicle made from this figure beside the game's, so a player can see what the corpus's held truck figures do to a queue's headways and the city's speeds against the engine's round defaults. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a truck set of the model from the node, when the binding refuses it and the probe reads the set."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-combination-saturation-headway"
+not_a_corpus_claim = true
+value = 4.42
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "vehicle-type/tractor-semitrailer.yml"
+span = "The through figure comes from 122 headways averaging 4.42 s against 2.19 s for cars, at 35–45 mph sites with lanes 10–15 ft wide. [verified]"
+tier = "verified"
+gap = "traffic-design's pack exports no vehicle type and no saturation headway by vehicle; its tractor-semitrailer node holds Agent and Crabtree 1982's Kentucky headways, NCHRP 505's design length and its 1970 accelerations in prose, and holds whether a modern semitrailer discharges the same open."
+rationale = "The mean saturation headway of a through combination truck at Agent and Crabtree 1982's Kentucky signals, at the node's tier: a comparator, read by nothing in play. With heavy-car-saturation-headway it is the 2.0 passenger-car equivalent the node holds, which the heavy driver probe sets beside the headway the engine's heavy vehicle leaves in a discharging queue under each held driver. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it as a parameter read from the node, when the binding refuses it."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-car-saturation-headway"
+not_a_corpus_claim = true
+value = 2.19
+unit = "s"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "vehicle-type/tractor-semitrailer.yml"
+span = "The through figure comes from 122 headways averaging 4.42 s against 2.19 s for cars, at 35–45 mph sites with lanes 10–15 ft wide. [verified]"
+tier = "verified"
+gap = "traffic-design's pack exports no vehicle type and no saturation headway by vehicle; its tractor-semitrailer node holds Agent and Crabtree 1982's Kentucky headways, NCHRP 505's design length and its 1970 accelerations in prose, and holds whether a modern semitrailer discharges the same open."
+rationale = "The mean saturation headway of a through car at the same Kentucky signals, at the node's tier: a comparator, read by nothing in play, the denominator of the node's 2.0 passenger-car equivalent beside heavy-combination-saturation-headway. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it as a parameter read from the node, when the binding refuses it."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-semitrailer-length"
+not_a_corpus_claim = true
+value = 19.8
+unit = "m"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "vehicle-type/tractor-semitrailer.yml"
+span = "The report uses a 19.8 m (65 ft) tractor-semitrailer for its clearance-time tables, which is the `length` held here. [verified]"
+tier = "verified"
+gap = "traffic-design's pack exports no vehicle type and no saturation headway by vehicle; its tractor-semitrailer node holds Agent and Crabtree 1982's Kentucky headways, NCHRP 505's design length and its 1970 accelerations in prose, and holds whether a modern semitrailer discharges the same open."
+rationale = "NCHRP 505's design tractor-semitrailer length, the node's held length, at the node's tier: a comparator, read by nothing in play. The longest vehicle the corpus holds; the heavy driver probe discharges a queue and drives the starter city with a heavy vehicle of this length beside the game's 12 m and the simulator's 10 m. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it as a parameter read from the node, when the binding refuses it."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
+id = "heavy-semitrailer-acceleration"
+not_a_corpus_claim = true
+value = 0.57
+unit = "m/s^2"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "vehicle-type/tractor-semitrailer.yml"
+span = "From a stop to 40 mph, a truck with 100 lb/hp averages 1.87 ft/s² (0.57 m/s²) and one with 400 lb/hp 0.71 ft/s² (0.22 m/s²). [verified] Table 29, from 1970 data; the metric values are [inference]."
+tier = "inference"
+gap = "traffic-design's pack exports no vehicle type and no acceleration by vehicle; its tractor-semitrailer node holds NCHRP 505's mean acceleration from a stop to 40 mph of a 100 lb/hp truck in ft/s², at verified, with the metric value an inference of the node's, and from 1970 data."
+rationale = "The mean acceleration from a stop to 40 mph of a 100 lb/hp truck in NCHRP 505, in the node's metric value and so at its inference tier: a comparator, read by nothing in play. The heavy driver probe drives its semitrailer with this a beside the freeway column's 0.5 m/s² and the game's car a of 3.814. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it as a parameter read from the node, when the binding refuses it."
+used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
+
+[[entry]]
 id = "pavement-esal-heavy-factor"
 not_a_corpus_claim = true
 value = "nhi-05-037-main-highway-2006/tf_class_9"

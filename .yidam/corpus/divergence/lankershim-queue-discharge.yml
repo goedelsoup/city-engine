@@ -189,6 +189,19 @@ description: |
   at the line beside the set's equilibrium gap. [verified] Source:
   [the composition draft](../../catalog/oq-td-discharge-composition.md). The divergence stays
   unexplained. [inference]
+  **The observer's two counts, at c07d2129.** Timing each rear over the line by the run's one
+  vehicle length, the observer read a heavy vehicle's rear 7 m early; from eace5bf2 it reads each
+  vehicle's own length. [verified] Source: [the sim-core crate](../../catalog/ce-sim-core.md) at
+  eace5bf2. And in a placed queue it registers the second standing car, within the head distance
+  of the first and standing past the standing time, as the head of a second queue, so every
+  position is counted twice with a shift of one: the pooled by-position headways are the mean of a
+  position's and the next's, 2.10 for 2.25 at the second and 1.88 for 1.95 at the third, which
+  [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) avoids by reading its first
+  counted queue alone. [verified] Source: the probe at c07d2129. Conformance pools every counted
+  queue, so the engine's reported headways by position lean on the faster positions behind them by
+  a few hundredths of a second; the lean is small beside the 0.2 to 0.4 s shortfall and runs the
+  engine's way, so it is a harness measure to assess and not the cause. [inference] The divergence
+  stays unexplained. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-discharge-composition.md

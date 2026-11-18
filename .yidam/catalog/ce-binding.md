@@ -716,3 +716,10 @@ Renewal on water-main-replacement-cost before the unit check, and game_street_bu
 Capital on street-build-cost; both docs say the line is refused the day it carries another part.
 game_street_costs, reading the HERS resurfacing and reconstruction lines by prefix, checks nothing.
 Clippy is clean.
+
+Re-read at 666b32f0. game_heavy_driver_comparators reads the thirteen held truck figures from
+gameplay defaults into HeavyDriverComparators, a freeway truck, a simulator truck, an order-of-2-s
+truck, a semitrailer and the Kentucky passenger car equivalent, with the weakest tier of the
+thirteen, and refuses each through refuse_carried_parameter the day a set of the IDM model carries
+a parameter from the default's node with its value in its unit; TRACTOR_SEMITRAILER_NODE names the
+vehicle-type node the pack has no section for. Clippy is clean.

@@ -9,6 +9,18 @@ description: |
   scenario's speeds are a freeway's, chosen for a run; the ratio carries over and the speeds do
   not. [verified] Source: the same, the entry's gap and rationale. Whether trucks keep that
   ratio to cars on a signalled street is not something the scenario says. [inference]
+  **Read beside the corpus's held speeds, at c07d2129.** The ratio gives the game's heavy vehicle
+  13.33 m/s on the city set, 48 km/h, where [the freeway column's 80
+  km/h](heavy-freeway-desired-speed.yml) is above the car set's own 19.99 m/s and so caps nothing
+  on a city street. In [the heavy driver probe's](../../catalog/ce-heavy-driver-probe.md) placed
+  queue the lower desired speed holds the fronts behind the game's truck at 11.4 m/s by the tenth
+  position where the all-car queue reaches 12.2, and in the starter city its heavy vehicles run
+  3.76 m/s to the cars' 4.10; the column's truck at the car's speed runs slower still, 2.84 m/s,
+  for its acceleration and not its speed. [verified] Source: the probe. So on a signalled street
+  the heavy vehicle's speed is set by the queue's acceleration more than by its desired speed, and
+  the ratio moves the queue little either way. [inference] The 0.667 stands, and the draft asks
+  for the speed with the vehicle type. [verified] Source: [the heavy driver
+  draft](../../catalog/oq-td-heavy-driver.md).
 properties:
   choice_kind: gameplay-default
   key: fleet-heavy-desired-speed-ratio
@@ -25,5 +37,9 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: heavy-freeway-desired-speed.yml
+    relationship: related-to
+  - target: heavy-freeway-max-acceleration.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

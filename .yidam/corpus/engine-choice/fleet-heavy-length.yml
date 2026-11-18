@@ -9,6 +9,21 @@ description: |
   Its gap is absent: traffic-design's IDM sets are fitted to cars, and its on-ramp scenario gives
   trucks 12 m for a run, with IDM values chosen rather than fitted. The binding refuses a heavy
   vehicle no longer than a car. [verified] Source: the same, the entry's gap and rationale.
+  **Read beside the corpus's held lengths, at c07d2129.** [The heavy driver
+  probe](../../catalog/ce-heavy-driver-probe.md) places the game's heavy vehicle fourth in a
+  standing queue of ten: it takes 2.54 s at its position against the all-car queue's 1.81, 1.40 of
+  a car by its own headway and 1.21 with its follower, where the Kentucky study's combination
+  truck takes 2.02 of a car and HCM 2000's equivalent is 2.0. Stretched to [the semitrailer's 19.8
+  m](heavy-semitrailer-length.yml) under the same driving it takes 3.25 s, 1.79 of a car; at the
+  simulator scenario's [10 m](heavy-simulator-city-length.yml) with its rule 2.43 s, 1.34.
+  [verified] Source: the probe. So the length alone cannot carry the game's truck to the measured
+  figure, and the corpus's two accelerations, [the column's 0.5
+  m/s²](heavy-freeway-max-acceleration.yml) and [the semitrailer's
+  0.57](heavy-semitrailer-acceleration.yml), carry it past to 4.8 and 5.0; the starter city's
+  throughput is unmoved under any of the six, 1161 to 1227 exits in twenty minutes. [inference]
+  The 12 m stands, as a figure between the scenario's draw-time 10 m and the one measured length,
+  and [the heavy driver draft](../../catalog/oq-td-heavy-driver.md) asks traffic-design for a
+  vehicle type for a truck on a city street. [verified] Source: the draft.
 properties:
   choice_kind: gameplay-default
   key: fleet-heavy-length
@@ -25,5 +40,11 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: heavy-semitrailer-length.yml
+    relationship: related-to
+  - target: heavy-simulator-city-length.yml
+    relationship: related-to
+  - target: heavy-freeway-max-acceleration.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of

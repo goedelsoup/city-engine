@@ -126,6 +126,15 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     truck column is for freeways, and the authors' simulator's trucks are held only in prose. The engine borrows the on-ramp scenario's 12 m and its
     desired speed ratio, which were chosen for a freeway run (`fleet-heavy-length`,
     `fleet-heavy-desired-speed-ratio`).
+    **Measured at `c07d2129`.** The thirteen figures the corpus holds in prose, the freeway
+    column, the time gap of the order of 2 s, the simulator's T × 1.1 and a × 0.8 with its 10 m
+    city truck, Kentucky's 4.42 and 2.19 s saturation headways and the 19.8 m semitrailer with
+    its 0.57 m/s², are read around the pack as gameplay defaults with their spans, and the
+    `heavy-driver-probe` example reads the game's heavy vehicle beside five drivers built from
+    them: 1.40 of a car at its position in a placed queue, 1.34 to 1.79 for the drivers that keep
+    the car set's acceleration, 4.76 and 4.97 for the column's, where Kentucky's truck is 2.02.
+    The 12 m and the 0.667 stand; what a city truck's acceleration is, and a vehicle type the
+    pack could export, are asked in [traffic-design-heavy-driver.md](traffic-design-heavy-driver.md).
 
 ## 7. Walkers
 
@@ -167,4 +176,6 @@ now comes from the pack, so `midblock-crossing-speed` retires for a selection be
 TCQSM sets, and the 18 m street's gap goes from 19.8 to 21.0 s. The phase's readings of the
 crossing delay, DfT's compliance and Chen 2015 are held in nodes. The engine's gap texts now
 cite them (`8f32dc12`), and items 11, 22 and 23 above say what remains. Since the pin, main has
-moved only by operational commits.
+moved only by operational commits. Item 16 is measured at `c07d2129`: the pin exports no vehicle
+type, and the thirteen truck figures its IDM node and its tractor-semitrailer node hold in prose
+reach the engine around the pack, as comparators nothing in play reads.

@@ -1132,3 +1132,11 @@ Lubbock's, which the pack leaves out until the corpus exports the cost line's co
 its rationale ends that the binding refuses the line the day the pack carries its component as
 anything but renewal, and that among the four renewal lines the selection stays the engine's.
 No value changed; check-spans still holds 42 unexported spans.
+
+Re-read at 666b32f0. Thirteen unexported entries read traffic-design's held truck figures around
+the pack, each labelled not a corpus claim and read by nothing in play: the freeway column's v0 80
+km/h, T 1.8 s, s0 3 m, a 0.5 m/s² and b 1.0 m/s² and the order-of-2-s headway from the IDM node's
+prose; the simulator's T × 1.1, a × 0.8 and 10 m city length from the same; the Kentucky study's
+4.42 s combination and 2.19 s car saturation headways, the 19.8 m length and the 0.57 m/s² from a
+stop, at inference, from the tractor-semitrailer node. Each names its node, a verbatim span and
+its tier; check-spans holds 55 unexported spans.

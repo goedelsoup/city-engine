@@ -1,0 +1,43 @@
+class: engine-choice
+label: "Heavy freeway desired speed: 80 km/h, Treiber and Kesting's truck column, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 666b32f0 the engine reads 80 km/h as the desired
+  speed of Treiber and Kesting's one truck column, which their IDM node says is for freeways and
+  holds in prose, the pack exporting no truck set. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 666b32f0, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at 0bd97e7b, which exports no vehicle type. The
+  binding refuses it the day a set of the IDM model carries a parameter read from its node with
+  its value in its unit. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and
+  [the game](../../catalog/ce-game.md) at 666b32f0.
+  **What it does.** Nothing in play: the game's heavy vehicle keeps [12 m](fleet-heavy-length.yml)
+  and [two thirds of a car's desired speed](fleet-heavy-desired-speed-ratio.yml) over the car set,
+  and both stand. It lets [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) build
+  the column's truck from the game's car set, v0 the lesser of the car's and 80 km/h. On the city
+  set, whose v0 is 19.99 m/s, 72 km/h, the cap binds nothing, so the column's truck wants the
+  car's speed where the game's wants 13.33 m/s; its 8.63 s at the fourth position of a placed
+  queue comes from [its 0.5 m/s²](heavy-freeway-max-acceleration.yml), not from here. [verified]
+  Source: the probe at c07d2129. The figures are evidence about the engine, never about cities.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: heavy-freeway-desired-speed
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: fleet-heavy-desired-speed-ratio.yml
+    relationship: related-to
+  - target: heavy-freeway-max-acceleration.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
