@@ -133,6 +133,7 @@ struct Drove {
     heavy_share: f64,
     min_gap: f64,
     max_braking: f64,
+    max_braking_applied: f64,
     lane_changes: usize,
     /// Sampled pairs on one lane whose follower's front lay past its leader's rear, and how many
     /// of those had a heavy vehicle in them.
@@ -208,6 +209,7 @@ fn drive(root: &std::path::Path, city: &StarterCity, fleet: &FleetDefaults, minu
         heavy_share: if metres > 0.0 { log.heavy_link_metres.iter().sum::<f64>() / metres } else { f64::NAN },
         min_gap: log.min_gap,
         max_braking: log.max_braking,
+        max_braking_applied: log.max_braking_applied,
         lane_changes: log.lane_changes,
         overlaps,
         heavy_overlaps,
@@ -303,7 +305,7 @@ fn main() -> Result<(), String> {
     city.demand.starts_at = peak as f64;
     println!("2. the starter city from hour {peak} for {minutes} minutes under each heavy driver, the game's heavy share of trip ends and its walkers; micro's vehicles sampled each second");
     println!(
-        "{:<44} {:>8} {:>8} {:>8} {:>8} {:>7} {:>7} {:>7} {:>8} {:>7} {:>9} {:>6} {:>7} {:>6} {:>7} {:>6}",
+        "{:<44} {:>8} {:>8} {:>8} {:>8} {:>7} {:>7} {:>7} {:>8} {:>7} {:>9} {:>7} {:>6} {:>7} {:>6} {:>7} {:>6}",
         "driver",
         "hv m/s",
         "car m/s",
@@ -315,6 +317,7 @@ fn main() -> Result<(), String> {
         "hv share",
         "min gap",
         "brake",
+        "applied",
         "lanes",
         "overlap",
         "hv ovl",
@@ -324,7 +327,7 @@ fn main() -> Result<(), String> {
     for cfg in configs.iter().skip(1) {
         let d = drive(&root, &city, &FleetDefaults { ends: fleet.ends, heavy: cfg.heavy.unwrap() }, minutes)?;
         println!(
-            "{:<44} {:>8.3} {:>8.3} {:>8.3} {:>8.3} {:>7.1} {:>7.1} {:>7} {:>8.4} {:>7.2} {:>9.2e} {:>6} {:>7} {:>6} {:>7} {:>6}",
+            "{:<44} {:>8.3} {:>8.3} {:>8.3} {:>8.3} {:>7.1} {:>7.1} {:>7} {:>8.4} {:>7.2} {:>9.2e} {:>7.2} {:>6} {:>7} {:>6} {:>7} {:>6}",
             cfg.name,
             d.heavy_speed,
             d.car_speed,
@@ -336,6 +339,7 @@ fn main() -> Result<(), String> {
             d.heavy_share,
             d.min_gap,
             d.max_braking,
+            d.max_braking_applied,
             d.lane_changes,
             d.overlaps,
             d.heavy_overlaps,
