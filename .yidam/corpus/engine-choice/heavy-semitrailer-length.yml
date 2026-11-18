@@ -1,0 +1,56 @@
+class: engine-choice
+label: "Heavy semitrailer length: 19.8 m, the clearance-time tables' tractor-semitrailer, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 666b32f0 the engine reads 19.8 m, 65 ft, as the
+  tractor-semitrailer the report behind traffic-design's vehicle-type node uses for its
+  clearance-time tables, the node's own length property, which the pack leaves out with the node
+  for want of a vehicle-type section. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 666b32f0, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at 0bd97e7b, which exports no vehicle type. The
+  binding refuses it the day a set of the IDM model carries a parameter read from its node with
+  its value in its unit. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and
+  [the game](../../catalog/ce-game.md) at 666b32f0.
+  **What it does.** Nothing in play: the game's heavy vehicle keeps [12 m](fleet-heavy-length.yml)
+  and [two thirds of a car's desired speed](fleet-heavy-desired-speed-ratio.yml) over the car set,
+  and both stand. It lets [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) drive a
+  19.8 m vehicle two ways, by the game's driving and by the column's with [the semitrailer's 0.57
+  m/s²](heavy-semitrailer-acceleration.yml). Under the game's driving it takes 3.25 s at the
+  fourth position of a placed queue against 2.54 at 12 m, 1.79 of a car, and in the starter city
+  runs 3.59 m/s to the cars' 4.16; so the length alone moves the game's truck from 1.40 to 1.79 of
+  a car, still under Kentucky's 2.02. [inference] [verified] Source: the probe at c07d2129. The
+  figures are evidence about the engine, never about cities. [inference] The length found a defect
+  in micro: its lane change checks its room against the vehicles on the target lane alone, and
+  under the semitrailer a car changed lane 0.99 m inside the rear of one that had crossed onto the
+  next lane with 11 m of it still on the target lane, the run's first negative gap; the run's
+  minimum of −7.95 m is of the kind a car standing at its line on another approach into that lane
+  reads to the same hanging rear, since micro's leader search projects a rear back along the
+  follower's route whichever lane it lies on. [verified] Source: [the sim-core
+  crate](../../catalog/ce-sim-core.md) at eace5bf2 and the probe at c07d2129. A 5 m car's rear
+  hangs back at most 5 m, and no overlap was sampled under the game's 12 m, so the exposure grows
+  with the length and the fix is a check across the junction for a leader as there is one for a
+  follower. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: heavy-semitrailer-length
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: fleet-heavy-length.yml
+    relationship: related-to
+  - target: heavy-semitrailer-acceleration.yml
+    relationship: related-to
+  - target: heavy-simulator-city-length.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

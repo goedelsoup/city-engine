@@ -1,0 +1,51 @@
+class: engine-choice
+label: "Heavy freeway maximum acceleration: 0.5 m/s², Treiber and Kesting's truck column, a comparator read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from 666b32f0 the engine reads 0.5 m/s² as the maximum
+  acceleration a of Treiber and Kesting's freeway truck column, held in prose on their IDM node.
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 666b32f0, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at 0bd97e7b, which exports no vehicle type. The
+  binding refuses it the day a set of the IDM model carries a parameter read from its node with
+  its value in its unit. [verified] Source: [the binding crate](../../catalog/ce-binding.md) and
+  [the game](../../catalog/ce-game.md) at 666b32f0.
+  **What it does.** Nothing in play: the game's heavy vehicle keeps [12 m](fleet-heavy-length.yml)
+  and [two thirds of a car's desired speed](fleet-heavy-desired-speed-ratio.yml) over the car set,
+  and both stand. It lets [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) build
+  the column's truck with it beside the car set's 3.814 m/s². It is the figure that sets the
+  column's truck apart: 8.63 s at the fourth position of a placed queue against the game's heavy
+  vehicle's 2.54 and the all-car 1.81, 4.76 of a car where Kentucky's measured truck is 2.02 and
+  HCM 2000's equivalent 2.0, and every later position's front crosses the line under 8.7 m/s where
+  the all-car queue reaches 12.2; in the starter city the column's heavy vehicles run 2.84 m/s to
+  the cars' 3.73 with the most vehicles present of any driver, 20.3 heavy and 194.9 cars. Length
+  moves the headway little beside this: 12 to 19.8 m under the game's driving is 2.54 to 3.25 s,
+  the set's 3.814 to this 0.5 at 12 m is 2.54 to 8.63. [verified] Source: the probe at c07d2129.
+  The figures are evidence about the engine, never about cities. [inference] Which acceleration a
+  truck takes from a stop on a city street is what [the heavy driver
+  draft](../../catalog/oq-td-heavy-driver.md) asks traffic-design, the column's being a freeway
+  figure and [the semitrailer's](heavy-semitrailer-acceleration.yml) a 1970 one. [verified]
+  Source: the draft.
+properties:
+  choice_kind: gameplay-default
+  key: heavy-freeway-max-acceleration
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: heavy-semitrailer-acceleration.yml
+    relationship: related-to
+  - target: heavy-simulator-acceleration-factor.yml
+    relationship: related-to
+  - target: fleet-heavy-length.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
