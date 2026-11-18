@@ -5,7 +5,9 @@
 //! An observer watches one approach lane and the lane past its line, which meet with no
 //! connector length between them. It reads every vehicle after each step and judges the queues
 //! once the run is over. It knows nothing of signals: a queue begins wherever a head stands at
-//! the line, through a red or a blocked junction alike.
+//! the line, through a red or a blocked junction alike. A car behind a head belongs to that
+//! head's queue, however near the line it stood: it heads no queue of its own until it has moved
+//! off and stood again.
 
 use std::collections::HashMap;
 
@@ -40,6 +42,8 @@ struct Track {
     stood: bool,
     /// Whether it has stood at the line long enough, and near enough, to head a queue.
     head_ready: bool,
+    /// Whether it stands in a queue behind a head that has moved off, until it moves off itself.
+    queued: bool,
     /// The last time it moved off from standing on the approach.
     moved_off: Option<f64>,
     /// The time, its rear's distance past the line, m, and its speed at the last observation.
@@ -100,13 +104,14 @@ impl DischargeObserver {
                 match (standing, tr.standing_since) {
                     (true, None) => tr.standing_since = Some(t),
                     (true, Some(since)) => {
-                        if t - since >= r.head_standing_time - 1e-9 && self.line - veh.s <= r.head_distance {
+                        if !tr.queued && t - since >= r.head_standing_time - 1e-9 && self.line - veh.s <= r.head_distance {
                             tr.head_ready = true;
                         }
                     }
                     (false, Some(_)) => {
                         tr.standing_since = None;
                         tr.moved_off = Some(t);
+                        tr.queued = false;
                         if std::mem::take(&mut tr.head_ready) {
                             heads_off.push(veh.id);
                         }
@@ -138,9 +143,20 @@ impl DischargeObserver {
             tr.rear = Some((t, rear, veh.v));
         }
         on_approach.sort_by(|a, b| b.0.total_cmp(&a.0));
+        // Heads from the line back, so that a car behind one that moved off this same step is
+        // that head's queue's and heads none itself.
+        heads_off.sort_by_key(|id| on_approach.iter().position(|(_, i)| i == id));
         for head in heads_off {
-            let behind = on_approach.iter().skip_while(|(_, id)| *id != head);
-            let cars = behind.map(|&(_, id)| (id, id == head || self.tracks[&id].stood)).collect();
+            if self.tracks[&head].queued {
+                continue;
+            }
+            let behind: Vec<u64> = on_approach.iter().skip_while(|(_, id)| *id != head).map(|&(_, id)| id).collect();
+            let cars = behind.iter().map(|&id| (id, id == head || self.tracks[&id].stood)).collect();
+            for &id in &behind[1..] {
+                let tr = self.tracks.get_mut(&id).expect("every car on the approach is tracked");
+                tr.queued = true;
+                tr.head_ready = false;
+            }
             self.queues.push(Queue { cars });
         }
     }
@@ -319,6 +335,22 @@ mod tests {
         }
         let speeds: Vec<f64> = counted.iter().flatten().map(|&(_, _, v)| v).collect();
         assert_eq!(speeds, obs.front_crossing_speeds());
+    }
+
+    #[test]
+    fn a_car_behind_a_head_belongs_to_its_queue_and_heads_none_of_its_own() {
+        // The second car in a standing queue has its front within the head distance of the line
+        // and stands as long as the head: it is the head's queue's second car, not the head of a
+        // second queue one position on. One queue a cycle, then, and no two heads moving off
+        // within one cycle of each other.
+        let obs = watch(2.5);
+        let cycles: Vec<u64> =
+            obs.queues.iter().map(|q| (obs.tracks[&q.cars[0].0].moved_off.expect("a head moved off") / 60.0).floor() as u64).collect();
+        assert!(cycles.len() >= 58 && cycles.len() <= 60, "{} queues", cycles.len());
+        assert!(cycles.windows(2).all(|w| w[1] > w[0]), "{cycles:?}");
+        assert_eq!(obs.headways().len(), obs.queues.len());
+        // Every queue's second car stood as the queue's own, within the head distance.
+        assert!(obs.queues.iter().all(|q| q.cars.len() >= 4 && q.cars[1].1));
     }
 
     #[test]
