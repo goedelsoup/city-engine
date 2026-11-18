@@ -1,0 +1,9 @@
+format_version: 1
+phase: hanging-rear-lane-change
+type: Assessment
+input:
+  commit: 8c014499a694553afc9805f2b1dbb147d0ce2ac2
+  manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
+  config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
+  kuten: inquiry
+  kuten_revision: 2
