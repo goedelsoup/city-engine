@@ -65,7 +65,6 @@ pub struct DischargeObserver {
     exit: LaneId,
     /// Length of the approach, so of the distance from its upstream end to the line, m.
     line: f64,
-    length: f64,
     tracks: HashMap<u64, Track>,
     queues: Vec<Queue>,
 }
@@ -75,15 +74,7 @@ impl DischargeObserver {
     pub fn new(sim: &MicroSim, approach: LaneId, exit: LaneId, rules: DischargeRules) -> Self {
         assert!(sim.graph().successors(approach).contains(&exit), "the exit lane leaves the approach's line");
         assert!(rules.first_position >= 2, "a headway needs a car ahead");
-        Self {
-            rules,
-            approach,
-            exit,
-            line: sim.graph().lane_length(approach),
-            length: sim.vehicle_length(),
-            tracks: HashMap::new(),
-            queues: Vec::new(),
-        }
+        Self { rules, approach, exit, line: sim.graph().lane_length(approach), tracks: HashMap::new(), queues: Vec::new() }
     }
 
     /// Reads every vehicle on the two lanes; call it after each step.
@@ -93,10 +84,12 @@ impl DischargeObserver {
         let mut on_approach: Vec<(f64, u64)> = Vec::new();
         let mut heads_off = Vec::new();
         for veh in sim.vehicles() {
+            // Each vehicle's rear by its own length: a heavy vehicle's is longer than the run's.
+            let length = veh.driver().length;
             let rear = if veh.lane == self.approach {
-                veh.s - self.line - self.length
+                veh.s - self.line - length
             } else if veh.lane == self.exit {
-                veh.s - self.length
+                veh.s - length
             } else {
                 continue;
             };
@@ -134,7 +127,7 @@ impl DischargeObserver {
                     tr.rear_crossed = cross(0.0);
                 }
                 if tr.front_crossed.is_none() {
-                    tr.front_crossed = cross(-self.length);
+                    tr.front_crossed = cross(-length);
                 }
             }
             if let Some((tc, _)) = tr.rear_crossed {
