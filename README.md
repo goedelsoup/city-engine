@@ -417,9 +417,10 @@ slice of traffic:
   links within 5 s of each other are 0 to 6 a run, every one a left after a through at a phase
   change, with a post-encroachment time of 1.80 s or more. The log now carries the braking
   applied beside the asked (`max_braking_applied`), and the engine bounds the IDM's ask
-  nowhere; traffic-design's IDM node holds the authors' 2026 simulator clipping it at
-  −18 m/s², which at a stand would change nothing applied and would stop the car asked 115 in
-  7.2 m where its gap was 5.3 `[inference]`. All of it is evidence about the engine, never
+  nowhere; traffic-design's IDM node holds the authors' 2026 simulator flooring the gap in the
+  interaction term at s0, so a stand short of the jam distance asks nothing there, and clipping
+  the result at −18 m/s². The floor would take the 1.8e4 to 0 and change nothing applied; the
+  clip would stop the car asked 115 in 7.2 m where its gap was 5.3 `[inference]`. All of it is evidence about the engine, never
   about cities. Heavy vehicles wear the streets most: the game counts each link's
 18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
 truck factors for NHI-05-037's class 9 and light vehicles. Each street's pavement is built for

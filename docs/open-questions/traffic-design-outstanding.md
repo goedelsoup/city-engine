@@ -169,7 +169,8 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     (`design-decision/starter-city-left-turns-permissive.yml`). How large is the effect, and does
     it hold outside a city that bans right turn on red?
 24. The IDM node writes the model's acceleration with no bound and calls it collision-free, and
-    holds the authors' 2026 simulator clipping the result at −18 m/s² as a demonstrator's code.
+    holds the authors' 2026 simulator flooring the gap in the interaction term at s0 and
+    clipping the result at −18 m/s² as a demonstrator's code.
     Whether the model as published bounds its deceleration, and whether a stand short of the
     jam distance is meant to ask a(s0/s)², is not held. The engine clips nothing and logs the
     ask and the applied apart from `e4b4b11f`; the merge probe at `373d2b60` reads the

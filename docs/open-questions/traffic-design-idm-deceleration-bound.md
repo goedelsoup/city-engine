@@ -20,16 +20,18 @@ model asks, and what the corpus says it asks.
 The IDM node's formulation gives "v̇ = a [1 − (v/v0)^δ − (s*(v, Δv)/s)²]" with "s* = s0 +
 s1·√(v/v0) + T·v + v·Δv / (2√(a·b))", at `[verified]`, and the node calls the model
 "collision-free" at `[verified]` from Treiber, Hennecke and Helbing 2000. Its paragraph on the
-floor says the authors' simulator "floors it as the corpus's calculators do", that "the result is
-clipped at −18 m/s²", at `[verified]` from traffic-simulation.de models.js lines 176–183, and
+floor says the authors' simulator "floors it as the corpus's calculators do: s* = s0 + max(0,
+v·T + v·Δv/(2√(a·b))), with the gap in the interaction term floored at s0", and that "the
+result is clipped at −18 m/s²", at `[verified]` from traffic-simulation.de models.js lines 176–183, and
 that "That is the code of 2026, not of the 2006 runs, so it shows how the authors run the model
 now, not that the papers' figures used the floor", at `[inference]`; "How far the floor moves a
 published run's figures is [open]". The red-light paragraph reads a red light "met as a standing
 obstacle", pinning √(ab) near 1.7 m/s² at `[verified]`.
 
-Nothing in the node bounds the deceleration the formula asks. At a stand the formula is
+Nothing in the node's formulation bounds the deceleration the formula asks. At a stand it is
 v̇ = a(1 − (s0/s)²): a vehicle standing nearer its leader, or its line, than the jam distance is
-asked to brake, without bound as s closes, though it is not moving.
+asked to brake, without bound as s closes, though it is not moving. With the gap floored at s0
+in the interaction term, as the node says the simulator has it, the same stand asks nothing.
 
 ## What the engine found
 
