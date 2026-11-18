@@ -565,7 +565,7 @@ fn hardest_table(d: &Drove, dt: f64) {
         by_term.entry(format!("{:?}", h.h.by)).or_default().push(h);
     }
     println!(
-        "{:<18} {:>8} {:>8} {:>9} {:>9} {:>7} {:>5} {:>5} {:>11} {:>8} {:>6} {:>7} {:>8}  {}",
+        "{:<18} {:>8} {:>8} {:>9} {:>9} {:>7} {:>5} {:>5} {:>11} {:>8} {:>6} {:>7} {:>8}  at >8",
         "asked by",
         "steps",
         "standing",
@@ -578,8 +578,7 @@ fn hardest_table(d: &Drove, dt: f64) {
         "v at >8",
         "veh>8",
         "heavy",
-        "spell s",
-        "at >8"
+        "spell s"
     );
     for (term, hs) in &by_term {
         let mut asked: Vec<f64> = hs.iter().map(|h| h.h.asked).collect();
@@ -737,25 +736,15 @@ fn main() -> Result<(), String> {
     println!("   readings: all across-approach leaders read; at line: those within {AT_LINE} m of the line, which the rest of the columns read; stood: time standing with such a leader; u.rear: merges under the first's rear; brake: the run's hardest braking asked anywhere; applied: the hardest any vehicle applied over a step");
     println!();
     println!("gaps under s0 over the run, and the hardest braking any asked, by where its leader was");
-    println!("{:<44} {:>8} {:>5} {:>10} {:>8}  {}", "driver", "gaps<s0", ">100", "asked max", "gap m", "leader");
+    println!("{:<44} {:>8} {:>5} {:>10} {:>8}  leader", "driver", "gaps<s0", ">100", "asked max", "gap m");
     for (name, class, asked, gap, n, absurd) in &hardest_close {
-        println!("{:<44} {:>8} {:>5} {:>10.3e} {:>8.4}  {}", name, n, absurd, asked, gap, class);
+        println!("{name:<44} {n:>8} {absurd:>5} {asked:>10.3e} {gap:>8.4}  {class}");
     }
     println!();
     println!("the run's hardest asked braking, by the term that asked it; steps >8: steps whose hardest was over 8 m/s², and at a stand");
     println!(
-        "{:<44} {:>10} {:>9} {:>8} {:>8} {:>8} {:>8} {:>6} {:>5} {:>7}  {}",
-        "driver",
-        "asked max",
-        "measure",
-        "v m/s",
-        "to end",
-        "steps>8",
-        "standing",
-        "veh>8",
-        "heavy",
-        "spell s",
-        "asked by, vehicle, lines at the >8 steps"
+        "{:<44} {:>10} {:>9} {:>8} {:>8} {:>8} {:>8} {:>6} {:>5} {:>7}  asked by, vehicle, lines at the >8 steps",
+        "driver", "asked max", "measure", "v m/s", "to end", "steps>8", "standing", "veh>8", "heavy", "spell s"
     );
     for (name, d) in &runs {
         if let Some(h) = d.hardest.iter().max_by(|a, b| a.h.asked.total_cmp(&b.h.asked)) {
