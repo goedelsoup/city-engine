@@ -202,6 +202,15 @@ description: |
   a few hundredths of a second; the lean is small beside the 0.2 to 0.4 s shortfall and runs the
   engine's way, so it is a harness measure to assess and not the cause. [inference] The divergence
   stays unexplained. [inference]
+  **The second head, at 76b83c7a.** It was the placed queue's alone. In the harness cars stand
+  s0, 2.98 m, short of the line, so the second car's front is 10.97 m back from a head at the
+  line, past the 10 m head distance, and conformance never counted one; with the observer now
+  counting a car behind a head as its queue's, every discharge outcome is unchanged to the
+  thousandth: 1.773 s mean, 2.197, 1.923, 1.801 and 1.741 s by position, 12.378 m/s at the
+  line. [verified] Source: [the conformance report](../../catalog/ce-conformance-report.md) at
+  76b83c7a, and [sim-core](../../catalog/ce-sim-core.md) at 76b83c7a. So the lean by a few
+  hundredths read at c07d2129 was none: the pooled headways were the first queues' alone, and
+  the harness measure is not the cause. The divergence stays unexplained. [inference]
 properties:
   status: unexplained
   source_path: docs/open-questions/traffic-design-discharge-composition.md

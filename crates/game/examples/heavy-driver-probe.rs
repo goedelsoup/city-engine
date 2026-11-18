@@ -13,8 +13,9 @@
 //! equivalent they make beside the Kentucky 4.42 s over 2.19 s the corpus holds. Second, the
 //! starter city from its busiest hour for some minutes under each heavy driver, with the game's
 //! heavy share of trip ends and its walkers: the time-mean speed of the heavy vehicles and of
-//! the cars on micro, how many stood, what left, the heavy metres' share and the run's closest
-//! gap and hardest braking.
+//! the cars on micro, how many stood, what left, the heavy metres' share, the run's closest
+//! gap and hardest braking, and the overlaps sampled: on one lane, and across a junction under
+//! a rear hanging back onto the lane it left.
 //!
 //! A probe; output is evidence about the engine, never about cities. Nothing here changes what
 //! the game plays by.
@@ -107,8 +108,7 @@ fn discharge(micro: &MicroDefaults, heavy: Option<IdmParams>, rules: DischargeRu
     if sim.log().exited < QUEUE {
         return Err(format!("{} of {QUEUE} vehicles left by {CYCLE} s", sim.log().exited));
     }
-    // The first queue counted is the head's; a vehicle behind it standing within the rule's
-    // distance of the line is counted as a head of its own queue too, which is left aside.
+    // The one queue counted is the head's: every vehicle standing behind it is its queue's.
     let counted = obs.counted();
     let Some(queue) = counted.first() else { return Err("the queue was not counted".into()) };
     if queue.len() != QUEUE - 1 {
@@ -138,6 +138,10 @@ struct Drove {
     /// of those had a heavy vehicle in them.
     overlaps: usize,
     heavy_overlaps: usize,
+    /// Sampled pairs across a junction: a vehicle on a lane whose front lay past the rear of one
+    /// gone on from that lane and still hanging back onto it, and how many had a heavy vehicle.
+    cross_overlaps: usize,
+    heavy_cross_overlaps: usize,
 }
 
 fn drive(root: &std::path::Path, city: &StarterCity, fleet: &FleetDefaults, minutes: f64) -> Result<Drove, String> {
@@ -150,12 +154,17 @@ fn drive(root: &std::path::Path, city: &StarterCity, fleet: &FleetDefaults, minu
     let per_second = (1.0 / MICRO_STEP).round() as usize;
     let (mut hv, mut cv, mut hn, mut cn, mut hs, mut cs, mut samples) = (0.0, 0.0, 0usize, 0usize, 0usize, 0usize, 0usize);
     let (mut overlaps, mut heavy_overlaps) = (0usize, 0usize);
+    let (mut cross_overlaps, mut heavy_cross_overlaps) = (0usize, 0usize);
     for step in 1..=steps {
         g.frame(MICRO_STEP / LENS_MAX_SPEED);
         if step % per_second == 0 {
             samples += 1;
+            let micro = g.lens().micro();
             let mut by_lane: Vec<(usize, f64, f64, bool)> = Vec::new();
-            for v in g.lens().micro().vehicles() {
+            // Rears hanging back over a junction onto the lane they left: that lane, where along
+            // it the rear is, and whether the vehicle is heavy.
+            let mut hanging: Vec<(usize, f64, bool)> = Vec::new();
+            for v in micro.vehicles() {
                 let standing = usize::from(v.v < 0.5);
                 if v.heavy() {
                     (hv, hn, hs) = (hv + v.v, hn + 1, hs + standing);
@@ -163,6 +172,10 @@ fn drive(root: &std::path::Path, city: &StarterCity, fleet: &FleetDefaults, minu
                     (cv, cn, cs) = (cv + v.v, cn + 1, cs + standing);
                 }
                 by_lane.push((v.lane.0, v.s, v.driver().length, v.heavy()));
+                let rear = v.s - v.driver().length;
+                if let Some(from) = v.from().filter(|_| rear < 0.0) {
+                    hanging.push((from.0, micro.graph().lane_length(from) + rear, v.heavy()));
+                }
             }
             by_lane.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));
             for w in by_lane.windows(2) {
@@ -170,6 +183,14 @@ fn drive(root: &std::path::Path, city: &StarterCity, fleet: &FleetDefaults, minu
                 if follower.0 == leader.0 && leader.1 - leader.2 < follower.1 {
                     overlaps += 1;
                     heavy_overlaps += usize::from(follower.3 || leader.3);
+                }
+            }
+            for &(lane, front, _, heavy) in &by_lane {
+                for &(left, rear, h) in &hanging {
+                    if left == lane && rear < front {
+                        cross_overlaps += 1;
+                        heavy_cross_overlaps += usize::from(heavy || h);
+                    }
                 }
             }
         }
@@ -190,6 +211,8 @@ fn drive(root: &std::path::Path, city: &StarterCity, fleet: &FleetDefaults, minu
         lane_changes: log.lane_changes,
         overlaps,
         heavy_overlaps,
+        cross_overlaps,
+        heavy_cross_overlaps,
     })
 }
 
@@ -280,7 +303,7 @@ fn main() -> Result<(), String> {
     city.demand.starts_at = peak as f64;
     println!("2. the starter city from hour {peak} for {minutes} minutes under each heavy driver, the game's heavy share of trip ends and its walkers; micro's vehicles sampled each second");
     println!(
-        "{:<44} {:>8} {:>8} {:>8} {:>8} {:>7} {:>7} {:>7} {:>8} {:>7} {:>9} {:>6} {:>7} {:>6}",
+        "{:<44} {:>8} {:>8} {:>8} {:>8} {:>7} {:>7} {:>7} {:>8} {:>7} {:>9} {:>6} {:>7} {:>6} {:>7} {:>6}",
         "driver",
         "hv m/s",
         "car m/s",
@@ -294,12 +317,14 @@ fn main() -> Result<(), String> {
         "brake",
         "lanes",
         "overlap",
-        "hv ovl"
+        "hv ovl",
+        "x-ovl",
+        "hv x"
     );
     for cfg in configs.iter().skip(1) {
         let d = drive(&root, &city, &FleetDefaults { ends: fleet.ends, heavy: cfg.heavy.unwrap() }, minutes)?;
         println!(
-            "{:<44} {:>8.3} {:>8.3} {:>8.3} {:>8.3} {:>7.1} {:>7.1} {:>7} {:>8.4} {:>7.2} {:>9.2e} {:>6} {:>7} {:>6}",
+            "{:<44} {:>8.3} {:>8.3} {:>8.3} {:>8.3} {:>7.1} {:>7.1} {:>7} {:>8.4} {:>7.2} {:>9.2e} {:>6} {:>7} {:>6} {:>7} {:>6}",
             cfg.name,
             d.heavy_speed,
             d.car_speed,
@@ -313,12 +338,17 @@ fn main() -> Result<(), String> {
             d.max_braking,
             d.lane_changes,
             d.overlaps,
-            d.heavy_overlaps
+            d.heavy_overlaps,
+            d.cross_overlaps,
+            d.heavy_cross_overlaps
         );
     }
     println!("   hv/car m/s: time-mean speed of the heavy vehicles and the cars on micro; stand: share of samples below 0.5 m/s; on: mean vehicles present; hv share: heavy metres over all micro metres");
     println!(
         "   overlap: sampled same-lane pairs whose follower's front lay past the leader's rear; hv ovl: those with a heavy vehicle in them"
+    );
+    println!(
+        "   x-ovl: sampled pairs across a junction, a front on a lane past the rear of a vehicle gone on from it and still hanging back onto it; hv x: those with a heavy vehicle"
     );
     Ok(())
 }

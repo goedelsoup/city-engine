@@ -84,7 +84,9 @@ slice of traffic:
   it, they change lane by MOBIL's symmetric rules on the pack's b_safe and Δa_th, with the
   politeness p a gameplay default. sim-core also has MOBIL's asymmetric, keep-right rules on
   the pack's Δa_bias; only a probe runs them. A lane change counts a vehicle about to cross into the
-  new lane as its follower there. A route may ask for a lane change to reach a turn; a vehicle
+  new lane as its follower there, and one gone on from that lane whose rear still hangs back
+  onto it as its leader; a vehicle whose own rear is still back over the junction it has
+  crossed does not change lane. A route may ask for a lane change to reach a turn; a vehicle
   off course moves toward it whenever MOBIL's safety criterion allows, a gameplay default, since
   MOBIL puts route-driven changes outside it, and one that reaches its lane's end off course
   misses the turn and goes on where its lane leads. One refused a lane nearer its turn is let
@@ -381,14 +383,26 @@ slice of traffic:
   The probe found two things about the engine itself. The discharge observer timed every rear
   with the run's one vehicle length, so a heavy vehicle's crossings were timed with a car's;
   from `eace5bf2` each vehicle's own length times it, and the measure is unchanged where every
-  vehicle is the run's. And micro's lane change checks its room against the vehicles on the
-  target lane alone: under the semitrailer a car changed lane 0.99 m inside the rear of one that
-  had crossed onto the next lane with 11 m of it still on the target lane, the run's first
-  negative gap; its minimum, −7.95 m, is of the kind a car standing at its line on another
-  approach into that lane reads to the same hanging rear, since the leader search projects a
-  rear back along the follower's route whichever lane it lies on `[inference]`. A 5 m car's rear
-  hangs back at most 5 m, and no overlap was sampled under the game's 12 m. Both are evidence
-  about the engine, never about cities. Heavy vehicles wear the streets most: the game counts each link's
+  vehicle is the run's. And micro's leader search read a rear hanging back over a junction only
+  along the follower's own route: a vehicle that had crossed onto some other lane with part of
+  it still on the lane behind was invisible to a vehicle there, and was projected back along
+  that vehicle's route for one standing at its line on another approach, so under the
+  semitrailer a car changed lane 0.99 m inside such a rear and the run's smallest gap read
+  −7.95 m. From `76b83c7a` a lane is single file to its end: the vehicle gone on from a lane
+  whose rear still hangs back onto it leads whatever is on that lane, whichever lane it went on
+  to, a lane change asks room of that rear too, a rear from another approach is read as at its
+  new lane's start, and a vehicle whose rear is still over the junction does not change lane.
+  Under the semitrailer the smallest gap is then 1.25 m, and no pair across a junction is
+  sampled in any of the six runs, where 164 were under the semitrailer before the fix and 1 to
+  23 under the others. The observer's second head was the placed queue's alone: in the harness
+  cars stand 2.98 m short of the line, so the second car's front is 10.97 m back, past the 10 m
+  head distance, and no second head was ever counted in conformance; from `76b83c7a` a car
+  behind a head belongs to that head's queue, and every conformance figure is unchanged to the
+  thousandth. The braking peak the probe prints is a single step's reading: a vehicle at its
+  line reads a gap near zero to another approach's vehicle just across the lane's start, up to
+  1.8e4 m/s² standing under the semitrailer, while the smallest gap sampled each second stays
+  above 1.15 m `[inference]`. All of it is evidence about the engine, never about cities. Heavy
+  vehicles wear the streets most: the game counts each link's
 18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
 truck factors for NHI-05-037's class 9 and light vehicles. Each street's pavement is built for
 its own traffic: its ESALs over a weekday's 24 assignments, times 365 and a 15-year design
@@ -2014,7 +2028,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**353 nodes** · 19 open · 337 sources · claims 2787v / 1148i / 39o · edges 852v / 23i / 0o · genesis 2026-10-18
+**354 nodes** · 19 open · 337 sources · claims 2797v / 1154i / 39o · edges 854v / 23i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

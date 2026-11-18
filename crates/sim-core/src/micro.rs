@@ -115,6 +115,12 @@ impl Vehicle {
         self.stopping_for
     }
 
+    /// The lane whose end its front last crossed, if it has crossed one since it was placed or
+    /// inserted. While `s` is short of its length, its rear still hangs back onto that lane.
+    pub fn from(&self) -> Option<LaneId> {
+        self.from
+    }
+
     /// Its IDM parameters and length, as the limit on its link has them (see
     /// [`MicroSim::set_link_limit`]).
     pub fn driver(&self) -> &IdmParams {
@@ -207,7 +213,8 @@ pub enum Kept {
     /// A vehicle it would move between, or its old leader or follower, had already moved in or
     /// out this step.
     Busy,
-    /// It would overlap the vehicle ahead or behind there, or one about to cross into the lane.
+    /// It would overlap the vehicle ahead or behind there, one about to cross into the lane,
+    /// or one that has crossed out of it whose rear still hangs back onto it.
     NoRoom,
     /// Moving toward its course, it would itself brake harder than b_safe there.
     OwnBraking,
@@ -1478,6 +1485,23 @@ impl MicroSim {
         }
         let mut cur = lane;
         for k in 0.. {
+            // A vehicle gone on from `cur` whose rear still hangs back onto it leads here,
+            // whichever lane it went on to and whichever the route takes: a lane is single
+            // file to its end. The line at that end is still judged, as behind a leader.
+            if let Some((j, rear)) = self.hanging_back(first, cur) {
+                if self.stops_at(cur, dist, v, stopping_for, None, (route, leg, k), &mut out) {
+                    out.line_behind_leader = Some(dist);
+                }
+                out.for_walkers = false;
+                out.giving_way = None;
+                let lead = &self.vehicles[j];
+                out.gap = dist + rear;
+                out.v_lead = lead.v;
+                out.vehicle = true;
+                out.leader = Some(j);
+                out.headway = dist + rear + lead.driver.length;
+                return out;
+            }
             if self.stops_at(cur, dist, v, stopping_for, None, (route, leg, k), &mut out) {
                 out.gap = dist;
                 out.v_lead = 0.0;
@@ -1504,7 +1528,12 @@ impl MicroSim {
             }
             if let Some(j) = first(nxt) {
                 let lead = &self.vehicles[j];
-                out.gap = dist + lead.s - lead.driver.length;
+                // A rear still short of the lane's start hangs back over the junction onto the
+                // lane it came from. One from another approach is read as at this lane's start,
+                // never as behind this front; one placed there, from no lane, as it lies.
+                let rear = lead.s - lead.driver.length;
+                let rear = if lead.from.is_some_and(|f| f != cur) { rear.max(0.0) } else { rear };
+                out.gap = dist + rear;
                 out.v_lead = lead.v;
                 out.vehicle = true;
                 out.leader = Some(j);
@@ -2147,13 +2176,31 @@ impl MicroSim {
             .collect()
     }
 
+    /// The vehicle gone on from `lane` whose rear hangs farthest back onto it, if any: on a
+    /// lane after `lane`, its rearmost vehicle, in the lens, if it crossed there from `lane` and
+    /// its rear is still short of the start; with that rear, m, negative, from the start.
+    fn hanging_back(&self, first: &dyn Fn(LaneId) -> Option<usize>, lane: LaneId) -> Option<(usize, f64)> {
+        self.graph
+            .successors(lane)
+            .iter()
+            .filter_map(|&n| {
+                let j = first(n)?;
+                let l = &self.vehicles[j];
+                let rear = l.s - l.driver.length;
+                (l.from == Some(lane) && rear < 0.0).then_some((j, rear))
+            })
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+    }
+
     /// One pass of MOBIL over every vehicle, from the start-of-step state. `acc` is what each
     /// vehicle drives by and `judged` what it would by its own set: a change compares `judged`
     /// before with the set's a after, so a queue's head on its free start is not drawn to every
     /// lane beside it by its own lower a. A vehicle changes at most once a step, and a vehicle whose leader or follower, old or new, has already moved
     /// in or out this step waits for the next. A vehicle with no follower in the new lane
     /// counts as its followers the vehicles about to cross into that lane from each lane at the
-    /// junction behind, if any. A vehicle that moves to a lane whose line is not
+    /// junction behind, if any; one with no leader there counts as its leader a vehicle that has
+    /// crossed out of that lane at the junction ahead whose rear still hangs back onto it,
+    /// whichever lane it went on to. A vehicle that moves to a lane whose line is not
     /// green stops for it, however near it is, so the braking that takes counts against the
     /// change: a change is never a way through a red. With
     /// [`set_give_way_at_b_safe`](Self::set_give_way_at_b_safe), one that moves to a lane whose
@@ -2187,6 +2234,11 @@ impl MicroSim {
             }
             let firsts = |l: LaneId| lanes[l.0].first().copied();
             let veh = &self.vehicles[c];
+            // A vehicle whose rear is still back over the junction it has crossed does not change
+            // lane: a change is instant, and would carry that rear across lanes it never drove.
+            if veh.from.is_some() && veh.s < veh.driver.length {
+                continue;
+            }
             // The lanes of its link that lead on, found once for its own lane and those beside.
             let course = self.course(&veh.route, veh.leg, veh.lane);
             let off = Self::off_course(course, self.graph.lane(veh.lane).index);
@@ -2226,15 +2278,24 @@ impl MicroSim {
                 } else {
                     Vec::new()
                 };
-                let near: Vec<usize> = [new_follower, new_leader].into_iter().flatten().chain(across.iter().map(|a| a.0)).collect();
+                // The leader across the junction ahead: a vehicle gone on from the target whose
+                // rear still hangs back onto it, and the gap this vehicle would have to that rear.
+                let beyond: Option<(usize, f64)> = if new_leader.is_none() {
+                    self.hanging_back(&firsts, target).map(|(j, rear)| (j, self.graph.lane_length(target) + rear - veh.s))
+                } else {
+                    None
+                };
+                let near: Vec<usize> =
+                    [new_follower, new_leader, beyond.map(|b| b.0)].into_iter().flatten().chain(across.iter().map(|a| a.0)).collect();
                 if near.iter().any(|&j| touched[j]) {
                     refused.push((target, Kept::Busy));
                     continue;
                 }
-                // Room: neither neighbour may overlap it.
+                // Room: neither neighbour may overlap it, nor a vehicle across either junction.
                 if new_leader.is_some_and(|j| self.vehicles[j].s - veh.s - self.vehicles[j].driver.length <= 0.0)
                     || new_follower.is_some_and(|j| veh.s - self.vehicles[j].s - veh.driver.length <= 0.0)
                     || across.iter().any(|&(_, gap)| gap <= 0.0)
+                    || beyond.is_some_and(|(_, gap)| gap <= 0.0)
                 {
                     refused.push((target, Kept::NoRoom));
                     continue;
@@ -3540,6 +3601,126 @@ mod tests {
         };
         assert_eq!(changes_with_arrival_at(4.5), 0);
         assert_eq!(changes_with_arrival_at(100.0), 1);
+    }
+
+    #[test]
+    fn a_change_is_refused_under_a_rear_hanging_back_from_the_lane_after() {
+        // At a junction, the kerb lane of a two-lane approach leads both straight on and into a
+        // turn; the outer lane only straight on. A 19.8 m vehicle has just crossed from the kerb
+        // lane into the turn, its rear still some 19 m back over the kerb lane. In the outer
+        // lane a car stands a metre behind another, and the kerb lane beside it reads empty
+        // along its own route straight on. A change under the hanging rear is refused; from
+        // 20 m further back, with room to that rear, it is made.
+        let changes_with_car_at = |front: f64| {
+            let mut g = LaneGraph::new();
+            let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]));
+            let (c, d) = (g.add_junction([700.0, 0.0]), g.add_junction([400.0, 300.0]));
+            let (approach, straight, turn) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 1), g.add_link(b, d, 300.0, 1));
+            let ins = g.link(approach).lanes.clone();
+            let (on, off) = (g.link(straight).lanes[0], g.link(turn).lanes[0]);
+            g.connect(ins[0], off);
+            g.connect(ins[0], on);
+            g.connect(ins[1], on);
+            let mut sim = MicroSim::new(g, lankershim(), 0.25, StopDecision { reaction: 1.0, deceleration: 3.07 });
+            let long = IdmParams { length: 19.8, ..lankershim() };
+            let id = sim.place_as(ins[0], 399.5, 5.0, Route::Path(vec![ins[0], off]), long);
+            sim.place(ins[1], front + 6.0, 0.0, Route::Path(vec![ins[1], on]));
+            sim.place(ins[1], front, 0.0, Route::Path(vec![ins[1], on]));
+            sim.step();
+            let v = sim.vehicle(id).unwrap();
+            assert!(v.lane == off && v.from() == Some(ins[0]) && v.s < long.length, "crossed to {:?} at {}", v.lane, v.s);
+            sim.set_lane_changes(mobil(0.0));
+            sim.step();
+            sim.log().lane_changes
+        };
+        assert_eq!(changes_with_car_at(390.0), 0);
+        assert_eq!(changes_with_car_at(370.0), 1);
+    }
+
+    #[test]
+    fn a_vehicle_whose_rear_is_still_over_the_junction_does_not_change_lane_until_it_is_clear() {
+        // A two-lane approach leads straight on, lane to lane. A 19.8 m vehicle crosses in the
+        // kerb lane with a car standing 30 m past the line there and the other lane empty: the
+        // change it wants waits until its rear is clear of the junction.
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([700.0, 0.0]));
+        let (approach, straight) = (g.add_link(a, b, 400.0, 2), g.add_link(b, c, 300.0, 2));
+        let (ins, ons) = (g.link(approach).lanes.clone(), g.link(straight).lanes.clone());
+        g.connect(ins[0], ons[0]);
+        g.connect(ins[1], ons[1]);
+        let mut sim = MicroSim::new(g, lankershim(), 0.25, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        let long = IdmParams { length: 19.8, ..lankershim() };
+        let id = sim.place_as(ins[1], 399.5, 5.0, Route::Path(vec![ins[1], ons[1]]), long);
+        sim.place(ons[1], 30.0, 0.0, Route::Path(vec![ons[1]]));
+        sim.step();
+        let v = sim.vehicle(id).unwrap();
+        assert!(v.lane == ons[1] && v.from() == Some(ins[1]) && v.s < long.length, "crossed to {:?} at {}", v.lane, v.s);
+        sim.set_lane_changes(mobil(0.0));
+        let mut changed_at = None;
+        for _ in 0..80 {
+            sim.step();
+            if sim.log().lane_changes > 0 {
+                changed_at = Some(sim.vehicle(id).unwrap().s);
+                break;
+            }
+        }
+        let s = changed_at.expect("the change is made once the rear is clear");
+        assert!(s >= long.length && s < long.length + 4.0, "changed at {s}");
+    }
+
+    #[test]
+    fn a_rear_hanging_back_from_a_lane_the_route_does_not_take_leads_a_vehicle_all_the_same() {
+        // A one-lane approach leads straight on and into a turn. A 19.8 m vehicle has just
+        // crossed into the turn, its rear still back over the approach; a car 30 m short of the
+        // line is routed straight on. Its leader is that rear, not the open road its route shows.
+        let mut g = LaneGraph::new();
+        let (a, b) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]));
+        let (c, d) = (g.add_junction([700.0, 0.0]), g.add_junction([400.0, 300.0]));
+        let (approach, straight, turn) = (g.add_link(a, b, 400.0, 1), g.add_link(b, c, 300.0, 1), g.add_link(b, d, 300.0, 1));
+        let (inl, on, off) = (g.link(approach).lanes[0], g.link(straight).lanes[0], g.link(turn).lanes[0]);
+        g.connect(inl, off);
+        g.connect(inl, on);
+        let mut sim = MicroSim::new(g, lankershim(), 0.25, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        let long = IdmParams { length: 19.8, ..lankershim() };
+        let crossed = sim.place_as(inl, 399.5, 5.0, Route::Path(vec![inl, off]), long);
+        sim.step();
+        let lead = sim.vehicle(crossed).unwrap().clone();
+        let rear = lead.s - long.length;
+        assert!(lead.lane == off && rear < 0.0, "crossed to {:?} at {}", lead.lane, lead.s);
+        let id = sim.place(inl, 370.0, 10.0, Route::Path(vec![inl, on]));
+        let v = sim.vehicle(id).unwrap().clone();
+        let lanes = sim.by_lane();
+        let first = |l: LaneId| lanes[l.0].first().copied();
+        let a = sim.ahead(&first, v.lane, v.s, v.v, &v.route, v.leg, None, None);
+        assert!(a.vehicle && (a.gap - (30.0 + rear)).abs() < 1e-9 && a.v_lead == lead.v, "gap {}", a.gap);
+        assert_eq!(a.leader, Some(0));
+    }
+
+    #[test]
+    fn a_leader_that_crossed_from_another_approach_is_read_at_the_exit_lane_s_start() {
+        // Two one-lane approaches meet at one exit. A 19.8 m vehicle has just crossed from the
+        // first, its rear still back over that approach; a car stands 3 m short of the second's
+        // line. The car's leader is that vehicle, read at the exit's start: a 3 m gap, never the
+        // negative one its rear would give projected back along the car's own approach.
+        let mut g = LaneGraph::new();
+        let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([500.0, 0.0]));
+        let d = g.add_junction([400.0, -400.0]);
+        let (first_in, second_in, exit) = (g.add_link(a, b, 400.0, 1), g.add_link(d, b, 400.0, 1), g.add_link(b, c, 100.0, 1));
+        let (one, two, out) = (g.link(first_in).lanes[0], g.link(second_in).lanes[0], g.link(exit).lanes[0]);
+        g.connect(one, out);
+        g.connect(two, out);
+        let mut sim = MicroSim::new(g, lankershim(), 0.25, StopDecision { reaction: 1.0, deceleration: 3.07 });
+        let long = IdmParams { length: 19.8, ..lankershim() };
+        let crossed = sim.place_as(one, 399.5, 5.0, Route::Path(vec![one, out]), long);
+        sim.step();
+        let lead = sim.vehicle(crossed).unwrap().clone();
+        assert!(lead.lane == out && lead.s - long.length < 0.0, "crossed to {:?} at {}", lead.lane, lead.s);
+        let id = sim.place(two, 397.0, 0.0, Route::Path(vec![two, out]));
+        let v = sim.vehicle(id).unwrap().clone();
+        let lanes = sim.by_lane();
+        let first = |l: LaneId| lanes[l.0].first().copied();
+        let a = sim.ahead(&first, v.lane, v.s, v.v, &v.route, v.leg, None, None);
+        assert!(a.vehicle && (a.gap - 3.0).abs() < 1e-9 && a.v_lead == lead.v, "gap {}", a.gap);
     }
 
     #[test]

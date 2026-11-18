@@ -1,0 +1,49 @@
+class: design-decision
+label: A lane is single file to its end, so a rear hanging back over a junction leads it
+description: |
+  A vehicle whose front has crossed a junction while its rear is still back on the lane it
+  left leads whatever is on that lane. The leader search asks, on each lane after the current
+  one, for the rearmost vehicle that crossed there from it with its rear short of the start,
+  and follows that rear whichever lane it went on to and whichever the route takes, the line
+  at the lane's end still judged as behind a leader. A leader on the route's next lane that
+  came from another approach is read as at that lane's start, never as behind this front. A
+  lane change with no leader in the new lane asks room of the rear hanging back from it, and a
+  vehicle whose own rear is still over the junction does not change lane, since a change is
+  instant and would carry that rear across lanes it never drove. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, from 76b83c7a, and
+  the tests a_change_is_refused_under_a_rear_hanging_back_from_the_lane_after,
+  a_rear_hanging_back_from_a_lane_the_route_does_not_take_leads_a_vehicle_all_the_same and
+  a_vehicle_whose_rear_is_still_over_the_junction_does_not_change_lane_until_it_is_clear,
+  which fail without it.
+  Before it, the search read a hanging rear only along the follower's own route: a vehicle
+  gone on to some other lane was invisible to one behind it, and was projected back along the
+  follower's route for one standing at its line on another approach. Under the heavy driver
+  probe's 19.8 m semitrailer a car changed lane 0.99 m inside such a rear and the run's
+  smallest gap read −7.95 m; with the change the probe samples no pair across a junction in
+  any of its six runs, where it sampled 164 under the semitrailer and 1 to 23 under the
+  others, and the semitrailer's smallest gap is 1.25 m. [verified] Source:
+  [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) at c07d2129 and 76b83c7a.
+  Conformance's outcomes all still match the baseline; the on-ramp peak lane-change rates
+  move from 816.145 to 824.250 1/(h·km) at p 1 and from 1725.882 to 1725.429 at p 0, both
+  still outside their targets. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at 76b83c7a.
+  The alternative, reading a rear only along the follower's route, is all that MOBIL's and
+  IDM's sources run on, roads without junctions, so they say nothing on it; the choice is the
+  engine's, made so that a follower's leader is the vehicle in fact ahead of it on its lane, as
+  [the follower across the junction](mobil-follower-across-the-junction.yml) makes a changer's
+  new follower the vehicle that would in fact follow. [inference] A 5 m car's rear hangs back
+  at most 5 m, so the overlaps were the heavy vehicles' to find, and few under the game's 12 m.
+  [inference] Forbidding a change while the rear is over the junction keeps that rear on the
+  lane the search looks at; it is the smaller change beside moving a rear with its front
+  across lanes. [inference] The probe's figures are evidence about the engine, never about
+  cities. [inference]
+properties:
+  status: decided
+  decided_at: "76b83c7a"
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

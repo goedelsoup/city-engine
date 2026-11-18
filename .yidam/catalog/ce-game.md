@@ -1697,3 +1697,9 @@ comparators, places each fourth in a standing queue of ten with the observer's f
 and min_cars at the queue, and runs the starter city twenty minutes from hour 17 under each,
 sampling micro's vehicles each second for speeds, standing shares, the heavy share of metres, the
 minimum gap, braking and same-lane overlaps.
+
+Re-read at 76b83c7a. heavy-driver-probe samples, beside the same-lane overlaps, the pairs across a
+junction: for each vehicle whose from() is Some and whose rear is short of its lane's start, the
+rear's place along the lane left, lane_length(from) + rear, and every vehicle on that lane whose
+front lies past it (columns x-ovl and hv x). Its discharge comment reads the one counted queue as
+the head's, every vehicle standing behind it being its queue's.

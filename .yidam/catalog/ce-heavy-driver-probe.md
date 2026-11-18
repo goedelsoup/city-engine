@@ -1,6 +1,6 @@
 ---
 name: city-engine heavy driver probe
-description: An example that builds six heavy drivers from the game's car set and traffic-design's held truck figures, the game's own, the freeway column, the simulator's rule, a 2 s time headway, the semitrailer by the column's set and by the game's driving, places each at the fourth position of a standing queue of ten and prints the rear-to-rear headways and front crossing speeds by position with the heavy's headway over the all-car queue's, then runs the starter city twenty minutes from hour 17 under each and prints the heavy vehicles' and cars' speeds, standing shares, presence, the heavy share of micro's metres, the minimum gap, the braking and the same-lane overlaps.
+description: An example that builds six heavy drivers from the game's car set and traffic-design's held truck figures, the game's own, the freeway column, the simulator's rule, a 2 s time headway, the semitrailer by the column's set and by the game's driving, places each at the fourth position of a standing queue of ten and prints the rear-to-rear headways and front crossing speeds by position with the heavy's headway over the all-car queue's, then runs the starter city twenty minutes from hour 17 under each and prints the heavy vehicles' and cars' speeds, standing shares, presence, the heavy share of micro's metres, the minimum gap, the braking and the overlaps sampled on one lane and across a junction.
 type: report
 location:
   - kind: file
@@ -8,7 +8,7 @@ location:
 ---
 
 Run with `cargo run --release -p game --example heavy-driver-probe -- [minutes]`, read at
-commit c07d2129. It takes the car set the game plays by, Lankershim's pooled fit, and builds
+commit 76b83c7a. It takes the car set the game plays by, Lankershim's pooled fit, and builds
 six heavy drivers beside it: A the game's own, 12 m at two thirds of the car's desired speed;
 B Treiber and Kesting's freeway truck column at 12 m, v0 the lesser of the car's and 80 km/h;
 C their simulator's rule, T × 1.1 and a × 0.8 at the city scenario's 10 m; D the car set with
@@ -17,11 +17,13 @@ its 0.57 m/s² from a stop; F that 19.8 m under the game's driving. The figures 
 game::HeavyComparatorDefaults, read around the pack by binding::game_heavy_driver_comparators.
 Part 1 places ten standing vehicles on the harness's 400 m approach through a 50.25 s red, the
 fourth the heavy one, with the discharge observer's first_position at 2 and min_cars at the
-queue, and reads the first counted queue, so a second standing car is not registered as a
-second head; own is the heavy's headway over the all-car queue's at its position, pair the
+queue, and reads the one counted queue, the head's, every vehicle standing behind it being its
+queue's from 76b83c7a; own is the heavy's headway over the all-car queue's at its position, pair the
 heavy's and its follower's over the all-car pair. Part 2 runs the starter city from hour 17
 under each driver with the game's heavy share of trip ends and its walkers, sampling micro's
-vehicles each second. Its output at 20 minutes:
+vehicles each second, and from 76b83c7a counting beside the pairs overlapping on one lane the
+pairs across a junction, a front on a lane past the rear of a vehicle gone on from it and still
+hanging back onto it. Its output at 20 minutes:
 
     heavy driver probe — traffic-design's held truck figures beside the game's heavy vehicle, weakest tier [inference]; the car set is lankershim-2005-pooled-fit
     the held figures: freeway column v0 22.22 m/s, T 1.8 s, s0 3 m, a 0.5 m/s², b 1 m/s²; T of the order of 2 s; simulator T x 1.1, a x 0.8, city length 10 m; Kentucky 4.42 s over 2.19 s = PCE 2.018; semitrailer 19.8 m, a 0.57 m/s²
@@ -55,22 +57,29 @@ vehicles each second. Its output at 20 minutes:
        F game's driving, 19.8 m                  p2  6.13 p3  8.17 p4  9.34 p5 11.29 p6 11.45 p7 11.51 p8 11.53 p9 11.54 p10 11.55
 
     2. the starter city from hour 17 for 20 minutes under each heavy driver, the game's heavy share of trip ends and its walkers; micro's vehicles sampled each second
-    driver                                         hv m/s  car m/s hv stand car stnd   hv on  car on  exited hv share min gap     brake  lanes overlap hv ovl
-    A game: car set, 12 m, v0 x 0.667               3.764    4.095    0.582    0.595    16.9   182.7    1196   0.0781    2.35    5.67e1   3262       0      0
-    B errata freeway column, 12 m                   2.840    3.731    0.546    0.617    20.3   194.9    1177   0.0737    1.20    1.16e3   2996       0      0
-    C simulator rule: T x 1.1, a x 0.8, 10 m        3.761    4.199    0.614    0.588    17.5   176.3    1227   0.0820    2.35    2.16e1   3058       0      0
-    D car set with T 2 s, 12 m                      3.844    4.125    0.572    0.590    18.0   179.7    1205   0.0853    2.29    2.49e1   3220       0      0
-    E semitrailer: column, 19.8 m, a 0.57           2.727    3.867    0.571    0.606    21.3   185.3    1161   0.0752   -7.95    1.02e8   3052       0      0
-    F game's driving, 19.8 m                        3.590    4.155    0.602    0.590    17.1   177.4    1221   0.0767    2.35    2.05e1   3183       0      0
+    driver                                         hv m/s  car m/s hv stand car stnd   hv on  car on  exited hv share min gap     brake  lanes overlap hv ovl   x-ovl   hv x
+    A game: car set, 12 m, v0 x 0.667               3.724    4.268    0.585    0.583    18.6   169.9    1218   0.0867    2.31    1.58e1   2983       0      0       0      0
+    B errata freeway column, 12 m                   2.945    3.678    0.534    0.623    20.4   196.0    1159   0.0773    1.15    1.62e1   2968       0      0       0      0
+    C simulator rule: T x 1.1, a x 0.8, 10 m        4.200    4.147    0.582    0.594    16.5   176.1    1224   0.0870    2.40    1.15e2   3047       0      0       0      0
+    D car set with T 2 s, 12 m                      3.883    4.171    0.585    0.594    17.0   172.9    1205   0.0840    2.40    1.82e1   2967       0      0       0      0
+    E semitrailer: column, 19.8 m, a 0.57           2.800    3.681    0.568    0.622    21.1   194.5    1170   0.0766    1.25    1.83e4   2860       0      0       0      0
+    F game's driving, 19.8 m                        3.482    4.244    0.608    0.586    20.1   171.0    1218   0.0874    2.36    1.82e1   3031       0      0       0      0
        hv/car m/s: time-mean speed of the heavy vehicles and the cars on micro; stand: share of samples below 0.5 m/s; on: mean vehicles present; hv share: heavy metres over all micro metres
        overlap: sampled same-lane pairs whose follower's front lay past the leader's rear; hv ovl: those with a heavy vehicle in them
+       x-ovl: sampled pairs across a junction, a front on a lane past the rear of a vehicle gone on from it and still hanging back onto it; hv x: those with a heavy vehicle
 
 What it reads: the game's heavy vehicle is 1.40 of a car in a queue by its own headway and
 1.21 with its follower, where the Kentucky study's combination truck is 2.02 and HCM 2000's
 equivalent 2.0; the drivers that keep the car set's acceleration sit at 1.34 to 1.79 whatever
 their length, and the two that take the column's or the semitrailer's acceleration at 4.76 and
 4.97, holding every later position's front under 9.6 m/s where the all-car queue reaches 12.2;
-the starter city's throughput is unmoved, 1161 to 1227 exits, the heavy share of micro's metres
-0.074 to 0.085. The semitrailer's run reads a minimum gap of −7.95 m with braking at 1e8 and no
-same-lane overlap, a lane change under a rear hanging back from the next lane. The figures are
-evidence about the engine, never about cities.
+the starter city's throughput is unmoved, 1159 to 1224 exits, the heavy share of micro's metres
+0.077 to 0.087. At c07d2129 the semitrailer's run read a minimum gap of −7.95 m with braking at
+1e8 and no same-lane overlap, a lane change under a rear hanging back from the next lane, and
+the six runs sampled 11, 23, 2, 3, 164 and 1 pairs across a junction. At 76b83c7a no run samples
+an overlap on one lane or across one; the smallest gaps are 1.15 m under the freeway column and
+1.25 under the semitrailer, 2.31 to 2.40 under the rest. The braking peak is a single step's
+reading, 1.8e4 m/s² under the semitrailer and 1.2e2 under the simulator's rule against 1.5e1
+to 1.8e1 elsewhere, a vehicle at its line reading a gap near zero to another approach's vehicle
+just across the lane's start; the second-by-second samples never see a gap under 1.15 m. The
+figures are evidence about the engine, never about cities.

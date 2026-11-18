@@ -135,6 +135,10 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     the car set's acceleration, 4.76 and 4.97 for the column's, where Kentucky's truck is 2.02.
     The 12 m and the 0.667 stand; what a city truck's acceleration is, and a vehicle type the
     pack could export, are asked in [traffic-design-heavy-driver.md](traffic-design-heavy-driver.md).
+    The two things the probe found about the engine itself, the observer's second head and a
+    lane change under a rear hanging back over the junction, are fixed at `76b83c7a`: a lane is
+    single file to its end, a car behind a head belongs to its queue, and no conformance
+    outcome moved.
 
 ## 7. Walkers
 

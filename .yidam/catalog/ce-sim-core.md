@@ -1163,3 +1163,26 @@ schedule. The crate's tests pass.
 Re-read at eace5bf2. DischargeObserver no longer carries one vehicle length: in observe it reads
 each vehicle's own driver().length and times the rear over the line by it, so a heavy vehicle's
 headway is its own rear's. The four discharge tests pass unchanged.
+
+Re-read at 76b83c7a. micro: Vehicle::from returns the lane whose end the front last crossed, None
+when placed or inserted. MicroSim::hanging_back(first, lane) scans graph.successors(lane) for the
+rearmost vehicle, by the lens's first, that crossed there from lane with s - length < 0, and
+returns the one whose rear hangs farthest back with that rear, negative from the start. ahead's
+loop asks it first on each lane, before stops_at: a hit judges the line (stops_at with no leader,
+setting line_behind_leader on true) and returns gap dist + rear, the leader's v, vehicle true,
+leader Some(j) and headway dist + rear + length. The first(nxt) branch clips a leader whose from is
+some other lane to rear.max(0.0). change_lanes skips a vehicle with from Some and s < length;
+with no new leader it reads hanging_back on the target as `beyond`, refuses the change at a gap
+of 0 or less and marks that vehicle near. The a_c_new loop over beyond from the first draft is
+gone, since ahead on the target now reads it. Three tests:
+a_change_is_refused_under_a_rear_hanging_back_from_the_lane_after (two-lane approach, kerb lane
+to straight and turn, 19.8 m vehicle just into the turn; a change at 390 m refused, at 370 m
+made), a_rear_hanging_back_from_a_lane_the_route_does_not_take_leads_a_vehicle_all_the_same (gap
+30 + rear to the vehicle in the turn from a car routed straight on),
+a_vehicle_whose_rear_is_still_over_the_junction_does_not_change_lane_until_it_is_clear (changes at
+s between 19.8 and 23.8 with a car standing 30 m past the line) and
+a_leader_that_crossed_from_another_approach_is_read_at_the_exit_lane_s_start (gap 3.0). discharge:
+Track carries queued; a car behind a registered head is marked queued with head_ready cleared,
+heads are taken from the line back, a queued car heads nothing until it moves off, and the test
+a_car_behind_a_head_belongs_to_its_queue_and_heads_none_of_its_own holds 58 to 60 queues at
+strictly increasing cycles with every queue at least four cars. The crate's 255 tests pass.
