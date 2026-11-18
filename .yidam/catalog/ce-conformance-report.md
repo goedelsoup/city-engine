@@ -223,3 +223,9 @@ At 873df579 the transformer paragraph names the reference ambient before the loa
 or by the block's trip ends by hour, the peak draw, median or from DOE's triangle, and the
 triangle's minimum, apex and maximum, beside the C57.91 constants it printed before. Conformance
 stays 20 of 39, every outcome matching the baseline.
+
+At 76b83c7a, micro reading a rear hanging back over a junction as the leader of the lane it left
+and the observer counting a car behind a head as its queue's, every discharge outcome is unchanged
+to the thousandth and the on-ramp peak lane-change rates move from 816.145 to 824.250 1/(h·km) at
+p 1 and from 1725.882 to 1725.429 at p 0, both still outside their targets. Conformance stays 20
+of 39, every outcome matching the baseline.

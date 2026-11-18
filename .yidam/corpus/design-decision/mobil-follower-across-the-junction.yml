@@ -31,6 +31,10 @@ description: |
   [the headless runs](../../catalog/ce-headless.md).
   In the two-lane example, only the p 1 probe changed: it made 956 changes instead of 1,306,
   serving the same flows. [verified] Source: [the two-lane runs](../../catalog/ce-two-lane.md).
+  From 76b83c7a the leader across the junction is counted too: a vehicle gone on from the new
+  lane whose rear still hangs back onto it (see
+  [a lane is single file to its end](a-lane-is-single-file-to-its-end.yml)). [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 76b83c7a.
 properties:
   status: decided
   decided_at: "ad4546d"

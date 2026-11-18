@@ -166,6 +166,17 @@ description: |
   signed by the limit first and its v0 then held to the cap, each step, and lifted with the cap
   as the vehicle leaves the link. The game caps the pieces either side of a bend with it.
   [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at 8026a398.
+  From 76b83c7a a lane is single file to its end: a vehicle gone on from a lane whose rear
+  still hangs back onto it leads whatever is on that lane, whichever lane it went on to and
+  whichever the route takes; a changer with no leader in the new lane asks room of such a
+  rear; a leader from another approach is read as at the next lane's start; and a vehicle
+  whose own rear is still over the junction does not change lane (see
+  [a lane is single file to its end](../design-decision/a-lane-is-single-file-to-its-end.yml)).
+  Vehicle::from gives the lane its front last crossed from. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at 76b83c7a, and the three tests the decision
+  names. Before it a car could change lane into, or drive on into, a rear hanging back from a
+  lane its route did not take. [verified] Source:
+  [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) at c07d2129.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/micro.rs

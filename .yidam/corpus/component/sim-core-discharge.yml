@@ -24,6 +24,17 @@ description: |
   queues; one car a minute yields no headway; and an exit blocked 40 m past the line drops
   every run; the positions pool to the same mean. [verified] Source: the three tests in the
   same file.
+  From eace5bf2 it times each rear over the line by that vehicle's own length, not the run's
+  one. From 76b83c7a a car behind a head belongs to that head's queue, however near the line
+  it stood, and heads no queue of its own until it has moved off and stood again; before, a
+  second standing car within the head distance of the first was registered as a second head,
+  and a placed queue was counted twice with a shift of one. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at eace5bf2 and 76b83c7a, and the test
+  a_car_behind_a_head_belongs_to_its_queue_and_heads_none_of_its_own. In the conformance
+  harness cars stand s0, 2.98 m, short of the line, so the second car's front is 10.97 m back,
+  past the 10 m head distance, and no second head was ever counted there: every discharge
+  outcome is unchanged to the thousandth. [verified] Source:
+  [the conformance report](../../catalog/ce-conformance-report.md) at 76b83c7a.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/discharge.rs
