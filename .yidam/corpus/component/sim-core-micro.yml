@@ -177,6 +177,20 @@ description: |
   names. Before it a car could change lane into, or drive on into, a rear hanging back from a
   lane its route did not take. [verified] Source:
   [the heavy driver probe](../../catalog/ce-heavy-driver-probe.md) at c07d2129.
+  From 368bcd8d the sim records each step's vehicles whose leader came onto the lane after from
+  another approach and is read at that lane's start, MicroSim::across_leaders, with the gap
+  read. From e4b4b11f it records each step's hardest asked braking with the term that asked it,
+  Asked (a leader, a rear hanging back, a leader across, a line behind a leader, a boundary's
+  vehicle, walkers, giving way, a line, open road, a lane change), through
+  MicroSim::hardest_asked; the log's max_braking is documented as the ask, which at a stand
+  under the jam distance grows without bound as the gap closes while nothing is applied, and
+  max_braking_applied carries the largest speed lost over a step divided by the step (see
+  [the IDM's ask is not bounded](../design-decision/braking-is-logged-asked-and-applied.yml)).
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md) at e4b4b11f, and the test
+  a_leader_that_crossed_from_another_approach_is_read_at_the_exit_lane_s_start. The heavy
+  driver probe's 1.8e4 m/s² peak at 76b83c7a, read then as a gap near zero to another
+  approach's vehicle, is the line term's ask of a car standing 0.044 m short of a red.
+  [verified] Source: [the merge probe](../../catalog/ce-merge-probe.md) at 373d2b60.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/micro.rs

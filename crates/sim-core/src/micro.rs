@@ -333,6 +333,45 @@ pub struct Source {
     pub route: Route,
 }
 
+/// What a step's leader search set a vehicle's acceleration by: the term that bound.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Asked {
+    /// A leader on its own lane, or on a lane further along its route.
+    Leader,
+    /// A leader gone on from a lane of its route whose rear still hangs back onto it.
+    HangingRear,
+    /// A leader come onto the lane after from another approach, read at that lane's start.
+    Across,
+    /// A line it stops at behind a leader, asking more than the leader does.
+    LineBehindLeader,
+    /// A vehicle a boundary shows.
+    Outside,
+    /// A crossing in use at its lane's end.
+    Walkers,
+    /// A lane's end it waits at to give way.
+    GivingWay,
+    /// A line it stops at.
+    Line,
+    /// Open road.
+    Free,
+    /// A lane change, or room made for one, which set its acceleration after the search.
+    LaneChange,
+}
+
+/// The hardest braking a step asked of any vehicle, applied or not: at a stand, what the IDM
+/// asks at a gap under the jam distance moves nothing.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Hardest {
+    pub vehicle: u64,
+    /// The deceleration asked, m/s².
+    pub asked: f64,
+    /// The gap or distance the term read, m.
+    pub measure: f64,
+    pub by: Asked,
+    /// Its speed at the step's start, m/s.
+    pub v: f64,
+}
+
 /// A vehicle's front passing the end of a lane with a stop line.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Crossing {
@@ -414,8 +453,13 @@ pub struct Log {
     pub handed_off: usize,
     /// Smallest bumper-to-bumper gap between two vehicles at the start of any step, m.
     pub min_gap: f64,
-    /// Largest deceleration any vehicle applied, m/s².
+    /// Largest deceleration any vehicle's model asked of it, m/s². A vehicle asked to brake
+    /// at a stand moves nothing, and the IDM's ask grows without bound as the gap it reads
+    /// closes, so this can far exceed anything applied: see `max_braking_applied`.
     pub max_braking: f64,
+    /// Largest deceleration any vehicle applied over a step, its speed lost over the step
+    /// divided by the step, m/s².
+    pub max_braking_applied: f64,
     /// Lane changes made.
     pub lane_changes: usize,
     /// Of those, changes made toward a lane a vehicle's route goes on from.
@@ -491,6 +535,11 @@ struct Ahead {
     /// Whether what is ahead is a lane's end it waits at to give way, with no leader before it
     /// and the line, if any, green; and if so, whether a crossing in use would hold it there too.
     giving_way: Option<bool>,
+    /// The leader came onto the lane it is on from another approach and is read at that lane's
+    /// start: how many lanes on from this vehicle's that lane is.
+    across: Option<usize>,
+    /// The leader went on from a lane of the route and its rear still hangs back onto it.
+    hanging: bool,
 }
 
 pub struct MicroSim {
@@ -556,6 +605,11 @@ pub struct MicroSim {
     /// The vehicles the last step held back to let one in, by id, each with the id of the one
     /// it let in.
     letting_in: Vec<(u64, u64)>,
+    /// This step's vehicles whose leader came onto the lane it is on from another approach:
+    /// the vehicle, that leader, the gap read to it, m, and how many lanes on the leader's is.
+    across: Vec<(u64, u64, f64, usize)>,
+    /// The hardest braking this step asked of any vehicle.
+    hardest: Option<Hardest>,
     /// The vehicles the last step slowed to fall in behind a vehicle in a lane nearer their
     /// course, by id, each with the id of the one they fell in behind.
     falling_in: Vec<(u64, u64)>,
@@ -664,6 +718,8 @@ impl MicroSim {
             giving_way: Vec::new(),
             kept: Vec::new(),
             letting_in: Vec::new(),
+            across: Vec::new(),
+            hardest: None,
             falling_in: Vec::new(),
             close: Vec::new(),
             changed: Vec::new(),
@@ -738,6 +794,19 @@ impl MicroSim {
     /// whose acceleration the holding lowered. Empty where the run lets no one in.
     pub fn letting_in(&self) -> &[(u64, u64)] {
         &self.letting_in
+    }
+
+    /// This step's vehicles whose leader came onto the lane it is on from another approach, and
+    /// so is read as at that lane's start: the vehicle, that leader, the gap read to it, m, and
+    /// how many lanes on from the vehicle's the leader's lane is, 0 for the lane after its own.
+    pub fn across_leaders(&self) -> &[(u64, u64, f64, usize)] {
+        &self.across
+    }
+
+    /// The hardest braking the last step asked of any vehicle, and what asked it; none when no
+    /// vehicle braked.
+    pub fn hardest_asked(&self) -> Option<Hardest> {
+        self.hardest
     }
 
     /// The vehicles the last step slowed to fall in behind a vehicle in a lane nearer their
@@ -1465,6 +1534,8 @@ impl MicroSim {
             line_behind_leader: None,
             for_walkers: false,
             giving_way: None,
+            across: None,
+            hanging: false,
         };
         let mut dist = self.graph.lane_length(lane) - s;
         if let Some(j) = next {
@@ -1494,6 +1565,7 @@ impl MicroSim {
                 }
                 out.for_walkers = false;
                 out.giving_way = None;
+                out.hanging = true;
                 let lead = &self.vehicles[j];
                 out.gap = dist + rear;
                 out.v_lead = lead.v;
@@ -1532,7 +1604,9 @@ impl MicroSim {
                 // lane it came from. One from another approach is read as at this lane's start,
                 // never as behind this front; one placed there, from no lane, as it lies.
                 let rear = lead.s - lead.driver.length;
-                let rear = if lead.from.is_some_and(|f| f != cur) { rear.max(0.0) } else { rear };
+                let across = lead.from.is_some_and(|f| f != cur);
+                let rear = if across { rear.max(0.0) } else { rear };
+                out.across = across.then_some(k);
                 out.gap = dist + rear;
                 out.v_lead = lead.v;
                 out.vehicle = true;
@@ -1791,6 +1865,8 @@ impl MicroSim {
             self.kept.clear();
             self.letting_in.clear();
             self.falling_in.clear();
+            self.across.clear();
+            self.hardest = None;
             self.close.clear();
             self.changed.clear();
             self.steps += 1;
@@ -1811,6 +1887,7 @@ impl MicroSim {
         let mut heads = vec![false; n];
         // Each vehicle's acceleration by its own set, as a lane change is judged.
         let mut judged = vec![0.0; n];
+        let mut asked_by = vec![(Asked::Free, 0.0); n];
         let firsts = |l: LaneId| lanes[l.0].first().copied();
         let letting = if self.let_in && self.for_route { self.letting(&lanes) } else { Vec::new() };
         let falling = if self.fall_in && self.for_route { self.falling(&lanes) } else { Vec::new() };
@@ -1819,6 +1896,8 @@ impl MicroSim {
         self.kept.clear();
         self.letting_in.clear();
         self.falling_in.clear();
+        self.across.clear();
+        self.hardest = None;
         self.close.clear();
         self.changed.clear();
         for lane in &lanes {
@@ -1830,6 +1909,9 @@ impl MicroSim {
                 }
                 if let Some(j) = a.leader.filter(|_| a.gap < veh.driver.s0) {
                     self.close.push((veh.id, self.vehicles[j].id, a.gap));
+                }
+                if let (Some(k), Some(j)) = (a.across, a.leader) {
+                    self.across.push((veh.id, self.vehicles[j].id, a.gap, k));
                 }
                 heads[i] = self.free_start.is_some_and(|(_, clear)| a.headway > clear)
                     && (veh.free_start || veh.stopping_for.is_some() || a.latch.is_some())
@@ -1845,6 +1927,32 @@ impl MicroSim {
                 };
                 acc[i] = by(&driver);
                 judged[i] = by(&veh.driver);
+                let leader_term = driver.acceleration_with(veh.v, a.gap.max(1e-3), a.v_lead, self.gap_floor);
+                asked_by[i] = match a.line_behind_leader {
+                    Some(d) if acc[i] < leader_term => (Asked::LineBehindLeader, d),
+                    _ => {
+                        let by = if a.leader.is_some() {
+                            if a.across.is_some() {
+                                Asked::Across
+                            } else if a.hanging {
+                                Asked::HangingRear
+                            } else {
+                                Asked::Leader
+                            }
+                        } else if a.vehicle {
+                            Asked::Outside
+                        } else if a.for_walkers {
+                            Asked::Walkers
+                        } else if a.giving_way.is_some() {
+                            Asked::GivingWay
+                        } else if a.latch.is_some() || (veh.stopping_for.is_some() && !a.release) {
+                            Asked::Line
+                        } else {
+                            Asked::Free
+                        };
+                        (by, a.gap)
+                    }
+                };
                 if let (Some(&Some(c)), Some(rule)) = (letting.get(i), self.mobil) {
                     let c = &self.vehicles[c];
                     let a_let = veh.driver.acceleration_with(veh.v, (c.s - c.driver.length - veh.s).max(1e-3), c.v, self.gap_floor);
@@ -1852,6 +1960,7 @@ impl MicroSim {
                         let held = if veh.v <= 0.0 { a_let.max(0.0) } else { a_let };
                         if held < acc[i] {
                             acc[i] = held;
+                            asked_by[i] = (Asked::LaneChange, c.s - c.driver.length - veh.s);
                             self.letting_in.push((veh.id, c.id));
                         }
                     }
@@ -1864,6 +1973,7 @@ impl MicroSim {
                         let held = if veh.v <= 0.0 { a_fall.max(0.0) } else { a_fall };
                         if held < acc[i] {
                             acc[i] = held;
+                            asked_by[i] = (Asked::LaneChange, gap);
                             self.falling_in.push((veh.id, n.id));
                         }
                     }
@@ -1881,6 +1991,7 @@ impl MicroSim {
         }
 
         self.log.held_for_walkers += self.held.len() as f64 * self.dt;
+        let searched = acc.clone();
         if let Some(rule) = self.mobil {
             self.change_lanes(rule, &mut lanes, &mut acc, &judged, &mut latches, &mut releases, &mut freed);
         }
@@ -1889,6 +2000,7 @@ impl MicroSim {
         let dt = self.dt;
         for (i, veh) in self.vehicles.iter_mut().enumerate() {
             veh.free_start = heads[i];
+            let v_start = veh.v;
             if releases[i] {
                 veh.stopping_for = None;
             }
@@ -1919,6 +2031,11 @@ impl MicroSim {
             }
             veh.driven += veh.s - before;
             self.log.max_braking = self.log.max_braking.max(-acc[i]);
+            self.log.max_braking_applied = self.log.max_braking_applied.max((v_start - veh.v) / dt);
+            if -acc[i] > 0.0 && self.hardest.is_none_or(|h| -acc[i] > h.asked) {
+                let (by, measure) = if acc[i] == searched[i] { asked_by[i] } else { (Asked::LaneChange, f64::NAN) };
+                self.hardest = Some(Hardest { vehicle: veh.id, asked: -acc[i], measure, by, v: v_start });
+            }
         }
 
         self.steps += 1;
@@ -3699,8 +3816,8 @@ mod tests {
     #[test]
     fn a_leader_that_crossed_from_another_approach_is_read_at_the_exit_lane_s_start() {
         // Two one-lane approaches meet at one exit. A 19.8 m vehicle has just crossed from the
-        // first, its rear still back over that approach; a car stands 3 m short of the second's
-        // line. The car's leader is that vehicle, read at the exit's start: a 3 m gap, never the
+        // first, its rear still back over that approach; a car stands 1.5 m short of the second's
+        // line. The car's leader is that vehicle, read at the exit's start: a 1.5 m gap, never the
         // negative one its rear would give projected back along the car's own approach.
         let mut g = LaneGraph::new();
         let (a, b, c) = (g.add_junction([0.0, 0.0]), g.add_junction([400.0, 0.0]), g.add_junction([500.0, 0.0]));
@@ -3715,12 +3832,27 @@ mod tests {
         sim.step();
         let lead = sim.vehicle(crossed).unwrap().clone();
         assert!(lead.lane == out && lead.s - long.length < 0.0, "crossed to {:?} at {}", lead.lane, lead.s);
-        let id = sim.place(two, 397.0, 0.0, Route::Path(vec![two, out]));
+        let id = sim.place(two, 398.5, 0.0, Route::Path(vec![two, out]));
         let v = sim.vehicle(id).unwrap().clone();
         let lanes = sim.by_lane();
         let first = |l: LaneId| lanes[l.0].first().copied();
         let a = sim.ahead(&first, v.lane, v.s, v.v, &v.route, v.leg, None, None);
-        assert!(a.vehicle && (a.gap - 3.0).abs() < 1e-9 && a.v_lead == lead.v, "gap {}", a.gap);
+        assert!(a.vehicle && (a.gap - 1.5).abs() < 1e-9 && a.v_lead == lead.v, "gap {}", a.gap);
+        assert_eq!(a.across, Some(0));
+        // The step records the pair, and nothing else that step: the long vehicle's leader is
+        // nobody, and the car reads it on the lane after its own.
+        sim.step();
+        let across = sim.across_leaders();
+        assert_eq!(across.len(), 1);
+        assert!(across[0].0 == id && across[0].1 == crossed && across[0].3 == 0, "{across:?}");
+        assert!((across[0].2 - 1.5).abs() < 1e-9, "gap {}", across[0].2);
+        // The step's hardest asked braking is the car's, at a stand under its jam distance,
+        // asked by that leader across, and it moved nothing.
+        let h = sim.hardest_asked().expect("the car braked");
+        assert!(h.vehicle == id && h.by == Asked::Across && h.v == 0.0 && (h.measure - 1.5).abs() < 1e-9, "{h:?}");
+        assert!(h.asked > 0.0 && sim.vehicle(id).unwrap().v == 0.0, "{h:?}");
+        let log = sim.log();
+        assert!(log.max_braking == h.asked && log.max_braking_applied == 0.0, "{log:?}");
     }
 
     #[test]

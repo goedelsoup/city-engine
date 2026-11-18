@@ -168,6 +168,14 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     York, offset by overtaking crashes, with no size
     (`design-decision/starter-city-left-turns-permissive.yml`). How large is the effect, and does
     it hold outside a city that bans right turn on red?
+24. The IDM node writes the model's acceleration with no bound and calls it collision-free, and
+    holds the authors' 2026 simulator flooring the gap in the interaction term at s0 and
+    clipping the result at −18 m/s² as a demonstrator's code.
+    Whether the model as published bounds its deceleration, and whether a stand short of the
+    jam distance is meant to ask a(s0/s)², is not held. The engine clips nothing and logs the
+    ask and the applied apart from `e4b4b11f`; the merge probe at `373d2b60` reads the
+    heavy-driver probe's 1.8e4 m/s² peak as that ask of a car standing 0.044 m short of a red
+    line, never applied (`traffic-design-idm-deceleration-bound.md`).
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs.
@@ -182,4 +190,5 @@ crossing delay, DfT's compliance and Chen 2015 are held in nodes. The engine's g
 cite them (`8f32dc12`), and items 11, 22 and 23 above say what remains. Since the pin, main has
 moved only by operational commits. Item 16 is measured at `c07d2129`: the pin exports no vehicle
 type, and the thirteen truck figures its IDM node and its tractor-semitrailer node hold in prose
-reach the engine around the pack, as comparators nothing in play reads.
+reach the engine around the pack, as comparators nothing in play reads. The braking peak that
+probe printed is read at `373d2b60`: item 24 says what it is and what the corpus is asked.

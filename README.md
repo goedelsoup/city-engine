@@ -398,11 +398,30 @@ slice of traffic:
   cars stand 2.98 m short of the line, so the second car's front is 10.97 m back, past the 10 m
   head distance, and no second head was ever counted in conformance; from `76b83c7a` a car
   behind a head belongs to that head's queue, and every conformance figure is unchanged to the
-  thousandth. The braking peak the probe prints is a single step's reading: a vehicle at its
-  line reads a gap near zero to another approach's vehicle just across the lane's start, up to
-  1.8e4 m/s² standing under the semitrailer, while the smallest gap sampled each second stays
-  above 1.15 m `[inference]`. All of it is evidence about the engine, never about cities. Heavy
-  vehicles wear the streets most: the game counts each link's
+  thousandth. The braking peak the probe prints, 1.8e4 m/s² under the semitrailer, is asked
+  and never applied: from `373d2b60` the merge probe (`--example merge-probe`) keeps each step's
+  hardest asked braking with the term that asked it, and the peak is the IDM's term against a
+  red line, asked of a car caught by the red at crawl speed 0.044 m short of its line behind a
+  slow truck, where a stand asks a(s0/s)² and moves nothing. Three such cars stand at a red for
+  up to 62.55 s, a whole red, over 1,253 of the run's 24,000 steps, and the hardest braking any
+  vehicle applied under that driver is 15.43 m/s². Under the game's own fleet no step asks over
+  100 and none over 8 at a stand; under the simulator's rule one car at 16.09 m/s, 10.3 m from
+  a red line, reads a 5.3 m gap to its leader and is asked and applies 115 m/s² for one 0.05 s
+  step. The earlier reading of the peak, a gap near zero to another approach's vehicle just
+  across the exit lane's start, was wrong: such leaders ask at most 2.39 m/s² of a vehicle at
+  its line under any driver, with no gap under 2.98 m except the freeway column's 1.29. The
+  starter city has no exit lane two approaches may enter together without a rule: its 64
+  through-and-left and 64 through-and-right pairs are never green together, and a permissive
+  left's yield counts every vehicle on the oncoming through lane, right turners included, as
+  traffic-design's Fambro node has them in the opposing flow. Entries onto one lane from two
+  links within 5 s of each other are 0 to 6 a run, every one a left after a through at a phase
+  change, with a post-encroachment time of 1.80 s or more. The log now carries the braking
+  applied beside the asked (`max_braking_applied`), and the engine bounds the IDM's ask
+  nowhere; traffic-design's IDM node holds the authors' 2026 simulator flooring the gap in the
+  interaction term at s0, so a stand short of the jam distance asks nothing there, and clipping
+  the result at −18 m/s². The floor would take the 1.8e4 to 0 and change nothing applied; the
+  clip would stop the car asked 115 in 7.2 m where its gap was 5.3 `[inference]`. All of it is evidence about the engine, never
+  about cities. Heavy vehicles wear the streets most: the game counts each link's
 18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
 truck factors for NHI-05-037's class 9 and light vehicles. Each street's pavement is built for
 its own traffic: its ESALs over a weekday's 24 assignments, times 365 and a 15-year design
@@ -2028,7 +2047,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**354 nodes** · 19 open · 337 sources · claims 2797v / 1154i / 39o · edges 854v / 23i / 0o · genesis 2026-10-18
+**355 nodes** · 19 open · 339 sources · claims 2803v / 1157i / 39o · edges 856v / 23i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

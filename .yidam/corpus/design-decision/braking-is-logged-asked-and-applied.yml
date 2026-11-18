@@ -1,0 +1,51 @@
+class: design-decision
+label: The IDM's ask is not bounded, and the log keeps the braking asked apart from the braking applied
+description: |
+  The engine clips nothing the IDM asks. At a stand the model asks a(1 − (s0/s)²) of a vehicle
+  nearer its leader, or its line, than the jam distance, which grows without bound as the gap
+  closes and moves nothing, the update holding a standing vehicle at zero. From e4b4b11f the
+  micro log's max_braking is documented as the largest deceleration any vehicle's model asked,
+  and max_braking_applied beside it carries the largest any vehicle applied over a step, its
+  speed lost over the step divided by the step; MicroSim::hardest_asked gives the step's
+  hardest ask with the term that asked it, Asked, the vehicle, its speed and the measure read.
+  [verified] Source: [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs,
+  from e4b4b11f, and the test
+  a_leader_that_crossed_from_another_approach_is_read_at_the_exit_lane_s_start, which holds a
+  car standing 1.5 m from such a leader asked to brake with nothing applied.
+  The heavy driver probe's braking peak, 1.8e4 m/s² under the semitrailer, is that ask. The
+  merge probe reads it as the line term's: a car on the Lankershim pooled fit caught by the red
+  at 0.042 m/s and 0.044 m short of its line behind the slow truck, asked a(s0/s)² each step
+  of the red and moving nothing; three such cars stand for spells of up to 62.55 s over 1,253
+  of the run's 24,000 steps, and the hardest braking any vehicle applied under that driver is
+  15.43 m/s². Under the game's own fleet no step in twenty minutes asks over 100, none over 8
+  at a stand, and the hardest applied is 15.77. The reading at 76b83c7a, a gap near zero to
+  another approach's vehicle just across the exit lane's start, was wrong: such leaders ask at
+  most 2.39 m/s² of a vehicle at its line under any driver. [verified] Source:
+  [the merge probe](../../catalog/ce-merge-probe.md) at 373d2b60.
+  The alternatives not taken are the authors' 2026 simulator's, which floors the gap in the
+  interaction term at s0 and clips the result at −18 m/s²; traffic-design's IDM node holds
+  them as the code of 2026 and not of the published runs, writes the formulation with no
+  bound, and calls the model collision-free. [verified] Source:
+  [traffic-design's IDM node](../../catalog/td-intelligent-driver-model.md) at 0bd97e7b. The
+  gap floor would take a stand's ask to nothing and change nothing applied; the clip would
+  change nothing at a stand and brake a moving vehicle over more steps, so that the one car
+  under the simulator's rule asked and applying 115 m/s² for one 0.05 s step at 16.09 m/s
+  would stop in 7.2 m where its gap was 5.3, trading a one-step ask for an overlap the engine
+  does not otherwise make. [inference] Whether the model as published bounds its deceleration,
+  and what a stand short of s0 is meant to ask, is put to the corpus in
+  [the draft](../../catalog/oq-td-idm-deceleration-bound.md); until it answers the engine runs
+  the formulation as the node writes it, with the desired gap's dynamic part floored as
+  [the engine's IDM floors the dynamic part of the desired gap](idm-desired-gap-floored.yml)
+  records and nothing else, and reads the asked peak as a figure about the model's form at a
+  stand: the applied figure is the one to hold against b. [inference] The probe's figures are
+  evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: "e4b4b11f"
+links:
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
