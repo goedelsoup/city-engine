@@ -1159,3 +1159,7 @@ designs a street for 500 ESALs a day over 20 years at the worked example's const
 the schedule raised to 4.5 shares its first improvement with the plain one and has one in 60
 years where the plain has more, and that a floor one below the structure returns the plain
 schedule. The crate's tests pass.
+
+Re-read at eace5bf2. DischargeObserver no longer carries one vehicle length: in observe it reads
+each vehicle's own driver().length and times the rear over the line by it, so a heavy vehicle's
+headway is its own rear's. The four discharge tests pass unchanged.

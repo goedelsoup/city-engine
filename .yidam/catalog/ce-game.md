@@ -1687,3 +1687,13 @@ a_cost_line_named_by_node_is_refused_the_day_it_carries_another_part_of_the_life
 the pinned pack carries no component, sets Renewal on the replacement line and Capital on U01 and
 reads the same renewal and build cost as before, then sets each the other way and reads the
 refusals naming water-main-replacement-cost and street-build-cost.
+
+Re-read at 666b32f0 and c07d2129. HeavyComparatorDefaults loads the binding's comparators from the
+repository root, and the test
+the_held_truck_figures_are_read_around_the_pack_and_refused_the_day_a_set_carries_one reads the
+thirteen and sets a carried parameter to read the refusal. The heavy-driver-probe example, in the
+probes' run list after heavy-green-probe, builds six heavy drivers from the car set and the
+comparators, places each fourth in a standing queue of ten with the observer's first_position at 2
+and min_cars at the queue, and runs the starter city twenty minutes from hour 17 under each,
+sampling micro's vehicles each second for speeds, standing shares, the heavy share of metres, the
+minimum gap, braking and same-lane overlaps.

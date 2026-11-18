@@ -175,6 +175,24 @@ description: |
   file](../../catalog/td-engine-pack-omissions.md) at 19fac922. [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) records the rule the ft/s
   and mph phases followed, a unit enters the schema the day a node the engine reads needs it,
   and that nothing in play moved. [verified] Source: the decision.
+  **Heavy vehicles on city streets, at c07d2129.** The pin exports no vehicle type and no truck
+  set: Treiber and Kesting's freeway column, their order-of-2-s headway and their simulator's rule
+  are prose on the IDM node, the Kentucky saturation headways and the 1970 semitrailer prose and
+  properties on a vehicle-type node the pack has no section for, and HCM 2000's E_T of 2.0 pc/HV a
+  parameter the omissions file holds out for its unit. [verified] Source: [the omissions
+  file](../../catalog/td-engine-pack-omissions.md) at 0bd97e7b and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 666b32f0. The engine reads thirteen of those
+  figures around the pack as comparators, [the column's
+  acceleration](../engine-choice/heavy-freeway-max-acceleration.yml) and [the Kentucky truck's
+  headway](../engine-choice/heavy-combination-saturation-headway.yml) among them, and [the heavy
+  driver probe](../../catalog/ce-heavy-driver-probe.md) sets them beside the game's 12 m at two
+  thirds of a car's speed: the game's truck is 1.40 of a car in a placed queue, the measured truck
+  2.02, the corpus's accelerations 4.8 to 5.0. [verified] Source: the probe. So the corpus holds
+  the ends and not the middle, and which acceleration a truck takes from a stop on a city street
+  is what [the heavy driver draft](../../catalog/oq-td-heavy-driver.md) asks, with a vehicle type,
+  the headways as a finding, the rule as a set and pc/HV in the UNITS table. [verified] Source:
+  the draft. Nothing in play moves. [verified] Source: the probe's starter city, 1161 to 1227
+  exits under the six drivers.
 properties:
   corpus: traffic-design
   pack_commit: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
