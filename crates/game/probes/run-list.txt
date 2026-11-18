@@ -104,6 +104,7 @@ give-way-wait-probe
 green-end-probe
 greens-waited-probe
 heavy-green-probe
+heavy-driver-probe
 kerb-lane-change-probe
 left-clear-probe
 left-surplus-probe
