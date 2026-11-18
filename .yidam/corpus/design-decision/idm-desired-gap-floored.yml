@@ -16,12 +16,21 @@ description: |
   unless the leader pulls away faster than 2T√(a·b), about 4.2 m/s at the on-ramp run's
   values, and the difference is the square of s* over the gap, so they part mainly in lane
   changes and merges into short gaps behind faster vehicles. [inference]
+  The floor is on s*, not on the gap: the interaction term still reads the gap as it is, so a
+  vehicle standing short of the jam distance is asked a(1 − (s0/s)²) without bound, which the
+  engine logs and does not clip (see
+  [the IDM's ask is not bounded](braking-is-logged-asked-and-applied.yml)). [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md) at e4b4b11f.
 properties:
   status: decided
   decided_at: "a5988df"
 links:
   - target: ../component/sim-core-idm.yml
     relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: braking-is-logged-asked-and-applied.yml
+    relationship: related-to
     claim_tag: verified
     source: ce-sim-core
   - target: ../design-decision.ont.yml

@@ -1186,3 +1186,22 @@ Track carries queued; a car behind a registered head is marked queued with head_
 heads are taken from the line back, a queued car heads nothing until it moves off, and the test
 a_car_behind_a_head_belongs_to_its_queue_and_heads_none_of_its_own holds 58 to 60 queues at
 strictly increasing cycles with every queue at least four cars. The crate's 255 tests pass.
+
+Re-read at e4b4b11f. micro: from 368bcd8d Ahead carries across, Some(leader index) when the
+leader came onto the lane after from another approach and was read at its start, and
+MicroSim::across keeps per step (vehicle, leader, gap, lanes on), given by across_leaders. From
+e4b4b11f Asked names the term that bound a vehicle's acceleration, Leader, HangingRear, Across,
+LineBehindLeader, Outside, Walkers, GivingWay, Line, Free and LaneChange; Ahead carries
+hanging; Hardest holds vehicle, asked, measure, by and v; the step loop sets asked_by beside
+acc, change_lanes is read against a copy of the searched accelerations so a change's own
+setting is LaneChange, and the update loop keeps the hardest (v_start − v) ask as hardest, given
+by hardest_asked, None when no vehicle braked. Log.max_braking's doc reads "Largest deceleration
+any vehicle's model asked of it, m/s². A vehicle asked to brake at a stand moves nothing, and
+the IDM's ask grows without bound as the gap it reads closes, so this can far exceed anything
+applied: see max_braking_applied", and max_braking_applied is "Largest deceleration any
+vehicle applied over a step, its speed lost over the step divided by the step, m/s²", set from
+(v_start − veh.v) / dt. The test
+a_leader_that_crossed_from_another_approach_is_read_at_the_exit_lane_s_start now places the
+car at 398.5, a 1.5 m gap under s0, and holds across[0] at 1.5, the hardest by Across at v 0
+with measure 1.5 and asked over 0, the car's v 0, max_braking equal to the ask and
+max_braking_applied 0. The crate's 255 tests pass.
