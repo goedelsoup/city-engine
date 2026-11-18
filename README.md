@@ -354,7 +354,41 @@ slice of traffic:
   link's vehicles are heavy. Each link's heavy share is the heavy trips'
   flow through it as the assignment follows them on its own routes, over all of it; micro
   spawns heavy vehicles in that share and logs their metres apart, and meso's heavy metres are
-  its metres in it. Heavy vehicles wear the streets most: the game counts each link's
+  its metres in it. How the heavy vehicle drives beside the figures traffic-design holds for
+  trucks is measured, not played (`--example heavy-driver-probe`). The pack at `0bd97e7b`
+  exports no vehicle type, and the corpus holds its trucks in prose only: Treiber and Kesting's
+  freeway truck column (80 km/h, T 1.8 s, s0 3 m, a 0.5 and b 1.0 m/s²), their time gap "of the
+  order of 2 s", their simulator's rule of T × 1.1 and a × 0.8 with a 10 m city truck, Kentucky's
+  4.42 s saturation headway for a combination truck against 2.19 s for a car, and a 19.8 m
+  semitrailer with 0.57 m/s² from a stop, that last at `[inference]` for its metric. The engine
+  reads the thirteen figures around the pack as gameplay defaults of the unexported kind, each
+  with its span and tier, and builds five comparator drivers from the car set that nothing in
+  play reads. In one queue of ten through the harness's red with the fourth vehicle heavy, the
+  game's heavy vehicle takes 2.54 s at its position against the all-car 1.81 s, and 4.30 s with
+  its follower against 3.56: 1.40 and 1.21 of a car, where Kentucky's combination truck is 2.02
+  and HCM 2000's heavy-vehicle equivalent, held out of the pack for its pc/HV unit, is 2.0.
+  The freeway column's 0.5 m/s² takes 8.63 s, 4.76 of a car, and the semitrailer 9.01, and each
+  holds every later position's crossing speed under 9.6 m/s where the all-car queue reaches
+  12.2; the simulator's rule and the T 2 s truck fall at 1.34 and 1.70 either side of the
+  game's, and the game's driving at 19.8 m at 1.79. Length moves the headway little beside
+  acceleration: 12 to 19.8 m under the game's driving is 2.54 to 3.25 s, the set's 3.81 m/s² to
+  the column's 0.5 is 2.54 to 8.63. In the starter city from its busiest hour for 20 minutes
+  the game's heavy vehicles run 3.76 m/s to the cars' 4.10 and the column's 2.84 to 3.73 with
+  the most vehicles present, and no driver moves the heavy share of micro's metres from
+  0.074–0.085 or the exits from 1,161–1,227. The 12 m and the 0.667 stand; which acceleration a
+  city truck takes, and a vehicle type the pack could export, are asked in
+  [traffic-design-heavy-driver.md](docs/open-questions/traffic-design-heavy-driver.md).
+  The probe found two things about the engine itself. The discharge observer timed every rear
+  with the run's one vehicle length, so a heavy vehicle's crossings were timed with a car's;
+  from `eace5bf2` each vehicle's own length times it, and the measure is unchanged where every
+  vehicle is the run's. And micro's lane change checks its room against the vehicles on the
+  target lane alone: under the semitrailer a car changed lane 0.99 m inside the rear of one that
+  had crossed onto the next lane with 11 m of it still on the target lane, the run's first
+  negative gap; its minimum, −7.95 m, is of the kind a car standing at its line on another
+  approach into that lane reads to the same hanging rear, since the leader search projects a
+  rear back along the follower's route whichever lane it lies on `[inference]`. A 5 m car's rear
+  hangs back at most 5 m, and no overlap was sampled under the game's 12 m. Both are evidence
+  about the engine, never about cities. Heavy vehicles wear the streets most: the game counts each link's
 18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
 truck factors for NHI-05-037's class 9 and light vehicles. Each street's pavement is built for
 its own traffic: its ESALs over a weekday's 24 assignments, times 365 and a 15-year design
