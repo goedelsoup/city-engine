@@ -251,7 +251,7 @@ Sorted by: kind, then alphabetically.
 | [micro-idm-parameter-set.yml](engine-choice/micro-idm-parameter-set.yml) | engine-choice | Micro IDM parameter set: the Lankershim pooled fit | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 43 |
 | [micro-lane-change-for-route.yml](engine-choice/micro-lane-change-for-route.yml) | engine-choice | Micro lane change for a route: by MOBIL's safety criterion alone | 8 | 43v / 29i / 1o | 4v / 0i / 0o | 314 |
 | [micro-lane-change-politeness.yml](engine-choice/micro-lane-change-politeness.yml) | engine-choice | Micro lane-change politeness: p = 0.5 | 4 | 7v / 2i / 1o | 3v / 0i / 0o | 54 |
-| [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 5 | 24v / 12i / 0o | 3v / 0i / 0o | 170 |
+| [micro-lane-change-rules.yml](engine-choice/micro-lane-change-rules.yml) | engine-choice | Micro lane-change rules: MOBIL, symmetric | 6 | 25v / 13i / 0o | 4v / 0i / 0o | 184 |
 | [micro-let-in.yml](engine-choice/micro-let-in.yml) | engine-choice | Micro letting in: a vehicle holds back for one refused the lane beside it | 5 | 18v / 14i / 0o | 3v / 0i / 0o | 169 |
 | [micro-stop-decision-deceleration.yml](engine-choice/micro-stop-decision-deceleration.yml) | engine-choice | Micro stop decision deceleration: 3.05 m/s² (retired) | 3 | 3v / 0i / 0o | 2v / 0i / 0o | 29 |
 | [micro-stop-decision-set.yml](engine-choice/micro-stop-decision-set.yml) | engine-choice | Micro stop decision set: GHM on nchrp-731-first-to-stop | 4 | 4v / 1i / 1o | 3v / 0i / 0o | 38 |
