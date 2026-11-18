@@ -100,3 +100,12 @@ The game's heavy vehicle keeps its 12 m and its 0.667, and the thirteen figures 
 comparators the probe prints. If the corpus exports a city truck's set, the binding refuses the
 matching defaults and the game may take the set in place of its borrowed pair; if it exports an
 acceleration alone, the probe's row for it is the one that would be read.
+
+The two things the probe found about the engine itself are fixed at `76b83c7a`. The leader
+search now reads a vehicle gone on from a lane whose rear still hangs back onto it as the leader
+of whatever is on that lane, whichever lane it went on to; a lane change asks room of that rear;
+a vehicle whose rear is still over the junction does not change lane; and the discharge observer
+counts a car behind a head as that head's queue. The semitrailer's run then samples no pair
+across a junction, where it sampled 164, and no conformance outcome moved: the observer's second
+head was only ever the placed queue's, since in the harness the second car's front stands
+10.97 m back from a head at 2.98 m short of the line, past the 10 m head distance.
