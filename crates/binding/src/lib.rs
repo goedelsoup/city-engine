@@ -30,6 +30,9 @@ pub const BPR_NODE: &str = "model/bpr-volume-delay-function.yml";
 pub const HCM_CONTROL_DELAY_NODE: &str = "model/hcm-2000-signalized-control-delay.yml";
 pub const HCM_PEDESTRIAN_TURN_NODE: &str = "model/hcm-2000-pedestrian-bicycle-turn-adjustment.yml";
 pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
+/// traffic-design's tractor-semitrailer, whose node holds the Kentucky saturation headways, NCHRP
+/// 505's design length and its accelerations the pack leaves out.
+pub const TRACTOR_SEMITRAILER_NODE: &str = "vehicle-type/tractor-semitrailer.yml";
 pub const FASTEST_PATH_NODE: &str = "model/fastest-path-speed-radius.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
@@ -1016,6 +1019,145 @@ pub fn game_heavy_driver(car: IdmParams, defaults: &ChoicesFile) -> Result<IdmPa
         return Err(format!("a heavy vehicle is longer than a car ({length} m) and wants no more than its speed ({ratio})"));
     }
     Ok(IdmParams { length, v0: car.v0 * ratio, ..car })
+}
+
+/// The truck figures traffic-design holds and its pack leaves out, read around the pack as
+/// comparators for the game's heavy driver ([`game_heavy_driver`]): the errata's freeway truck
+/// column (gameplay defaults `heavy-freeway-desired-speed`, `heavy-freeway-time-headway`,
+/// `heavy-freeway-jam-distance`, `heavy-freeway-max-acceleration`,
+/// `heavy-freeway-comfortable-deceleration`), the order of a truck's time gap in any scenario
+/// (`heavy-time-headway-order`), the authors' simulator's rule for making a truck from a car and
+/// its city truck length (`heavy-simulator-time-headway-factor`,
+/// `heavy-simulator-acceleration-factor`, `heavy-simulator-city-length`), all from [`IDM_NODE`];
+/// and Agent and Crabtree 1982's Kentucky saturation headways, NCHRP 505's design length and its
+/// 100 lb/hp truck's acceleration (`heavy-combination-saturation-headway`,
+/// `heavy-car-saturation-headway`, `heavy-semitrailer-length`, `heavy-semitrailer-acceleration`)
+/// from [`TRACTOR_SEMITRAILER_NODE`]; and the weakest of their tiers, inference for the metric
+/// acceleration. Read by nothing in play. Each default is refused the day a set of a model of
+/// the pack carries its figure from its node, when the probe reads the set.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HeavyDriverComparators {
+    /// The freeway column's v0, m/s.
+    pub freeway_v0: f64,
+    /// The freeway column's T, s.
+    pub freeway_t: f64,
+    /// The freeway column's s0, m.
+    pub freeway_s0: f64,
+    /// The freeway column's a, m/s².
+    pub freeway_a: f64,
+    /// The freeway column's b, m/s².
+    pub freeway_b: f64,
+    /// The order of a truck's T in any scenario, s.
+    pub order_t: f64,
+    /// The simulator's factor on a car's T.
+    pub simulator_t_factor: f64,
+    /// The simulator's factor on a car's a.
+    pub simulator_a_factor: f64,
+    /// The simulator's city truck length, m.
+    pub simulator_city_length: f64,
+    /// The Kentucky saturation headways of a through combination truck and a through car, s.
+    pub saturation_headways: (f64, f64),
+    /// NCHRP 505's design tractor-semitrailer length, m.
+    pub semitrailer_length: f64,
+    /// NCHRP 505's 100 lb/hp truck's mean acceleration from a stop to 40 mph, m/s².
+    pub semitrailer_a: f64,
+    pub tier: Tier,
+}
+
+impl HeavyDriverComparators {
+    /// The errata's freeway truck on a street whose cars drive by `car`, `length` long: the
+    /// column's T, s0, a and b, its v0 or the car's where the street's cars want less, and the
+    /// car's δ and s1, which the column does not give.
+    pub fn freeway_truck(&self, car: IdmParams, length: f64) -> IdmParams {
+        IdmParams {
+            v0: car.v0.min(self.freeway_v0),
+            t: self.freeway_t,
+            a: self.freeway_a,
+            b: self.freeway_b,
+            s0: self.freeway_s0,
+            length,
+            ..car
+        }
+    }
+
+    /// A truck as the authors' simulator makes one from `car`: T and a by its factors, v0 capped
+    /// at the freeway column's, s0 and b the car's, the simulator's city length.
+    pub fn simulator_truck(&self, car: IdmParams) -> IdmParams {
+        IdmParams {
+            v0: car.v0.min(self.freeway_v0),
+            t: car.t * self.simulator_t_factor,
+            a: car.a * self.simulator_a_factor,
+            length: self.simulator_city_length,
+            ..car
+        }
+    }
+
+    /// `car` with T of the order the errata give for a truck in any scenario, `length` long.
+    pub fn order_truck(&self, car: IdmParams, length: f64) -> IdmParams {
+        IdmParams { t: self.order_t, length, ..car }
+    }
+
+    /// NCHRP 505's tractor-semitrailer: the freeway truck at the design length, with the 100
+    /// lb/hp truck's acceleration.
+    pub fn semitrailer(&self, car: IdmParams) -> IdmParams {
+        IdmParams { a: self.semitrailer_a, ..self.freeway_truck(car, self.semitrailer_length) }
+    }
+
+    /// The Kentucky passenger-car equivalent of a through combination truck: its saturation
+    /// headway over a car's.
+    pub fn kentucky_pce(&self) -> f64 {
+        self.saturation_headways.0 / self.saturation_headways.1
+    }
+}
+
+/// Reads [`HeavyDriverComparators`] from `defaults` and traffic-design's pack.
+pub fn game_heavy_driver_comparators(pack: &Pack, defaults: &ChoicesFile) -> Result<HeavyDriverComparators, String> {
+    let mut tier = Tier::Verified;
+    let mut read = |id: &str, node: &str, unit: Unit, as_: &str| -> Result<f64, String> {
+        let (c, t) = read_around(pack, defaults, id, node, unit, as_)?;
+        let v = c.as_f64().filter(|v| *v > 0.0).ok_or_else(|| format!("{id} must be above nothing"))?;
+        for model in &pack.models {
+            refuse_carried_parameter(model, id, node, v, unit)?;
+        }
+        tier = tier.max(t);
+        Ok(unit.to_si(v))
+    };
+    let (idm, semi) = (IDM_NODE, TRACTOR_SEMITRAILER_NODE);
+    let (s, m, acc, one) = (Unit::Second, Unit::Metre, Unit::MetrePerSecondSquared, Unit::Dimensionless);
+    let freeway_v0 = read("heavy-freeway-desired-speed", idm, Unit::KilometrePerHour, "km/h")?;
+    let freeway_t = read("heavy-freeway-time-headway", idm, s, "s")?;
+    let freeway_s0 = read("heavy-freeway-jam-distance", idm, m, "m")?;
+    let freeway_a = read("heavy-freeway-max-acceleration", idm, acc, "m/s^2")?;
+    let freeway_b = read("heavy-freeway-comfortable-deceleration", idm, acc, "m/s^2")?;
+    let order_t = read("heavy-time-headway-order", idm, s, "s")?;
+    let simulator_t_factor = read("heavy-simulator-time-headway-factor", idm, one, "a factor")?;
+    let simulator_a_factor = read("heavy-simulator-acceleration-factor", idm, one, "a factor")?;
+    let simulator_city_length = read("heavy-simulator-city-length", idm, m, "m")?;
+    let saturation_headways =
+        (read("heavy-combination-saturation-headway", semi, s, "s")?, read("heavy-car-saturation-headway", semi, s, "s")?);
+    let semitrailer_length = read("heavy-semitrailer-length", semi, m, "m")?;
+    let semitrailer_a = read("heavy-semitrailer-acceleration", semi, acc, "m/s^2")?;
+    if simulator_t_factor < 1.0 || simulator_a_factor > 1.0 {
+        return Err("the simulator's truck wants no less time than a car and no more acceleration".into());
+    }
+    if saturation_headways.0 <= saturation_headways.1 {
+        return Err("a combination truck's saturation headway is longer than a car's".into());
+    }
+    Ok(HeavyDriverComparators {
+        freeway_v0,
+        freeway_t,
+        freeway_s0,
+        freeway_a,
+        freeway_b,
+        order_t,
+        simulator_t_factor,
+        simulator_a_factor,
+        simulator_city_length,
+        saturation_headways,
+        semitrailer_length,
+        semitrailer_a,
+        tier,
+    })
 }
 
 /// What tier-1's context says sends vehicle-km disaggregated by speed, as the engine's are, to

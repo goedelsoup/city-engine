@@ -572,6 +572,24 @@ impl FleetDefaults {
     }
 }
 
+/// The truck figures traffic-design holds and its pack leaves out, read around the pack as
+/// comparators for [`FleetDefaults`]'s heavy driver (gameplay defaults `heavy-freeway-*`,
+/// `heavy-time-headway-order`, `heavy-simulator-*`, `heavy-combination-saturation-headway`,
+/// `heavy-car-saturation-headway` and `heavy-semitrailer-*`,
+/// [`binding::HeavyDriverComparators`]). Read by nothing in play.
+#[derive(Debug, Clone)]
+pub struct HeavyComparatorDefaults {
+    pub comparators: binding::HeavyDriverComparators,
+}
+
+impl HeavyComparatorDefaults {
+    /// Reads them from gameplay-defaults.toml and traffic-design's pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (td, defaults) = traffic_design(root)?;
+        Ok(HeavyComparatorDefaults { comparators: binding::game_heavy_driver_comparators(&td, &defaults)? })
+    }
+}
+
 /// How the game's streets are built and wear: the AASHTO 1993 design each street's pavement
 /// takes for its own traffic, with the id of the set the equation came from, and the ESALs a car
 /// and a heavy vehicle bring each time they drive a street's length, from civic-infrastructure's
@@ -8044,6 +8062,59 @@ mod tests {
         binding::game_main_break_fits(&ci, &defaults).expect("another fit");
         carry(&mut ci, 0.073, pack::units::Unit::PerYear);
         binding::game_main_break_fits(&ci, &defaults).expect("another unit");
+    }
+
+    #[test]
+    fn the_held_truck_figures_are_read_around_the_pack_and_refused_the_day_a_set_carries_one() {
+        let root = pack::repo_root().expect("repo root");
+        let (mut td, defaults) = traffic_design(&root).expect("defaults");
+        let c = binding::game_heavy_driver_comparators(&td, &defaults).expect("comparators");
+        assert!((c.freeway_v0 - 80.0 / 3.6).abs() < 1e-9);
+        assert_eq!((c.freeway_t, c.freeway_s0, c.freeway_a, c.freeway_b, c.order_t), (1.8, 3.0, 0.5, 1.0, 2.0));
+        assert_eq!((c.simulator_t_factor, c.simulator_a_factor, c.simulator_city_length), (1.1, 0.8, 10.0));
+        assert_eq!((c.saturation_headways, c.semitrailer_length, c.semitrailer_a), ((4.42, 2.19), 19.8, 0.57));
+        assert_eq!(c.tier, pack::Tier::Inference, "the metric acceleration is the node's inference");
+        assert!((c.kentucky_pce() - 2.0183).abs() < 1e-4);
+        // Each held truck is made from the game's car set as the node says, and the game's own
+        // heavy vehicle is none of them.
+        let micro = MicroDefaults::load(&root).expect("micro");
+        let car = micro.idm.1;
+        let game = FleetDefaults::load(&root, &micro).expect("fleet").heavy;
+        let f = c.freeway_truck(car, game.length);
+        assert_eq!((f.v0, f.t, f.s0, f.a, f.b, f.delta, f.s1, f.length), (car.v0, 1.8, 3.0, 0.5, 1.0, car.delta, car.s1, 12.0));
+        let s = c.simulator_truck(car);
+        assert_eq!((s.v0, s.t, s.a, s.b, s.s0, s.length), (car.v0, car.t * 1.1, car.a * 0.8, car.b, car.s0, 10.0));
+        let o = c.order_truck(car, game.length);
+        assert_eq!((o.t, o.length, o.a), (2.0, 12.0, car.a));
+        let t = c.semitrailer(car);
+        assert_eq!((t.length, t.a, t.t), (19.8, 0.57, 1.8));
+        assert!(car.v0 < c.freeway_v0, "the cap binds nothing on the starter city's streets");
+        assert!(game.t == car.t && game.a == car.a && game.v0 < car.v0);
+        for held in [f, s, o, t] {
+            assert_ne!(held, game);
+        }
+        // The default must be in the node's unit.
+        let mut d = defaults.clone();
+        d.entries.iter_mut().find(|c| c.id == "heavy-freeway-time-headway").unwrap().unit = Some(pack::units::Unit::Metre);
+        let e = binding::game_heavy_driver_comparators(&td, &d).expect_err("a time, not a length");
+        assert!(e.contains("heavy-freeway-time-headway must be in s"), "{e}");
+        // The pack carries the column's T in a set of the model, read from the model's node.
+        let carry = |td: &mut pack::Pack, value: f64, unit: pack::units::Unit| {
+            let m = td.models.iter_mut().find(|m| m.node == binding::IDM_NODE).expect("model");
+            let set = m.parameter_sets.iter_mut().find(|s| s.id == "treiber-kesting-2013-city-cars").expect("the city cars");
+            let p = set.parameters.iter_mut().find(|p| p.name == "time_headway").expect("T");
+            assert_eq!(p.source.node, binding::IDM_NODE);
+            (p.value, p.unit) = (Some(value), unit);
+        };
+        carry(&mut td, 1.8, pack::units::Unit::Second);
+        let e = binding::game_heavy_driver_comparators(&td, &defaults).expect_err("the figure beside the pack's");
+        assert!(e.contains("now carries time_headway") && e.contains("delete gameplay default heavy-freeway-time-headway"), "{e}");
+        // A set carrying another figure from the node, or this one in another unit, refuses nothing.
+        carry(&mut td, 1.0, pack::units::Unit::Second);
+        binding::game_heavy_driver_comparators(&td, &defaults).expect("the city cars' own T");
+        carry(&mut td, 1.8, pack::units::Unit::Minute);
+        binding::game_heavy_driver_comparators(&td, &defaults).expect("another unit");
+        HeavyComparatorDefaults::load(&root).expect("the loader");
     }
 
     #[test]
