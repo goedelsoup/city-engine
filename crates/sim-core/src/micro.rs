@@ -491,6 +491,9 @@ struct Ahead {
     /// Whether what is ahead is a lane's end it waits at to give way, with no leader before it
     /// and the line, if any, green; and if so, whether a crossing in use would hold it there too.
     giving_way: Option<bool>,
+    /// The leader came onto the lane it is on from another approach and is read at that lane's
+    /// start: how many lanes on from this vehicle's that lane is.
+    across: Option<usize>,
 }
 
 pub struct MicroSim {
@@ -556,6 +559,9 @@ pub struct MicroSim {
     /// The vehicles the last step held back to let one in, by id, each with the id of the one
     /// it let in.
     letting_in: Vec<(u64, u64)>,
+    /// This step's vehicles whose leader came onto the lane it is on from another approach:
+    /// the vehicle, that leader, the gap read to it, m, and how many lanes on the leader's is.
+    across: Vec<(u64, u64, f64, usize)>,
     /// The vehicles the last step slowed to fall in behind a vehicle in a lane nearer their
     /// course, by id, each with the id of the one they fell in behind.
     falling_in: Vec<(u64, u64)>,
@@ -664,6 +670,7 @@ impl MicroSim {
             giving_way: Vec::new(),
             kept: Vec::new(),
             letting_in: Vec::new(),
+            across: Vec::new(),
             falling_in: Vec::new(),
             close: Vec::new(),
             changed: Vec::new(),
@@ -738,6 +745,13 @@ impl MicroSim {
     /// whose acceleration the holding lowered. Empty where the run lets no one in.
     pub fn letting_in(&self) -> &[(u64, u64)] {
         &self.letting_in
+    }
+
+    /// This step's vehicles whose leader came onto the lane it is on from another approach, and
+    /// so is read as at that lane's start: the vehicle, that leader, the gap read to it, m, and
+    /// how many lanes on from the vehicle's the leader's lane is, 0 for the lane after its own.
+    pub fn across_leaders(&self) -> &[(u64, u64, f64, usize)] {
+        &self.across
     }
 
     /// The vehicles the last step slowed to fall in behind a vehicle in a lane nearer their
@@ -1465,6 +1479,7 @@ impl MicroSim {
             line_behind_leader: None,
             for_walkers: false,
             giving_way: None,
+            across: None,
         };
         let mut dist = self.graph.lane_length(lane) - s;
         if let Some(j) = next {
@@ -1532,7 +1547,9 @@ impl MicroSim {
                 // lane it came from. One from another approach is read as at this lane's start,
                 // never as behind this front; one placed there, from no lane, as it lies.
                 let rear = lead.s - lead.driver.length;
-                let rear = if lead.from.is_some_and(|f| f != cur) { rear.max(0.0) } else { rear };
+                let across = lead.from.is_some_and(|f| f != cur);
+                let rear = if across { rear.max(0.0) } else { rear };
+                out.across = across.then_some(k);
                 out.gap = dist + rear;
                 out.v_lead = lead.v;
                 out.vehicle = true;
@@ -1791,6 +1808,7 @@ impl MicroSim {
             self.kept.clear();
             self.letting_in.clear();
             self.falling_in.clear();
+            self.across.clear();
             self.close.clear();
             self.changed.clear();
             self.steps += 1;
@@ -1819,6 +1837,7 @@ impl MicroSim {
         self.kept.clear();
         self.letting_in.clear();
         self.falling_in.clear();
+        self.across.clear();
         self.close.clear();
         self.changed.clear();
         for lane in &lanes {
@@ -1830,6 +1849,9 @@ impl MicroSim {
                 }
                 if let Some(j) = a.leader.filter(|_| a.gap < veh.driver.s0) {
                     self.close.push((veh.id, self.vehicles[j].id, a.gap));
+                }
+                if let (Some(k), Some(j)) = (a.across, a.leader) {
+                    self.across.push((veh.id, self.vehicles[j].id, a.gap, k));
                 }
                 heads[i] = self.free_start.is_some_and(|(_, clear)| a.headway > clear)
                     && (veh.free_start || veh.stopping_for.is_some() || a.latch.is_some())
@@ -3721,6 +3743,14 @@ mod tests {
         let first = |l: LaneId| lanes[l.0].first().copied();
         let a = sim.ahead(&first, v.lane, v.s, v.v, &v.route, v.leg, None, None);
         assert!(a.vehicle && (a.gap - 3.0).abs() < 1e-9 && a.v_lead == lead.v, "gap {}", a.gap);
+        assert_eq!(a.across, Some(0));
+        // The step records the pair, and nothing else that step: the long vehicle's leader is
+        // nobody, and the car reads it on the lane after its own.
+        sim.step();
+        let across = sim.across_leaders();
+        assert_eq!(across.len(), 1);
+        assert!(across[0].0 == id && across[0].1 == crossed && across[0].3 == 0, "{across:?}");
+        assert!((across[0].2 - 3.0).abs() < 1e-9, "gap {}", across[0].2);
     }
 
     #[test]
