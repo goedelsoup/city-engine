@@ -12,9 +12,9 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 380ac379511afa8ef38031e52d89012e192fb12d1019bfa2c59a43291a04a903
+input_state: b572b82e02569449fe8043c278fe92d10ea5204c64b1deff18c63eea3e22753c
 input:
-  commit: 1cea54786074b8f29ba9f8c63a0460500de0777b
+  commit: da808cba78317fafee9c8fb331bac106ba192a2e
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
   config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
   reads:
@@ -132,6 +132,8 @@ input:
     sha256: f4ffdbdeefaac5cb8b0e4383288fea0bfee1367bda71bc95869eef06fd561d80
   - path: crates/game/examples/brake-probe.rs
     sha256: 6349c1ec6367446c192ee6cc8ccffa9bda34105cb7476bad8ea90a2267524d21
+  - path: crates/game/examples/braking-peak-probe.rs
+    sha256: 6e39574f1734881834fcbe3493e38cc524f82488486b673c614a4336d0b24132
   - path: crates/game/examples/budget-probe.rs
     sha256: a58df207621d4ef3fa5ef1e1534e368d490f2af6bb88bf7444ed7958b2d95975
   - path: crates/game/examples/bypass-probe.rs
@@ -537,7 +539,7 @@ input:
   - path: crates/game/probes/compare.sh
     sha256: d101cfc1f88ebe453fdea3b6e2c32918aba398f27b3bf2814236cb377cc14648
   - path: crates/game/probes/run-list.txt
-    sha256: 6df6a09a607556d96c42601d241b05fa6ebc140dad1b9550b1224cf2df58fb7f
+    sha256: d195df916f20d4a9317cd91a6cb93bb94b68f2c750a3316565801e28dff83d34
   - path: crates/game/src/city.rs
     sha256: d0bc45496bd3e9f44392f63a45c1776211ea7736cd7db96e857c9272d1bb51bd
   - path: crates/game/src/clock.rs
@@ -676,4 +678,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 2415d7a9f3350574335752ef723772a2e00046363c06867535cd2035787a37cd
+  sha256: 8ff39861eac6bb754c4e62ee6f62364da6dd226add324b9d10ba81ce26246f3d
