@@ -1,0 +1,47 @@
+class: design-decision
+label: The lens refuses an insert on even braking at b, not on the IDM's ask of the follower
+description: |
+  MicroSim::insert_as puts a vehicle at a lane's start only if the gap ahead exceeds s0, at the
+  least of the equilibrium speed for that gap, what it can brake to its leader within the gap
+  less s0, and the lane's limit. It refuses the insert if a vehicle on a lane before it is within
+  s0 of the new one, or is faster than the new one's speed plus √(2b(gap − s0)), so could not
+  brake evenly at b to that speed within the gap less s0. The test reads every vehicle on a lane
+  before, whatever its route, and asks nothing of the IDM's desired gap. [verified] Source:
+  [sim-core](../../catalog/ce-sim-core.md), crates/sim-core/src/micro.rs, crowding, from
+  c0611727.
+  Under the authors' simulator's heavy rule the test passed an insert 5.31 m ahead of a car at
+  16.09 m/s, put on at 13.95 m/s past a line just turned amber that the car was too close to stop
+  at. Closing 2.14 m/s within 2.33 m evenly needs 0.99 m/s². The IDM's desired gap there is near
+  33 m, and it asked the car 115.10 m/s² for one step, which the car applied. That is the run's
+  hardest ask and the only one over 100 of a moving vehicle in the heavy driver probe's runs.
+  Under six drivers over twenty minutes, 20 to 40 inserts a run have a vehicle routed in behind
+  them, at most three ask that follower over 4 m/s², and no other asks over 8. [verified] Source:
+  [the braking-peak probe](../../catalog/ce-braking-peak-probe.md) at dcfcfce8.
+  The alternative not taken is MOBIL's safety criterion: refuse the insert if the follower's IDM
+  ask on the layout after it is harsher than b_safe, 4 m/s², as the engine's lane change already
+  asks of a new follower and of one entering across the junction. traffic-design's MOBIL node
+  holds b_safe for a lane change. [verified] Source:
+  [traffic-design's MOBIL node](../../catalog/td-mobil-lane-changing.md). The corpus holds no
+  node on placing a vehicle at a modelled road's boundary, so nothing says which test inserts
+  should meet. [verified] Source: [the draft](../../catalog/oq-td-vehicle-insertion.md). The
+  criterion would have refused this insert and, by the census, at most three a run, leaving the
+  lens to hold the vehicle for a later step as it does when every lane is crowded. [inference]
+  The engine keeps even braking until the corpus answers; the insert stays in the record as the
+  one step the engine asks over 100 m/s² of a moving vehicle. [inference] The probe's figures are
+  evidence about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: "c0611727"
+links:
+  - target: ../component/sim-core-lens.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: ../component/sim-core-micro.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-sim-core
+  - target: braking-is-logged-asked-and-applied.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of
