@@ -176,6 +176,11 @@ tier runs it (`macro-pedestrian-turns`). The parts still out from
     ask and the applied apart from `e4b4b11f`; the merge probe at `373d2b60` reads the
     heavy-driver probe's 1.8e4 m/s² peak as that ask of a car standing 0.044 m short of a red
     line, never applied (`traffic-design-idm-deceleration-bound.md`).
+25. The corpus holds no node on bringing a vehicle onto a modelled road at its boundary: the
+    speed it enters at, the gap it needs, or the test a follower is held to. MOBIL's b_safe
+    holds for a lane change. The engine's lens refuses an insert on a kinematic test, even
+    braking at b, and the braking-peak probe at `dcfcfce8` reads the one 115 m/s² ask of a
+    moving car as an insert that test passed (`traffic-design-vehicle-insertion.md`).
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs.

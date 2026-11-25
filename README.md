@@ -405,9 +405,15 @@ slice of traffic:
   slow truck, where a stand asks a(s0/s)² and moves nothing. Three such cars stand at a red for
   up to 62.55 s, a whole red, over 1,253 of the run's 24,000 steps, and the hardest braking any
   vehicle applied under that driver is 15.43 m/s². Under the game's own fleet no step asks over
-  100 and none over 8 at a stand; under the simulator's rule one car at 16.09 m/s, 10.3 m from
-  a red line, reads a 5.3 m gap to its leader and is asked and applies 115 m/s² for one 0.05 s
-  step. The earlier reading of the peak, a gap near zero to another approach's vehicle just
+  100 and none over 8 at a stand. Under the simulator's rule one car at 16.09 m/s is asked and
+  applies 115 m/s² for one 0.05 s step. From `dcfcfce8` the braking-peak probe
+  (`--example braking-peak-probe`) reads that as a lens insert. The car was 10.31 m short of a
+  line just turned amber, too close to stop, when the lens put a car onto the lane past the line
+  at 13.95 m/s with 5.31 m between them. The insert's test is kinematic: closing 2.14 m/s within
+  the gap less s0 evenly needs 0.99 m/s². It passed the insert, and the IDM, whose desired gap
+  there is near 33 m, asked 115. Of 20 to 40 inserts a run with a vehicle routed in behind them,
+  at most three ask the follower over 4 m/s² under any driver, and this one alone over 8; traffic-design holds
+  no node on placing a vehicle (`traffic-design-vehicle-insertion.md`). The earlier reading of the peak, a gap near zero to another approach's vehicle just
   across the exit lane's start, was wrong: such leaders ask at most 2.39 m/s² of a vehicle at
   its line under any driver, with no gap under 2.98 m except the freeway column's 1.29. The
   starter city has no exit lane two approaches may enter together without a rule: its 64
@@ -420,7 +426,8 @@ slice of traffic:
   nowhere; traffic-design's IDM node holds the authors' 2026 simulator flooring the gap in the
   interaction term at s0, so a stand short of the jam distance asks nothing there, and clipping
   the result at −18 m/s². The floor would take the 1.8e4 to 0 and change nothing applied; the
-  clip would stop the car asked 115 in 7.2 m where its gap was 5.3 `[inference]`. All of it is evidence about the engine, never
+  clip would brake the car asked 115 at 18 over a few steps, losing its 2.14 m/s on a leader
+  still moving within 0.2 m of its gap `[inference]`. All of it is evidence about the engine, never
   about cities. Heavy vehicles wear the streets most: the game counts each link's
 18-kip equivalent single axle loads, 1.09 a heavy pass and 0.0008 a car's, civic-infrastructure's
 truck factors for NHI-05-037's class 9 and light vehicles. Each street's pavement is built for
