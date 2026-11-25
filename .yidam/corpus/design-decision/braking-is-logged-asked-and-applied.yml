@@ -28,10 +28,14 @@ description: |
   bound, and calls the model collision-free. [verified] Source:
   [traffic-design's IDM node](../../catalog/td-intelligent-driver-model.md) at 0bd97e7b. The
   gap floor would take a stand's ask to nothing and change nothing applied; the clip would
-  change nothing at a stand and brake a moving vehicle over more steps, so that the one car
-  under the simulator's rule asked and applying 115 m/s² for one 0.05 s step at 16.09 m/s
-  would stop in 7.2 m where its gap was 5.3, trading a one-step ask for an overlap the engine
-  does not otherwise make. [inference] Whether the model as published bounds its deceleration,
+  change nothing at a stand and brake a moving vehicle over more steps. The one car under the
+  simulator's rule asked and applying 115 m/s² for one 0.05 s step at 16.09 m/s was going on
+  through a line just turned amber when the lens put a car onto the lane past it 5.3 m ahead at
+  13.95 m/s, as [the lens refuses an insert on even braking](an-insert-is-refused-by-even-braking.yml)
+  records. [verified] Source: [the braking-peak probe](../../catalog/ce-braking-peak-probe.md)
+  at dcfcfce8. At −18 it would lose its 2.14 m/s on that moving leader within about 0.2 m of
+  its gap, and nothing would overlap; the reading at 373d2b60, that it would need 7.2 m to
+  stop, took the leader as standing. [inference] Whether the model as published bounds its deceleration,
   and what a stand short of s0 is meant to ask, is put to the corpus in
   [the draft](../../catalog/oq-td-idm-deceleration-bound.md); until it answers the engine runs
   the formulation as the node writes it, with the desired gap's dynamic part floored as
