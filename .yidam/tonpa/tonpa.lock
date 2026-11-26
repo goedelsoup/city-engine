@@ -46,8 +46,8 @@ rev = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
 [[package]]
 name = "land-use-activity"
 url = "../land-use-activity"
-sha256 = "bd75e6ed56e7b95259e9bb0950c97f2f72e5afc8babde1511443be302ef5a98b"
-commit = "f4f05c166a0634ce2c498c65bf36d394911637d1"
+sha256 = "b5da7242f530f1518e099e3ac9410eb4f7f237533d0128cb9d5b43a15be0b126"
+commit = "3a58d626e2d09e0172118f5bc2e079462921fc47"
 genesis = "2026-10-18"
 nodes = 1114
-rev = "f4f05c166a0634ce2c498c65bf36d394911637d1"
+rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"
