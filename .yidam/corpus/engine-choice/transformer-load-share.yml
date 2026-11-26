@@ -24,6 +24,16 @@ description: |
   Shared out by the founding city's mean instead, the units on the office block's kerbs would
   run above their rating from founding, as its trip ends far exceed a block of flats', which is
   why each unit is rated for its own. [inference]
+  The peak-load node holds what the pack does not export: KUA's [2 to 3 homes on a 25 kVA
+  unit](transformer-homes-per-unit.yml), Central Hudson's [sizing at 80%](transformer-new-unit-sizing.yml)
+  and Dominion's [modes by bank type](transformer-measured-peak-mode-by-bank.yml), and it places
+  customer demand in land-use-activity, which holds none. [verified] Source: [the
+  node](../../catalog/ci-distribution-transformer-peak-load.md) and [the
+  draft](../../catalog/oq-lua-electric-demand.md). Through twelve rounds of development the share
+  loads every unit serving homes only or work floor only within 0.1% of its founding load scaled
+  by its homes or floor, so it decides nothing a size share would decide differently; the 8 mixed
+  units have no common measure but trips. [verified] Source: [the transformer share
+  probe](../../catalog/ce-transformer-share-probe.md) at cd2af07d.
 properties:
   choice_kind: gameplay-default
   key: transformer-load-share
@@ -40,5 +50,7 @@ links:
     relationship: stands-in-for
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: transformer-homes-per-unit.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
