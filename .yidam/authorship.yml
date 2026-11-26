@@ -9,3 +9,8 @@ excluded:
     why: the engine-pack loader and its tools; its types describe packs, not the city
   - path: crates/conformance
     why: the conformance harness; its types describe fixtures and outcomes, not the city
+  - path: .yidam/tonpa
+    why: >-
+      the corpora this one depends on, unpacked by `yidam tonpa install` from each sibling at its
+      pinned commit; their prose links resolve in their own repositories, not here. yidam 0.27.0
+      counts them non-authored but still runs broken-prose-link over them (goedelsoup/yidam#1602)
