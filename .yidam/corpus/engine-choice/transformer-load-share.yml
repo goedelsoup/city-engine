@@ -52,5 +52,7 @@ links:
     source: ce-gameplay-defaults
   - target: transformer-homes-per-unit.yml
     relationship: related-to
+  - target: ../design-decision/a-transformer-serves-a-block-of-street-at-its-own-rating.yml
+    relationship: related-to
   - target: ../engine-choice.ont.yml
     relationship: instance-of
