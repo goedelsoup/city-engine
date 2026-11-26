@@ -1,0 +1,51 @@
+class: design-decision
+label: A transformer serves one block of street and is rated for its own founding load
+description: |
+  The game sets one distribution transformer to each block of street, two links, rates each for
+  the weekday trip ends on its block as the city is founded so it carries 0.85 of its rating, and
+  loads it afterwards by its trip ends now over then. A unit on a street meeting a gate serves no
+  block and carries nothing. [verified] Source: [the game](../../catalog/ce-game.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 6ff5294b.
+  civic-infrastructure's peak-load node holds three figures that bear on it and its pack exports
+  none: KUA's 2 to 3 homes on a 25 kVA unit, Central Hudson's sizing of new units at 80% of
+  nameplate, and Dominion's modes of peak load by bank type. The node places customer demand in
+  land-use-activity, which holds no electrical demand. [verified] Source: [the
+  node](../../catalog/ci-distribution-transformer-peak-load.md), [the
+  pack](../../catalog/pack-civic-infrastructure.md) and [the
+  draft](../../catalog/oq-lua-electric-demand.md).
+  Against them the lumping counts units and not aging: the 1,560 homes sit on 22 units, 30 to 120
+  a unit, where KUA's standard would set 520 to 780, and that many units would lose 5.18 to 7.77
+  a year where the 22 lose 0.2191. The flat founding load ignores kind: 14 of the 24 served units
+  serve homes only, 2 work floor only and 8 both, and at Dominion's mode for each kind the city
+  loses 0.0094 units a year against 0.2389 at 0.85, and at Central Hudson's 0.80 it loses 0.1426.
+  The trip-end share itself decides little: through twelve rounds of development it loads every
+  single-kind unit within 0.1% of its founding load scaled by its homes or floor. [verified]
+  Source: [the transformer share probe](../../catalog/ce-transformer-share-probe.md) at cd2af07d.
+  The alternatives not taken are KUA's count, a unit to every 2 to 3 homes, and Dominion's
+  modes, each unit founded at the mode for its kind. The first needs a count for work floor and
+  for ratings other than 25 kVA that no corpus holds, and the second a rule for what makes a bank
+  residential, mixed or commercial that the node does not give. [inference] Transformers are
+  charged nowhere in the budget and read only by the viewer's inspector, so neither would change
+  play. [verified] Source: [the viewer](../../catalog/ce-viewer.md). The engine keeps one unit to
+  a block of street at 0.85 until the corpora answer the drafts; the probe's figures are evidence
+  about the engine, never about cities. [inference]
+properties:
+  status: decided
+  decided_at: "6ff5294b"
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/sim-core-transformer.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../engine-choice/transformer-load-share.yml
+    relationship: related-to
+  - target: ../engine-choice/transformer-homes-per-unit.yml
+    relationship: related-to
+  - target: ../engine-choice/transformer-measured-peak-mode-by-bank.yml
+    relationship: related-to
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

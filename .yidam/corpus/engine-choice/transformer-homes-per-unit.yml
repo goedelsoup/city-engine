@@ -1,0 +1,37 @@
+class: engine-choice
+label: "Transformer homes per unit: KUA's 2 to 3 on a 25 kVA unit, a comparator"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: Kissimmee Utility Authority's
+  design standard of 2 to 3 homes on a 25 kVA unit, read around civic-infrastructure's pack at
+  verified as a range and held beside the game's one unit to a block of street. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at cd2af07d.
+  Its gap is unexported: civic-infrastructure's peak-load node holds the standard at verified
+  beside units over 150% clustering in a short-term rental district, and the pack exports no
+  count of what one unit serves. It is one utility's standard for one rating. [verified] Source:
+  [the node](../../catalog/ci-distribution-transformer-peak-load.md) and [the
+  pack](../../catalog/pack-civic-infrastructure.md). The binding refuses it the day a C57.91 set
+  carries a parameter from the node. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at cd2af07d.
+  **What it does.** The starter city's 1,560 homes sit on 22 units, 30 to 120 a unit, where the
+  standard would put them on 520 to 780; that many units at the 22's mean life would lose 5.18 to
+  7.77 a year where the 22 lose 0.2191. [verified] Source: [the transformer share
+  probe](../../catalog/ce-transformer-share-probe.md) at cd2af07d. The engine loads a unit
+  against its own rating, so the count moves no unit's aging, only how many there are to lose.
+  [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-homes-per-unit
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: transformer-load-share.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

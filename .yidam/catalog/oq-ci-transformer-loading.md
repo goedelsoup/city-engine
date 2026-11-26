@@ -61,3 +61,12 @@ Re-read at 485a8861. Unchanged; its question 5, N(t0) as a parameter with the fi
 by material and vintage and the fits' own a beside the range, is restated with the water break
 set probe's evidence in [the main break rates draft](oq-ci-main-break-rates.md), which the index
 row now points at.
+
+Re-read at 733bbf0c. A ninth question asks the pack to export Dominion's modes by bank type with
+what makes a bank residential, mixed or commercial, a count of what one unit serves by rating and
+dwelling type beside a sizing rule, or to say that KUA's and Central Hudson's are single
+utilities' practice; it points to [the land-use-activity demand draft](oq-lua-electric-demand.md)
+for the demand the node places there. Its new evidence is the
+[transformer share probe](ce-transformer-share-probe.md) at cd2af07d: the steady city loses
+0.1426 units a year at Central Hudson's 0.80 and 0.0094 at Dominion's mode for each kind, against
+0.2389 at 0.85, and its 1,560 homes sit on 22 units where KUA's standard would set 520 to 780.

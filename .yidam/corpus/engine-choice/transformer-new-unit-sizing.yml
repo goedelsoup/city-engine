@@ -1,0 +1,35 @@
+class: engine-choice
+label: "Transformer sizing: Central Hudson's 80% of nameplate on new units, a comparator"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: Central Hudson Gas & Electric's
+  practice of sizing new units at 80 percent of nameplate, read around civic-infrastructure's
+  pack at verified and held beside the game's founding [0.85](transformer-load-per-unit.yml).
+  [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at cd2af07d.
+  Its gap is unexported: civic-infrastructure's peak-load node holds the practice at verified,
+  with some units loaded at almost 200 percent, the IEEE task force's finding of under 20 percent
+  on most units, and DOE's answer that overloading is the exception; the pack exports no rule for
+  sizing a unit. [verified] Source: [the node](../../catalog/ci-distribution-transformer-peak-load.md)
+  and [the pack](../../catalog/pack-civic-infrastructure.md). The binding refuses it the day a
+  C57.91 set carries a parameter from the node. [verified] Source: [the binding
+  crate](../../catalog/ce-binding.md) at cd2af07d.
+  **What it does.** Every served unit founded at 0.80, the steady city runs at most 91.0 °C,
+  its shortest life is 158.6 years and it loses 0.1426 units a year, against 95.5 °C, 96.1 years
+  and 0.2389 at 0.85. [verified] Source: [the transformer share
+  probe](../../catalog/ce-transformer-share-probe.md) at cd2af07d.
+properties:
+  choice_kind: gameplay-default
+  key: transformer-new-unit-sizing
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: transformer-load-per-unit.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

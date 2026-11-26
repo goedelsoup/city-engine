@@ -123,6 +123,18 @@ node holds a by material as [open].
    not hold, so the engine steps the day with the rated constant unscaled; would the corpus hold
    that form, so a stepped day can be run as the standard runs it?
 
+9. The engine has one unit to a block of street and loads it by the vehicle trips that start
+   and end on that block's kerbs (`transformer-load-share`), because nothing the pack exports
+   says what loads a unit. The peak-load node holds three figures that bear on that, none of
+   them exported: Dominion's modes by bank type (residential 0.51, mixed 0.53, commercial 0.41),
+   Kissimmee's design standard of 2 to 3 homes on a 25 kVA unit, and Central Hudson's sizing of
+   new units at 80% of nameplate. Would the pack export the modes by bank type, with what makes a
+   bank residential, mixed or commercial? Would it export a count of what one unit serves, and
+   for which ratings and dwelling types, beside a rule for sizing a unit, or say that KUA's and
+   Central Hudson's are single utilities' practice and not representative? The node says
+   customer demand belongs to land-use-activity, and land-use-activity holds none
+   ([land-use-activity-electric-demand.md](land-use-activity-electric-demand.md)).
+
 ## Engine evidence
 
 Laid new at 0.02 breaks a km a year (a gameplay default, below every held N0) and each drawing a
@@ -164,3 +176,19 @@ its peak, so at a 0.85 peak the units' mean load is 0.34 to 0.38 of rating, abov
 0.32. Which cycle the game runs decides the aging by a factor of about 24 at the same peak; the
 peak decides it by orders of magnitude; the loss ratio and the time constant by tenths. That is
 evidence about the engine's stand-in shape and its defaults, not about any transformer.
+
+Read around the pack as comparators, the three figures stand against the game's founding 0.85
+for every unit (the `transformer-share-probe` example at `cd2af07d`). Of the starter city's 24
+units serving trip ends, 14 serve homes only, 2 work floor only and 8 both. Steady at the
+reference ambient, the city loses 0.2389 units a year at 0.85, 0.1426 at Central Hudson's 0.80
+and 0.0094 with each unit at Dominion's mode for its kind, against 0.0061 at the overall mode of
+0.46. The 1,560 homes sit on 22 units, 30 to 120 homes a unit, median 60, where KUA's standard
+would put them on 520 to 780 units; at the game's mean life for a home unit, that many would
+lose 5.2 to 7.8 units a year where the game's 22 lose 0.22. The engine loads a unit against its
+own rating, so the lumping moves no unit's aging and changes only how many units there are to
+lose. Through twelve rounds of development the homes grow from 1,560 to 1,572 and the work floor
+from 42,500 to 42,714 m². On every unit serving one kind only, the trip-end share loads it within
+0.1% of its founding load scaled by its homes or floor, so the share decides nothing a size share
+would decide differently; the 8 mixed units have no measure of size in common between homes and
+floor, and the corpora hold none. That is evidence about the engine and its stand-ins, not about
+any transformer.

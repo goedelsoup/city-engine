@@ -878,9 +878,9 @@ faster than its load rises (`--example transformer-load-probe`). Twelve rounds o
 grow the mixed block's homes and, from round 5, the offices on it and beside it, and the 8 units on
 their kerbs rise from 0.85 to as much as 0.88 of rating, so the city loses 0.25 units a year
 instead of 0.24 (`--example transformer-development-probe`). civic-infrastructure's pack
-says peak-load aging raises SAIDI, with no magnitude, but holds no outage duration and no count
-of customers a unit serves, so the engine stops at units lost, and its draft open question asks
-for both.
+says peak-load aging raises SAIDI, with no magnitude, but holds no outage duration and exports no
+count of customers a unit serves, so the engine stops at units lost, and its draft open question
+asks for both.
 The game can also run each unit through a day instead of at a steady load: its load in each hour
 its block's weekday trip ends in that hour, the busiest founding hour carrying the 0.85, stepped
 a minute at a time with its own oil time constant drawn from the pack's 181 to 332 minutes and
@@ -898,6 +898,18 @@ instead of DOE's median (`transformer-peak-load-draw`, off by default), which sp
 over 0.62 to 1.13 and the steady city's loss to 0.6369 units a year; the other two are
 comparators, and the city's day runs a mean of 0.44 of its peak, so at 0.85 its units' mean
 load is 0.34 to 0.38 of rating, above DOE's 0.27 to 0.32.
+Three more of the node's figures are read around the pack as comparators read by nothing in
+play: Dominion's modes by bank type (0.51 residential, 0.53 mixed, 0.41 commercial), Kissimmee's
+design standard of 2 to 3 homes on a 25 kVA unit, and Central Hudson's sizing of new units at 80%
+of nameplate. Classed by what their two links' blocks hold, the 24 units are 14 serving homes, 2
+work floor and 8 both; at Central Hudson's 0.80 the city loses 0.1426 units a year, and at
+Dominion's mode for each kind 0.0094, against 0.2389 at the game's 0.85. The game's 1,560 homes
+sit on 22 units, 30 to 120 a unit, where KUA's standard would set 520 to 780, so its one unit to
+a block of street counts some 24 to 35 times too few units to lose, though no unit's own aging
+moves. Through twelve rounds of development the trip-end share loads each unit serving one kind
+within 0.1% of its founding load scaled by its homes or floor, so the share decides little;
+for the 8 mixed units trips are the only common measure, and no corpus holds a demand per
+dwelling or per square metre (`--example transformer-share-probe`).
 The game can also time the city's signals by Webster's optimum cycle from traffic-design's
 pack, C = (1.5 L + 5 s)/(1 − Y), though nothing in play does: the level's 90 s plan still
 times every junction. Fed the hour whose critical flow ratios sum highest, 08:00 at Y 0.356,
@@ -2054,7 +2066,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**356 nodes** · 19 open · 341 sources · claims 2808v / 1160i / 39o · edges 858v / 23i / 0o · genesis 2026-10-18
+**360 nodes** · 19 open · 343 sources · claims 2826v / 1164i / 39o · edges 866v / 23i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

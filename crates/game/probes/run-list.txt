@@ -196,6 +196,7 @@ street-design-probe
 street-redesign-probe
 transformer-load-probe
 transformer-cycle-probe
+transformer-share-probe
 turns-probe
 water-renewal-probe
 water-revenue-probe
