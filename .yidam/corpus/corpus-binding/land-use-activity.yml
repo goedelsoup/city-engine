@@ -181,6 +181,13 @@ description: |
   e9ee8a9b, [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
   [binding](../../catalog/ce-binding.md) at e9ee8a9b. The question is answered. [verified]
   Source: [the question](../../catalog/oq-lua-design-measures.md) at df5972c2.
+  Re-pinned at 5e1c4165, at 3a58d62, the pack changes in corpus_commit alone: the corpus's
+  engine-pack step leaves the commit out of its omissions file, which its receipt records, and
+  keeps it in the pack because this engine's schema requires it. Every effect, model, parameter
+  set, scenario and fixture is as at f4f05c1, and check-spans holds the 686 spans across 665
+  nodes. [verified] Source: [land-use-activity's pack](../../catalog/pack-land-use-activity.md),
+  re-read at 5e1c4165. Whether the engine should read the commit from the corpus's run receipt
+  rather than the pack body is [open], raised upstream with yidam as goedelsoup/yidam#1598.
   **The four-way share.** The pack at f4f05c1 exports design's effects to intersection density
   alone, and the corpus holds the share of intersections that are four-way as a second measure
   with its own elasticities, verified: −0.12 of VMT over three studies in the design node and
@@ -219,7 +226,7 @@ description: |
   draft](../../catalog/oq-lua-area-units.md) holds the question. [verified] Source: the decision.
 properties:
   corpus: land-use-activity
-  pack_commit: f4f05c166a0634ce2c498c65bf36d394911637d1
+  pack_commit: 3a58d626e2d09e0172118f5bc2e079462921fc47
 links:
   - target: ../component/pack.yml
     relationship: read-by

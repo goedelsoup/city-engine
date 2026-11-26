@@ -139,3 +139,9 @@ engine-pack decision at f4f05c1 says the two VMT estimates split as density's do
 as governing, that Model I's coefficients stay out on the area unit, and that what counts as an
 intersection is [open] in the design node, so nothing typed goes out for it. The engine reads
 the four effects, retires the two comparators and applies the effects to nothing.
+
+Re-read at 5e1c4165, pinned at land-use-activity 3a58d626e2d0. The pack is byte-for-byte the
+one pinned at f4f05c1 but for corpus_commit: 12 effects, 9 models, 29 parameter sets, 648
+parameter values, 5 scenarios and 6 fixtures. The corpus's engine-pack decision now says the
+commit is written into the pack alone, as corpus_commit, because this engine's schema requires
+it, and that the omissions file no longer carries it.
