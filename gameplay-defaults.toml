@@ -1491,6 +1491,48 @@ rationale = "A comparator, read by nothing in play: the measured mode of peak lo
 used_by = "binding::game_transformers, which refuses it once a C57.91 set carries a parameter read from the peak-load node, through game::PowerDefaults::load; the transformer cycle probe runs the city's units peaking at it."
 
 [[entry]]
+id = "transformer-measured-peak-mode-by-bank"
+not_a_corpus_claim = true
+value = [0.51, 0.53, 0.41]
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "load-condition/distribution-transformer-peak-load.yml"
+span = "The modes are 0.51 for residential banks, 0.53 for mixed use, and 0.41 for commercial banks with zero loads set aside. Small samples give 0.9 at Toronto Hydro (residential) and 0.7 at Duke Energy, the latter from 36 transformers ([Mulkey 2020](../../catalog/wayback-20211205140745-https-grouper-ieee-org-groups.md) slides 24–26) [verified]."
+tier = "verified"
+gap = "civic-infrastructure's pack exports no load on a transformer; load-condition/distribution-transformer-peak-load.yml holds Dominion Energy's 2018 modes of peak kW over nameplate kVA by the kind of bank at verified, residential, mixed use and commercial, and nothing on what makes a bank one kind or another, nor any demand per dwelling or per square metre that would load one."
+rationale = "A comparator, read by nothing in play: the measured modes by bank type, residential, mixed and commercial in that order, held beside the game's one founding load of 0.85 for every unit so the transformer share probe can show how far a unit's kind of block moves its load in the one measured distribution the corpora hold. That a block of street of homes is a residential bank, of work floor a commercial one and of both a mixed one is the engine's reading; the figures are the node's, and the entry stands until the pack carries them."
+used_by = "binding::game_transformers, which refuses it once a C57.91 set carries a parameter read from the peak-load node, through game::PowerDefaults::load; the transformer share probe loads the city's units at the mode of their block's kind."
+
+[[entry]]
+id = "transformer-homes-per-unit"
+not_a_corpus_claim = true
+value = [2.0, 3.0]
+unit = "1"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "load-condition/distribution-transformer-peak-load.yml"
+span = "Units over 150% cluster in a short-term rental district, and the design standard puts 2 to 3 homes on a 25 kVA unit [verified]."
+tier = "verified"
+gap = "civic-infrastructure's pack exports no count of what one transformer serves; load-condition/distribution-transformer-peak-load.yml holds Kissimmee Utility Authority's design standard of 2 to 3 homes on a 25 kVA unit at verified, one utility's rule for one rating, and no count for apartments, work floor or any other rating."
+rationale = "A comparator, read by nothing in play: the fewest and most homes one 25 kVA unit serves under KUA's standard, held beside the game's one unit to a block of street whatever it serves, so the transformer share probe can count the units the city's homes would need under it. That a dwelling of any ITE land use counts as one of KUA's homes is the engine's reading; the figures are the node's, and the entry stands until the pack carries them."
+used_by = "binding::game_transformers, which refuses it once a C57.91 set carries a parameter read from the peak-load node, through game::PowerDefaults::load; the transformer share probe counts the units the city's dwellings would take under it."
+
+[[entry]]
+id = "transformer-new-unit-sizing"
+not_a_corpus_claim = true
+value = 80.0
+unit = "%"
+corpus = "civic-infrastructure"
+gap_kind = "unexported"
+omitted_node = "load-condition/distribution-transformer-peak-load.yml"
+span = 'Central Hudson Gas & Electric "attempts to size its transformers at 80-percent of their nameplate capacity on new installations", with some "loaded at almost 200-percent". Metglas reports the IEEE task force finding "less than a 20-percent load on most transformers". DOE answers that overloading "is the exception and not the rule" (p. 29927) [verified].'
+tier = "verified"
+gap = "civic-infrastructure's pack exports no rule for sizing a transformer; load-condition/distribution-transformer-peak-load.yml holds Central Hudson Gas & Electric's practice of sizing new units at 80 percent of nameplate, quoted at verified from comments DOE's 2024 rule summarises, one utility's aim and not a standard."
+rationale = "A comparator, read by nothing in play: the load a new unit is sized for at one utility, held beside the game's founding load of 0.85, which sizes every unit for the city as it is founded, so the transformer share probe can show what the aim moves. The figure is the node's, and the entry stands until the pack carries it."
+used_by = "binding::game_transformers, which refuses it once a C57.91 set carries a parameter read from the peak-load node, through game::PowerDefaults::load; the transformer share probe founds the city's units at it."
+
+[[entry]]
 id = "transformer-load-share"
 not_a_corpus_claim = true
 value = "founding-trip-ends"

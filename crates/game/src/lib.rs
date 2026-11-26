@@ -51,7 +51,7 @@ use sim_core::water::BreakRate;
 use sim_core::webster::{self, Webster};
 use sim_core::yielding::{GapAcceptance, PedestrianGap};
 
-pub use binding::{KerbSplit, LoadCycle, PeakDraw};
+pub use binding::{BankModes, KerbSplit, LoadCycle, PeakDraw};
 pub use city::{
     BlockDesignDensity, BlockSize, Control, Crossing, Demand, DesignDensity, Deterrence, End, Falloff, Land, Part, Permit, Place, Segment,
     StarterCity, Street, StreetLimits,
@@ -1761,7 +1761,7 @@ impl Booked {
 /// `transformer-peak-load-draw` and `transformer-load-share`), its day steady at that load or
 /// shaped by its block's trip ends hour by hour (`transformer-load-cycle`), and with its own
 /// loss ratio and oil time constant drawn uniformly over the pack's ranges
-/// (`transformer-loss-ratio-draw`, `transformer-oil-time-constant-draw`). The three figures
+/// (`transformer-loss-ratio-draw`, `transformer-oil-time-constant-draw`). The six figures
 /// read around the pack from civic-infrastructure's peak-load node ride along for the probes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PowerDefaults {
@@ -1789,7 +1789,14 @@ pub struct PowerDefaults {
     pub per_unit_load: (f64, f64),
     /// Dominion's measured mode of peak load per unit of nameplate: a comparator.
     pub measured_peak_mode: f64,
-    /// The node the three figures are read from, and the weakest tier among them.
+    /// Dominion's modes by bank type, residential, mixed use and commercial: comparators.
+    pub mode_by_bank: BankModes,
+    /// The homes KUA's design standard puts on one 25 kVA unit, its fewest and most: a
+    /// comparator.
+    pub homes_per_unit: (f64, f64),
+    /// The load per unit of nameplate Central Hudson sizes a new unit for: a comparator.
+    pub new_unit_sizing: f64,
+    /// The node the six figures are read from, and the weakest tier among them.
     pub node: String,
     pub tier: pack::Tier,
 }
@@ -1814,6 +1821,9 @@ impl PowerDefaults {
             triangle: t.triangle,
             per_unit_load: t.per_unit_load,
             measured_peak_mode: t.measured_peak_mode,
+            mode_by_bank: t.mode_by_bank,
+            homes_per_unit: t.homes_per_unit,
+            new_unit_sizing: t.new_unit_sizing,
             node: t.node,
             tier: t.tier,
         })

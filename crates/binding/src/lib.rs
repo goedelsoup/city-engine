@@ -140,9 +140,26 @@ pub struct Transformers {
     pub per_unit_load: (f64, f64),
     /// Dominion's measured mode of peak load per unit of nameplate: a comparator.
     pub measured_peak_mode: f64,
-    /// The node the three figures are read from, and the weakest tier among them.
+    /// Dominion's modes by bank type, residential, mixed use and commercial, per unit of
+    /// nameplate: comparators, read by nothing in play.
+    pub mode_by_bank: BankModes,
+    /// The homes KUA's design standard puts on one 25 kVA unit, its fewest and most: a
+    /// comparator.
+    pub homes_per_unit: (f64, f64),
+    /// The load per unit of nameplate Central Hudson sizes a new unit for: a comparator.
+    pub new_unit_sizing: f64,
+    /// The node the six figures are read from, and the weakest tier among them.
     pub node: String,
     pub tier: Tier,
+}
+
+/// Dominion's 2018 modes of peak kW over nameplate kVA by the kind of bank, as the peak-load node
+/// holds them, the commercial with zero loads set aside.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BankModes {
+    pub residential: f64,
+    pub mixed: f64,
+    pub commercial: f64,
 }
 
 pub fn si(set: &ParameterSet, name: &str) -> Result<f64, String> {
@@ -2954,8 +2971,9 @@ pub fn game_internal_capture(pack: &Pack, defaults: &ChoicesFile) -> Result<Inte
 /// (`transformer-load-cycle`).
 /// That the reference ambient is the ambient a transformer runs in, and that a steady load or a
 /// block's trip ends stand for a day's load, are the engine's readings; the values are the
-/// pack's but the load. DOE's triangle, its per-unit load range and Dominion's measured peak
-/// mode are read around the pack from [`TRANSFORMER_PEAK_LOAD_NODE`] as gaps of kind
+/// pack's but the load. DOE's triangle, its per-unit load range, Dominion's measured peak
+/// mode and its modes by bank type, KUA's homes on a 25 kVA unit and Central Hudson's sizing of
+/// a new unit are read around the pack from [`TRANSFORMER_PEAK_LOAD_NODE`] as gaps of kind
 /// Unexported, and refused the day a C57.91 set carries any parameter read from that node.
 pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transformers, String> {
     let model = pack.models.iter().find(|m| m.node == C57_91_NODE).ok_or("pack has no IEEE C57.91 aging model")?;
@@ -3068,6 +3086,24 @@ pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transfor
     };
     let (mode, mode_tier) = read("transformer-measured-peak-mode", Unit::Dimensionless)?;
     let measured_peak_mode = mode.as_f64().filter(|v| *v > 0.0).ok_or_else(|| format!("{} must give a positive ratio", mode.id))?;
+    let (bank, bank_tier) = read("transformer-measured-peak-mode-by-bank", Unit::Dimensionless)?;
+    let mode_by_bank = match bank.as_f64s().as_deref() {
+        Some(&[residential, mixed, commercial]) if [residential, mixed, commercial].iter().all(|v| *v > 0.0) => {
+            BankModes { residential, mixed, commercial }
+        }
+        _ => return Err(format!("{} must give three positive modes: residential, mixed, commercial", bank.id)),
+    };
+    let (homes, homes_tier) = read("transformer-homes-per-unit", Unit::Dimensionless)?;
+    let homes_per_unit = match homes.as_f64s().as_deref() {
+        Some(&[lo, hi]) if 0.0 < lo && lo <= hi => (lo, hi),
+        _ => return Err(format!("{} must give a positive range's ends in order", homes.id)),
+    };
+    let (sizing, sizing_tier) = read("transformer-new-unit-sizing", Unit::Percent)?;
+    let new_unit_sizing = sizing
+        .as_f64()
+        .filter(|v| *v > 0.0)
+        .map(|v| Unit::Percent.to_si(v))
+        .ok_or_else(|| format!("{} must give a positive percent", sizing.id))?;
     let id = "transformer-load-share";
     match choice_str(defaults, id)? {
         "founding-trip-ends" => {}
@@ -3092,8 +3128,11 @@ pub fn game_transformers(pack: &Pack, defaults: &ChoicesFile) -> Result<Transfor
         triangle,
         per_unit_load,
         measured_peak_mode,
+        mode_by_bank,
+        homes_per_unit,
+        new_unit_sizing,
         node: node.to_string(),
-        tier: tri_tier.max(pul_tier).max(mode_tier),
+        tier: tri_tier.max(pul_tier).max(mode_tier).max(bank_tier).max(homes_tier).max(sizing_tier),
     })
 }
 
