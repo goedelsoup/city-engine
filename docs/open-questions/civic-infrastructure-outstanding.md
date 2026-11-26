@@ -183,6 +183,14 @@ claim about infrastructure.
     the draft's question 8 asks for the shape and for C57.91's scaling of the oil time constant.
 13. Nothing says how a block's homes or floor load a transformer: no demand per dwelling or per
     square metre, no count of what one unit serves, no sizing rule (`transformer-load-share`).
+    From `cd2af07d` the engine reads three figures the peak-load node holds around the pack as
+    comparators read by nothing in play: Dominion's modes by bank type
+    (`transformer-measured-peak-mode-by-bank`), KUA's 2 to 3 homes on a 25 kVA unit
+    (`transformer-homes-per-unit`) and Central Hudson's sizing at 80%
+    (`transformer-new-unit-sizing`). The transformer-loading draft's question 9 asks for them
+    and for a count and a sizing rule;
+    [land-use-activity-electric-demand.md](land-use-activity-electric-demand.md) asks for the
+    demand itself, which the node places in land-use-activity.
 14. The loss ratio R is an observed range, 2.67 to 3.57, with no distribution and no value by
     rating (`transformer-loss-ratio-draw`).
 
