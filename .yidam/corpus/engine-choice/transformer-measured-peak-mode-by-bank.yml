@@ -1,0 +1,39 @@
+class: engine-choice
+label: "Transformer measured peak by bank type: Dominion's modes, a comparator"
+description: |
+  A gameplay default, not a corpus claim, read by nothing in play: Dominion's modes of peak load
+  per unit of nameplate by bank type, 0.51 for residential banks, 0.53 for mixed use and 0.41 for
+  commercial, read around civic-infrastructure's pack at verified and held beside the game's
+  0.85 so a probe can run each unit at the mode for its kind. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at cd2af07d.
+  Its gap is unexported: civic-infrastructure's load-condition/distribution-transformer-peak-load.yml
+  holds the three modes at verified beside the overall mode of 0.46, and the pack exports no load
+  on a transformer. The node does not say what makes a bank residential, mixed or commercial.
+  [verified] Source: [the node](../../catalog/ci-distribution-transformer-peak-load.md) and [the
+  pack](../../catalog/pack-civic-infrastructure.md). The binding reads it with [the overall
+  mode](transformer-measured-peak-mode.yml) and refuses it the day a C57.91 set carries a
+  parameter from the node. [verified] Source: [the binding crate](../../catalog/ce-binding.md)
+  at cd2af07d.
+  **What it does.** The probe classes a unit by what its block of street holds: 14 of the 24
+  served units serve homes only, 2 work floor only and 8 both. Each at its kind's mode, the
+  steady city runs at most 70.3 °C and loses 0.0094 units a year, against 0.0061 at 0.46 and
+  0.2389 at [0.85](transformer-load-per-unit.yml). [verified] Source: [the transformer share
+  probe](../../catalog/ce-transformer-share-probe.md) at cd2af07d. Classing by homes and floor
+  is the engine's reading of Dominion's bank types, not the corpus's. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: transformer-measured-peak-mode-by-bank
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../corpus-binding/civic-infrastructure.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: transformer-measured-peak-mode.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
