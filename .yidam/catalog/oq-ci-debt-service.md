@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure on an int
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-debt-service.md
+    value: .yidam/asks/civic-infrastructure/debt-service.md
 ---
 
 Read at its first commit, 8b46d5db. It says civic-infrastructure at 9db9476 holds, at

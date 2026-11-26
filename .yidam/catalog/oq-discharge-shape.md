@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on what the Lan
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-discharge-shape.md
+    value: .yidam/asks/traffic-design/discharge-shape.md
 ---
 
 Read at commit dc3f108. It sets out the discharge-causes runs and asks three things. Can the

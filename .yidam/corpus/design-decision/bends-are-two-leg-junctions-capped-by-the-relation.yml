@@ -71,7 +71,7 @@ description: |
   what drivers do. [inference] The pack labels the relation macro, and the engine uses it on
   micro and meso; that too is the engine's. [verified] Source: the pack at traffic-design
   0bd97e7b, models[5]. The draft question for traffic-design is
-  [the bend radius](../../../docs/open-questions/traffic-design-bend-radius.md).
+  [the bend radius](../../../.yidam/asks/traffic-design/bend-radius.md).
   **A head is a bend of π.** From db3d9c6b a junction of one leg off the edge, the head of
   [a street that ends within a block](a-street-may-end-within-a-block-as-a-cul-de-sac.yml), is
   read as a bend too: its deflection is π, it has no radius of its own and takes

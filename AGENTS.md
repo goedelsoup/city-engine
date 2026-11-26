@@ -19,7 +19,7 @@ These come from the engine's brief and outrank convenience:
   value it uses a gameplay default, kept in `gameplay-defaults.toml` and labelled as one.
 - **Every corpus-derived value records its node, a verbatim span and its tier.** Copied packs
   under `packs/` are never hand-edited; a defect in one becomes a draft `[open]` question in
-  `docs/open-questions/`.
+  `.yidam/asks/<corpus>/`, read against the corpus's pin.
 - **Two commit registers.** Engine code is this corpus's object register (`[object] paths` in
   `.yidam/config.toml`) and keeps ordinary descriptive messages. Commits under `.yidam/` use
   the closed verb vocabulary. No commit mixes the two.

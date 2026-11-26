@@ -37,7 +37,7 @@ description: |
   angle. [verified] Source: the same. That is the engine's choice of where to cross, not a
   claim about how a skewed crossing is laid; a crossing laid straight across between the two
   corners would be longer, as the corpus notes. [inference] The draft question for
-  traffic-design is [the meeting angle](../../../docs/open-questions/traffic-design-meeting-angle.md).
+  traffic-design is [the meeting angle](../../../.yidam/asks/traffic-design/meeting-angle.md).
 properties:
   choice_kind: gameplay-default
   key: least-meeting-angle

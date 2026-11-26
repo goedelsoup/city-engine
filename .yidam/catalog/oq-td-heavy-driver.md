@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on the truck a 
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-heavy-driver.md
+    value: .yidam/asks/traffic-design/heavy-driver.md
 ---
 
 Read at commit f1a10719, against traffic-design at 0bd97e7b. It sets the heavy driver probe's

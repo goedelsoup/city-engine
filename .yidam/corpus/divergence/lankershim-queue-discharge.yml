@@ -213,7 +213,7 @@ description: |
   the harness measure is not the cause. The divergence stays unexplained. [inference]
 properties:
   status: unexplained
-  source_path: docs/open-questions/traffic-design-discharge-composition.md
+  source_path: .yidam/asks/traffic-design/discharge-composition.md
 links:
   - target: ../scenario-kind/signal-queue-discharge.yml
     relationship: observed-in

@@ -4,7 +4,7 @@ description: The engine's draft open question for urban-land-markets on building
 type: document
 location:
   - kind: file
-    value: docs/open-questions/urban-land-markets-arsw-export.md
+    value: .yidam/asks/urban-land-markets/arsw-export.md
 ---
 
 Read at its first commit. It says urban-land-markets' pack at ea0ecdb4 exports only Ciccone and

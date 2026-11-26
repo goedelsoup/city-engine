@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure on a wate
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-revenue.md
+    value: .yidam/asks/civic-infrastructure/revenue.md
 ---
 
 Read at its first commit, f34b52cc. It says civic-infrastructure at 17c6cc0 holds one revenue

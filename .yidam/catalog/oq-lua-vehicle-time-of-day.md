@@ -4,7 +4,7 @@ description: The engine's draft open question for land-use-activity on exporting
 type: document
 location:
   - kind: file
-    value: docs/open-questions/land-use-activity-vehicle-time-of-day.md
+    value: .yidam/asks/land-use-activity/vehicle-time-of-day.md
 ---
 
 Read at commit 428fe06. It sets out the peak probe's result at f2f6b8a: the NTS shares give 1.28

@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on mapping ft/s
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-fts-export.md
+    value: .yidam/asks/traffic-design/fts-export.md
 ---
 
 Read at commit 5d7dac29. Written in city-engine's fts-unit Extraction against traffic-design

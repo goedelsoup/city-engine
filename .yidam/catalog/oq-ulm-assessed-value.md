@@ -4,7 +4,7 @@ description: The engine's draft open question for urban-land-markets on a dwelli
 type: document
 location:
   - kind: file
-    value: docs/open-questions/urban-land-markets-assessed-value.md
+    value: .yidam/asks/urban-land-markets/assessed-value.md
 ---
 
 Read at its first commit, 88285909. It says civic-infrastructure's pack at 1a28830 exports Fort

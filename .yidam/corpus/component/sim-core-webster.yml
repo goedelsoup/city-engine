@@ -17,7 +17,7 @@ description: |
   [binding](../../catalog/ce-binding.md) and [the game crate](../../catalog/ce-game.md) at
   8640f3d. traffic-design declined to export a lost time or a saturation flow, holding both as
   site inputs, so the engine's reckoning of its own site stands in for them. [verified] Source:
-  docs/open-questions/traffic-design-signal-requests.md, its status.
+  .yidam/asks/traffic-design/signal-requests.md, its status.
   Nothing in the loop runs the plan. Run as a probe at 08:00, Y is 0.543 and the plan a 71.5 s
   cycle against the level's 90 s, with arrows of 14.9 s against 8 and through greens of 8.1 and
   9.6 s against 25. Routed under it, the mean trip takes 95.4 s against 90.7 and the busiest

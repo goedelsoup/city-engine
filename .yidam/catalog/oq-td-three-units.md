@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on exporting th
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-three-units.md
+    value: .yidam/asks/traffic-design/three-units.md
 ---
 
 Read at commit c6cf5af. It asks four things. Should the pack map m⁻¹ to `1/m` and export the

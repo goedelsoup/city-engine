@@ -18,7 +18,7 @@ description: |
   So walls hold by the rule whatever the step, and at a quarter second the rule is a guard the
   probe's crowds never reach. [inference] The step was chosen on that engine evidence, not to
   match any corpus figure, and traffic-design has a draft question on it
-  (docs/open-questions/traffic-design-social-force-units.md). [inference]
+  (.yidam/asks/traffic-design/social-force-units.md). [inference]
   **The pack's step.** At b3f596a7 traffic-design exports Δt with the 1995 set, 2 s, and V⁰,
   U⁰ and 2φ, and its node gives a border's push no weight for the angle of sight. [verified]
   Source: [the pack](../../catalog/pack-traffic-design.md) at 58e49c3 and

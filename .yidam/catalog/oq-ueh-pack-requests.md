@@ -4,7 +4,7 @@ description: The engine's draft open question for urban-environment-health on th
 type: document
 location:
   - kind: file
-    value: docs/open-questions/urban-environment-health-pack-requests.md
+    value: .yidam/asks/urban-environment-health/pack-requests.md
 ---
 
 Read at commit 5f56626. It says the engine runs the non-exhaust PM2.5 source term's tier-1 set

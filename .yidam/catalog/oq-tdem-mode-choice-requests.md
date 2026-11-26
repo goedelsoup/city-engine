@@ -4,7 +4,7 @@ description: The engine's draft open question for travel-demand on McFadden's pr
 type: document
 location:
   - kind: file
-    value: docs/open-questions/travel-demand-mode-choice-requests.md
+    value: .yidam/asks/travel-demand/mode-choice-requests.md
 ---
 
 Read at commit 404e9c9. It says neither of travel-demand's exported mode-choice models can be

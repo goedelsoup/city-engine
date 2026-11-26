@@ -39,7 +39,7 @@ description: |
   makes, so the divergence is resolved. [inference]
 properties:
   status: resolved
-  source_path: docs/open-questions/traffic-design-idm-ring-draw-dependence.md
+  source_path: .yidam/asks/traffic-design/idm-ring-draw-dependence.md
 links:
   - target: ../scenario-kind/idm-ring.yml
     relationship: observed-in

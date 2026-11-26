@@ -21,7 +21,7 @@ description: |
   same street straight carries 3910. [verified] Source: [the bend probe](../../catalog/ce-bend-probe.md)
   at 324f27a4. Under frontage, from 9257b845, the counts are 573 and 3823, and the speeds do not
   move. [verified] Source: the bend probe at dd6ea99c. The draft question for traffic-design is
-  [the bend radius](../../../docs/open-questions/traffic-design-bend-radius.md).
+  [the bend radius](../../../.yidam/asks/traffic-design/bend-radius.md).
 properties:
   choice_kind: gameplay-default
   key: bend-radius

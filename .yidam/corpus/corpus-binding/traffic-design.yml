@@ -140,7 +140,7 @@ description: |
   the engine's choice. [verified] Source: [the fastest-path relation](../../catalog/td-fastest-path-speed-radius.md)
   at 0bd97e7b. A draft now asks for the coefficients, the relation's fidelity beyond macro, and
   a radius for a city street's bend. [verified] Source:
-  [the bend radius draft](../../../docs/open-questions/traffic-design-bend-radius.md).
+  [the bend radius draft](../../../.yidam/asks/traffic-design/bend-radius.md).
   **The turn at a street's end, at db3d9c6b.** A street that ends within a block turns a
   vehicle back on [6 m](../engine-choice/cul-de-sac-radius.yml), a gameplay default with an
   absent gap, capped at the same relation's speed there, 4.62 m/s. The corpus's U-turn node at
@@ -150,7 +150,7 @@ description: |
   0bd97e7b, read and not written, and [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
   at db3d9c6b. A draft asks for the room and time of the turn, whether a dead end's turn is the
   node's one sweep, and a U-turn kind of its own. [verified] Source:
-  [the U-turn at a street's end draft](../../../docs/open-questions/traffic-design-u-turn-at-a-street-end.md).
+  [the U-turn at a street's end draft](../../../.yidam/asks/traffic-design/u-turn-at-a-street-end.md).
   **The foot a second, at 67ef622e.** The pin's omissions file leaves four parameters out for a
   unit: the MUTCD timing's clearance walking speed and the HCM critical gap's walking speed for
   "unit 'ft/s' has no engine unit", and the fastest-path coefficients for "unit 'mph, with R in
@@ -163,7 +163,7 @@ description: |
   both wait on the corpus's table, not the engine. [verified] Source:
   [the schema](../../catalog/ce-engine-pack-schema.md) at dabc23f0 and
   [the binding crate](../../catalog/ce-binding.md) at 67ef622e.
-  [The ft/s draft](../../../docs/open-questions/traffic-design-fts-export.md) asks for the mapping
+  [The ft/s draft](../../../.yidam/asks/traffic-design/fts-export.md) asks for the mapping
   and where the HCM's 4 ft/s goes, and leaves the coefficients' unit to the bend radius draft.
   [verified] Source: [the ft/s draft](../../catalog/oq-td-fts-export.md). Nothing in play moves,
   and conformance holds 20 of 39. [verified] Source:

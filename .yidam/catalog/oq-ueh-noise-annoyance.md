@@ -4,7 +4,7 @@ description: The engine's draft open question for urban-environment-health on wh
 type: document
 location:
   - kind: file
-    value: docs/open-questions/urban-environment-health-noise-annoyance.md
+    value: .yidam/asks/urban-environment-health/noise-annoyance.md
 ---
 
 Read at commit ef646c7c. It is read against the pack at f370452 and the corpus's main at 2ac6ee3,

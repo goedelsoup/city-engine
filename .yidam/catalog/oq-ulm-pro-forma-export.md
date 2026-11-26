@@ -4,7 +4,7 @@ description: The engine's draft open question for urban-land-markets on exportin
 type: document
 location:
   - kind: file
-    value: docs/open-questions/urban-land-markets-pro-forma-export.md
+    value: .yidam/asks/urban-land-markets/pro-forma-export.md
 ---
 
 Read at its first commit, a96e7a58. It says urban-land-markets' pack at ea0ecdb4 exports only

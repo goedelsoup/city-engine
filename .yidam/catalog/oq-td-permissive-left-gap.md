@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on a gap-accept
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-permissive-left-gap.md
+    value: .yidam/asks/traffic-design/permissive-left-gap.md
 ---
 
 Read at commit 8afd0c0. Read against traffic-design at the pin c5d4d6b3, it says no model node

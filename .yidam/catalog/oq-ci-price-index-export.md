@@ -4,7 +4,7 @@ description: The engine's draft open question asking civic-infrastructure to exp
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-price-index-export.md
+    value: .yidam/asks/civic-infrastructure/price-index-export.md
 ---
 
 Read at its first commit, 94f7742a. It says civic-infrastructure at 783e4cf holds CPI-U and ENR's 20-city

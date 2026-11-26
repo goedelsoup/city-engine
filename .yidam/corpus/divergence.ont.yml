@@ -11,7 +11,7 @@ properties:
     description: "Unexplained until a cause is known; explained when one is but the fixture still fails; resolved when it passes."
   - name: source_path
     type: string
-    description: The draft open question for the corpus, under docs/open-questions/.
+    description: The draft open question for the corpus, under .yidam/asks/<corpus>/.
 edge_policy: exhaustive
 edges:
   - relationship: observed-in

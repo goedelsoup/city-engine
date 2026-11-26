@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure asking fo
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-truck-mix.md
+    value: .yidam/asks/civic-infrastructure/truck-mix.md
 ---
 
 Read at commit 25d98fed. Written in city-engine's truck-factors Investigation against

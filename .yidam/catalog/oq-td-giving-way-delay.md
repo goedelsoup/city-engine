@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on a model of t
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-giving-way-delay.md
+    value: .yidam/asks/traffic-design/giving-way-delay.md
 ---
 
 Read at commit b7ab3dd. Drafted at 88cc2db, it asked traffic-design for a model of the delay

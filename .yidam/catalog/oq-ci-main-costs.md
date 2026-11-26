@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure asking it
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-main-costs.md
+    value: .yidam/asks/civic-infrastructure/main-costs.md
 ---
 
 Read at commit 3267178f. Written in city-engine's main-costs Investigation against

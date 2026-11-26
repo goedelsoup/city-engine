@@ -20,7 +20,7 @@ description: |
   [inference] Source: gameplay defaults at db3d9c6b. The head's two links are the only links
   capped by it, at 16.64 km/h, on both maps the probe builds on. [verified] Source:
   [the cul-de-sac probe](../../catalog/ce-cul-de-sac-probe.md) at 3570e579. The draft question
-  for traffic-design is [the U-turn at a street's end](../../../docs/open-questions/traffic-design-u-turn-at-a-street-end.md).
+  for traffic-design is [the U-turn at a street's end](../../../.yidam/asks/traffic-design/u-turn-at-a-street-end.md).
 properties:
   choice_kind: gameplay-default
   key: cul-de-sac-radius

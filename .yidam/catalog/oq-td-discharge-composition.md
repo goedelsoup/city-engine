@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on the 106 queu
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-discharge-composition.md
+    value: .yidam/asks/traffic-design/discharge-composition.md
 ---
 
 Read at commit 4f5ee000, against traffic-design at 0bd97e7b. It follows the answered

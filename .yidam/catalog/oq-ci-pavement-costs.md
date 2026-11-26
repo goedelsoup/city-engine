@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure on paveme
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-pavement-costs.md
+    value: .yidam/asks/civic-infrastructure/pavement-costs.md
 ---
 
 Read at its first commit, 36ed36e. It says civic-infrastructure at bb0f7f11 holds one

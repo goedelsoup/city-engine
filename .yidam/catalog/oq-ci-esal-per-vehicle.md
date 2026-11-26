@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure on the ES
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-esal-per-vehicle.md
+    value: .yidam/asks/civic-infrastructure/esal-per-vehicle.md
 ---
 
 Read at its first commit. It says civic-infrastructure's traffic-loading node holds that heavy

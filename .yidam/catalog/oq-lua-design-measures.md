@@ -4,7 +4,7 @@ description: The engine's draft open question for land-use-activity on exporting
 type: document
 location:
   - kind: file
-    value: docs/open-questions/land-use-activity-design-measures.md
+    value: .yidam/asks/land-use-activity/design-measures.md
 ---
 
 Read at commit 2c6aeb47. It says the pack at f966ab04 exports eight effects and none whose

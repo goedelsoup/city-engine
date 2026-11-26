@@ -4,7 +4,7 @@ description: The engine's draft open question for travel-demand on mapping 13 of
 type: document
 location:
   - kind: file
-    value: docs/open-questions/travel-demand-model-26w-units.md
+    value: .yidam/asks/travel-demand/model-26w-units.md
 ---
 
 Read at commit 53d87ac. It says the engine's schema lists, from 49565d1, units that fit 13 of
