@@ -4,7 +4,7 @@ description: The engine's draft open question for land-use-activity on giving it
 type: document
 location:
   - kind: file
-    value: docs/open-questions/land-use-activity-vmt-elasticities.md
+    value: .yidam/asks/land-use-activity/vmt-elasticities.md
 ---
 
 Read at commit 0c4e66d6. It says the pack at 5098ad42 exports density-decreases-vmt and

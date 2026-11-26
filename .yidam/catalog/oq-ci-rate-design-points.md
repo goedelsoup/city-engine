@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure asking fo
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-rate-design-points.md
+    value: .yidam/asks/civic-infrastructure/rate-design-points.md
 ---
 
 Read at its first commit, 06d269ab. It gathers what four earlier drafts asked for piecemeal, the

@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure asking it
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-thickness-export.md
+    value: .yidam/asks/civic-infrastructure/thickness-export.md
 ---
 
 Read at its first commit, 0b082d7d. It is read against civic-infrastructure at 9db9476, the

@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on the free-sta
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-discharge-head-and-exit.md
+    value: .yidam/asks/traffic-design/discharge-head-and-exit.md
 ---
 
 Read at commit 8a06b36. It follows the answered discharge-shape draft with the discharge-causes

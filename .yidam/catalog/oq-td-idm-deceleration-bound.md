@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on whether the 
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-idm-deceleration-bound.md
+    value: .yidam/asks/traffic-design/idm-deceleration-bound.md
 ---
 
 Read at commit 7ded435e. Written in city-engine's junction-merge-braking Investigation against

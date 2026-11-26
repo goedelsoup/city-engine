@@ -4,7 +4,7 @@ description: The engine's draft open question for land-use-activity on NCHRP 758
 type: document
 location:
   - kind: file
-    value: docs/open-questions/land-use-activity-infill-factors.md
+    value: .yidam/asks/land-use-activity/infill-factors.md
 ---
 
 Read at commit 2709dd6. It says the game makes each site's trips from ITE's weekday-daily rates

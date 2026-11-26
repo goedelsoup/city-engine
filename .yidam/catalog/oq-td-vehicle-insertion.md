@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on whether a so
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-vehicle-insertion.md
+    value: .yidam/asks/traffic-design/vehicle-insertion.md
 ---
 
 Read at commit 4250ac5f. Written in city-engine's one-step-braking-peak Assessment against

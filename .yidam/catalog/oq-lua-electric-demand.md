@@ -4,7 +4,7 @@ description: The engine's draft open question for land-use-activity on peak or d
 type: document
 location:
   - kind: file
-    value: docs/open-questions/land-use-activity-electric-demand.md
+    value: .yidam/asks/land-use-activity/electric-demand.md
 ---
 
 Read at its first commit, 733bbf0c. It says civic-infrastructure's peak-load node places

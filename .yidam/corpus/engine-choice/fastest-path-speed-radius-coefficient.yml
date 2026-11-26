@@ -24,13 +24,13 @@ description: |
   at 6b1e52df. This takes up what [zero-length connectors](../design-decision/zero-length-connectors.yml)
   left: the coefficient reaches the engine, for a bend's pieces and not yet for a turn at a
   junction. [verified] The draft question for traffic-design is
-  [the bend radius](../../../docs/open-questions/traffic-design-bend-radius.md), and item 15 of
-  [the outstanding list](../../../docs/open-questions/traffic-design-outstanding.md).
+  [the bend radius](../../../.yidam/asks/traffic-design/bend-radius.md), and item 15 of
+  [the outstanding list](../../../.yidam/asks/traffic-design/outstanding.md).
   At 5d7dac29 item 15 no longer says the coefficient waits on the schema: the schema lists mph
   and game_bend_speed reads the set's coefficient in place of this default the day the pack
   carries one, so what keeps it out is the unit "mph, with R in ft" in the corpus's unit table,
   which maps neither mph nor ft/s, asked in the bend radius draft's first question;
-  [the ft/s draft](../../../docs/open-questions/traffic-design-fts-export.md) points there and
+  [the ft/s draft](../../../.yidam/asks/traffic-design/fts-export.md) points there and
   does not repeat it. [verified] Source:
   [traffic-design's omissions file](../../catalog/td-engine-pack-omissions.md), read at
   5d7dac29, and [the ft/s draft](../../catalog/oq-td-fts-export.md).

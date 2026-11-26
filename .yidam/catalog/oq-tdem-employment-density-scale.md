@@ -4,7 +4,7 @@ description: The engine's draft open question for travel-demand on whether Model
 type: document
 location:
   - kind: file
-    value: docs/open-questions/travel-demand-employment-density-scale.md
+    value: .yidam/asks/travel-demand/employment-density-scale.md
 ---
 
 Read at commit 89ee4ef. It says the five density nodes give 0.0014 to 0.0023 "per (employees /

@@ -4,7 +4,7 @@ description: The engine's draft open question for urban-environment-health on st
 type: document
 location:
   - kind: file
-    value: docs/open-questions/urban-environment-health-speed-slope-unit.md
+    value: .yidam/asks/urban-environment-health/speed-slope-unit.md
 ---
 
 Read at commit 53d87ac. It says urban-environment-health's pack at 0a01d4fc leaves the brake and

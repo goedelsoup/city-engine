@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on exporting V�
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-social-force-units.md
+    value: .yidam/asks/traffic-design/social-force-units.md
 ---
 
 Read at commit b7ab3dd. Drafted at 99e5c8d, it asked traffic-design to export V⁰, U⁰ and 2φ

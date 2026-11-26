@@ -4,7 +4,7 @@ description: The engine's draft open question for urban-land-markets on why the 
 type: document
 location:
   - kind: file
-    value: docs/open-questions/urban-land-markets-value-over-cost.md
+    value: .yidam/asks/urban-land-markets/value-over-cost.md
 ---
 
 Read at its first commit, 22c4db6f. Against urban-land-markets at 22ff2f8, it says the pack's

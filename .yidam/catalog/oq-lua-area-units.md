@@ -4,7 +4,7 @@ description: The engine's draft open question for land-use-activity on mapping i
 type: document
 location:
   - kind: file
-    value: docs/open-questions/land-use-activity-area-units.md
+    value: .yidam/asks/land-use-activity/area-units.md
 ---
 
 Read at commit a49d9fa. It says the engine's schema lists, from 17c6271, units that fit 17 of

@@ -1,4 +1,22 @@
 [[package]]
+name = "civic-infrastructure"
+url = "../civic-infrastructure"
+sha256 = "bce6e7276092500379927a2b1a81004f6044800b6ce33b9a765db61cbb772449"
+commit = "9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b"
+genesis = "2026-10-18"
+nodes = 272
+rev = "9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b"
+
+[[package]]
+name = "land-use-activity"
+url = "../land-use-activity"
+sha256 = "b5da7242f530f1518e099e3ac9410eb4f7f237533d0128cb9d5b43a15be0b126"
+commit = "3a58d626e2d09e0172118f5bc2e079462921fc47"
+genesis = "2026-10-18"
+nodes = 1114
+rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"
+
+[[package]]
 name = "traffic-design"
 url = "../traffic-design"
 sha256 = "408f456e0e97bb89b68692d690a2b335075a78813e1bb7c8dd0a3940d3245aed"
@@ -8,13 +26,13 @@ nodes = 811
 rev = "0bd97e7bbd960c2fd257688de43c23005cecd4e8"
 
 [[package]]
-name = "civic-infrastructure"
-url = "../civic-infrastructure"
-sha256 = "bce6e7276092500379927a2b1a81004f6044800b6ce33b9a765db61cbb772449"
-commit = "9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b"
+name = "travel-demand"
+url = "../travel-demand"
+sha256 = "7b79c924876e32a537822b1edcda3788fe939b3e600b0d8a3d691d78650ca154"
+commit = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
 genesis = "2026-10-18"
-nodes = 272
-rev = "9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b"
+nodes = 233
+rev = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
 
 [[package]]
 name = "urban-environment-health"
@@ -33,21 +51,3 @@ commit = "adfc721cc76a2eb4b85566d856f6a56468095822"
 genesis = "2026-10-18"
 nodes = 254
 rev = "adfc721cc76a2eb4b85566d856f6a56468095822"
-
-[[package]]
-name = "travel-demand"
-url = "../travel-demand"
-sha256 = "7b79c924876e32a537822b1edcda3788fe939b3e600b0d8a3d691d78650ca154"
-commit = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
-genesis = "2026-10-18"
-nodes = 233
-rev = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
-
-[[package]]
-name = "land-use-activity"
-url = "../land-use-activity"
-sha256 = "b5da7242f530f1518e099e3ac9410eb4f7f237533d0128cb9d5b43a15be0b126"
-commit = "3a58d626e2d09e0172118f5bc2e079462921fc47"
-genesis = "2026-10-18"
-nodes = 1114
-rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"

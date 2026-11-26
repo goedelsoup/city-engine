@@ -126,7 +126,7 @@ description: |
   bands and the harness keeps its values. [inference]
 properties:
   status: unexplained
-  source_path: docs/open-questions/traffic-design-three-units.md
+  source_path: .yidam/asks/traffic-design/three-units.md
 links:
   - target: ../scenario-kind/onramp.yml
     relationship: observed-in

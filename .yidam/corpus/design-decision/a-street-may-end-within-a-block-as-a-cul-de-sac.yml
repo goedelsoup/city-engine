@@ -55,7 +55,7 @@ description: |
   than refuse it or turn vehicles in three. The choice is play's: a player laying a street into
   a block should not have to reach the far side. [verified] Source: the proposal's decision
   line at 277bd45a. The turn's room and time are a draft question for traffic-design,
-  [the U-turn at a street's end](../../../docs/open-questions/traffic-design-u-turn-at-a-street-end.md),
+  [the U-turn at a street's end](../../../.yidam/asks/traffic-design/u-turn-at-a-street-end.md),
   whose only node on the manoeuvre, `maneuver/u-turn.yml` at 0bd97e7b, holds STATS19 collision
   counts and no geometry. [verified] Source: the draft at 277bd45a.
   **Under frontage.** From 9257b845 the kerb split is frontage, so the spur's 60 m kerbs take a

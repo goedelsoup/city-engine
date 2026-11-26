@@ -37,7 +37,7 @@ description: |
   [inference]
 properties:
   status: explained
-  source_path: docs/open-questions/traffic-design-macro-bottleneck-capacity.md
+  source_path: .yidam/asks/traffic-design/macro-bottleneck-capacity.md
 links:
   - target: ../scenario-kind/level-bottleneck.yml
     relationship: observed-in

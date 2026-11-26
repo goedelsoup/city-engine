@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on exporting a 
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-mobil-fixture.md
+    value: .yidam/asks/traffic-design/mobil-fixture.md
 ---
 
 Read at commit ab15e07. It says no fixture in the pack runs MOBIL, sets out the lane-change

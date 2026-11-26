@@ -30,7 +30,7 @@ description: |
   [inference]
 properties:
   status: resolved
-  source_path: docs/open-questions/traffic-design-idm-urban-calibration.md
+  source_path: .yidam/asks/traffic-design/idm-urban-calibration.md
 links:
   - target: ../scenario-kind/idm-ring.yml
     relationship: observed-in

@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure on what I
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-transformer-loading.md
+    value: .yidam/asks/civic-infrastructure/transformer-loading.md
 ---
 
 Read at its first commit, 899aa51. It says civic-infrastructure at d2fbe7e2 exports C57.91's B,

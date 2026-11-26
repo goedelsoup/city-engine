@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on which IDM pa
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-idm-urban-calibration.md
+    value: .yidam/asks/traffic-design/idm-urban-calibration.md
 ---
 
 Read at commit c17823f. It records the five Sugiyama fixtures, which Table I fails and the

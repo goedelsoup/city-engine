@@ -22,7 +22,7 @@ description: |
   so the half-block of 60 m and the band of 100 m are never refused. [inference] A street 20 m
   from a founded street is refused with the spacing named. [verified] Source: [the free street
   probe](../../catalog/ce-free-street-probe.md) at 62a0ee37. The draft question for
-  traffic-design is [junction spacing](../../../docs/open-questions/traffic-design-junction-spacing.md).
+  traffic-design is [junction spacing](../../../.yidam/asks/traffic-design/junction-spacing.md).
 properties:
   choice_kind: gameplay-default
   key: least-junction-spacing

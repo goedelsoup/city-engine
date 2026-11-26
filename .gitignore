@@ -83,8 +83,8 @@ dist/
 
 # The corpora `.yidam/tonpa.toml` depends on, as `yidam tonpa install` unpacks them: a build
 # product of the declaration and `tonpa.lock`, which are committed, and rebuilt from the
-# sibling's git objects at the pinned commit. Hundreds of files per corpus. The scaffold's own
-# copy of this file does not ignore them yet (goedelsoup/yidam#1483).
+# sibling's git objects at the pinned commit. Hundreds of files per corpus. The scaffold ignores
+# them too since yidam v0.17.0.
 .yidam/tonpa/*/
 
 # `yidam export --format bundle` output. Built by `release.yml` and attached to the release as

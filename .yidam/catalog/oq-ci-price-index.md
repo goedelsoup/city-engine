@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure on a cost
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-price-index.md
+    value: .yidam/asks/civic-infrastructure/price-index.md
 ---
 
 Read at its first commit, a82712fa. It says the engine's ledger keeps an account for each of

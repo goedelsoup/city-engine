@@ -4,7 +4,7 @@ description: The engine's draft open question for traffic-design on which specif
 type: document
 location:
   - kind: file
-    value: docs/open-questions/traffic-design-macro-bottleneck-capacity.md
+    value: .yidam/asks/traffic-design/macro-bottleneck-capacity.md
 ---
 
 Read at commit 37b24f5. It records the six Seyfried N = 60 fixtures, which the engine's macro

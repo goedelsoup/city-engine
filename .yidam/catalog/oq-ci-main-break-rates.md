@@ -4,7 +4,7 @@ description: The engine's draft open question for civic-infrastructure asking fo
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-main-break-rates.md
+    value: .yidam/asks/civic-infrastructure/main-break-rates.md
 ---
 
 Read at commit 485a8861. Written in city-engine's water-main-break-rates Investigation against

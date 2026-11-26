@@ -32,9 +32,9 @@ description: |
   the node's rounding, 1.07 m/s, so nothing in play moves; 3.5 ft/s is 1.0668 m/s, at which the
   18 m crossing clears in 16.87 s against 16.82, and whether the game takes the exact figure
   before the pack carries it is a decision not yet asked. [inference] The draft question for
-  traffic-design is [the ft/s export](../../../docs/open-questions/traffic-design-fts-export.md),
+  traffic-design is [the ft/s export](../../../.yidam/asks/traffic-design/fts-export.md),
   catalogued as [the ft/s draft](../../catalog/oq-td-fts-export.md), and item 10 of
-  [the outstanding list](../../../docs/open-questions/traffic-design-outstanding.md).
+  [the outstanding list](../../../.yidam/asks/traffic-design/outstanding.md).
 properties:
   choice_kind: gameplay-default
   key: pedestrian-clearance-speed

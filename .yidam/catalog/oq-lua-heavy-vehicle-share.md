@@ -4,7 +4,7 @@ description: The engine's draft open question for land-use-activity on the share
 type: document
 location:
   - kind: file
-    value: docs/open-questions/land-use-activity-heavy-vehicle-share.md
+    value: .yidam/asks/land-use-activity/heavy-vehicle-share.md
 ---
 
 Read at its first commit. It says land-use-activity's pack counts vehicle trips with no class, so

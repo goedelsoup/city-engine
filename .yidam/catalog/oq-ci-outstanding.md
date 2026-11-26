@@ -4,7 +4,7 @@ description: The engine's gathering draft for civic-infrastructure, listing each
 type: document
 location:
   - kind: file
-    value: docs/open-questions/civic-infrastructure-outstanding.md
+    value: .yidam/asks/civic-infrastructure/outstanding.md
 ---
 
 Read at 24eae259, where it is refreshed at city-engine 090aae9e against the pin 9db9476 and the

@@ -11,4 +11,4 @@
 
 ## Skills and calculators
 
-- `divergence-draft` (candidate) drafts a `docs/open-questions/` file from a divergence node.
+- `divergence-draft` (candidate) drafts a `.yidam/asks/<corpus>/` file from a divergence node.
