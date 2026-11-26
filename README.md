@@ -379,7 +379,7 @@ slice of traffic:
   the most vehicles present, and no driver moves the heavy share of micro's metres from
   0.074–0.085 or the exits from 1,161–1,227. The 12 m and the 0.667 stand; which acceleration a
   city truck takes, and a vehicle type the pack could export, are asked in
-  [traffic-design-heavy-driver.md](docs/open-questions/traffic-design-heavy-driver.md).
+  [traffic-design-heavy-driver.md](.yidam/asks/traffic-design/heavy-driver.md).
   The probe found two things about the engine itself. The discharge observer timed every rear
   with the run's one vehicle length, so a heavy vehicle's crossings were timed with a car's;
   from `eace5bf2` each vehicle's own length times it, and the measure is unchanged where every
@@ -593,7 +593,7 @@ governing: −0.04, Ewing and Cervero's 2010 weighted average, and −0.22, Stev
 meta-regression controlling for self-selection and publication bias. The probe prints both
 beside its own, labelled as the corpus's, and chooses neither. None of the engine's figures is
 the pack's measure, and nothing is fitted to either
-([docs/open-questions](docs/open-questions/land-use-activity-vmt-elasticities.md)).
+([.yidam/asks](.yidam/asks/land-use-activity/vmt-elasticities.md)).
 Destination accessibility is checked across a map's blocks (`--example accessibility-vkt-probe`,
 the larger city unless a map is given). On the larger city a block's trips drive farther on the
 map the farther its mean drive to the floor for work, a slope of +0.15 in logs across its 48
@@ -621,7 +621,7 @@ kilometres a person trip rise, an arc elasticity of +0.035, the walk share falls
 the walked trips fall, −0.102: the mode choice has no design term, and a cut moves a block's
 trip ends and takes its strip. The corpus's figures are of a household's travel against its own
 surroundings, so nothing is fitted
-([docs/open-questions](docs/open-questions/land-use-activity-design-measures.md)).
+([.yidam/asks](.yidam/asks/land-use-activity/design-measures.md)).
 The share of intersections that are four-way, the second of design's three measures, is read
 the same way: a junction of four or more legs over those of three or more, for the city and
 within each block's buffer, none where the buffer sees none. The corpus holds its elasticities
@@ -639,7 +639,7 @@ streets round it, and its size the mean area and perimeter over the faces, for t
 those whose centres lie in a block's buffer. The starter city's nine blocks are 1.44 ha and 480 m
 round, and the nine cuts halve them to eighteen of 0.72 ha, against which the kilometres a
 person trip run −0.029 and the walk share +0.052; the free city's four blocks average 4.42 ha
-([docs/open-questions](docs/open-questions/land-use-activity-outstanding.md)).
+([.yidam/asks](.yidam/asks/land-use-activity/outstanding.md)).
 Taking roadspace away and adding it are checked against travel-demand's signs the same way
 (`--example road-supply-probe`). Closing a street across a screenline leaves the trips across
 it as they were, 20,801 vehicles a day against 20,795, and the city drives 0.7% more, where the
@@ -795,9 +795,9 @@ dwelling a round as no levy does, a levy of 0.1 taking 83.2 thousand, and a levy
 yet the property tax a year after them is 2,554.6 thousand under every levy, as the regional
 growth, not the dwellings, raises it (`--example levy-probe`). Floor for work is not levied, as no pack prices it.
 civic-infrastructure answered the engine's question
-([docs/open-questions](docs/open-questions/civic-infrastructure-price-index.md)) by holding
+([.yidam/asks](.yidam/asks/civic-infrastructure/price-index.md)) by holding
 CPI-U for 1990–2025 and ENR's Construction Cost Index for 1990–2022, and at the engine's
-request ([docs/open-questions](docs/open-questions/civic-infrastructure-price-index-export.md))
+request ([.yidam/asks](.yidam/asks/civic-infrastructure/price-index-export.md))
 its pack, pinned at `198ab99`, exports both as printed. The game carries every account into
 2025 dollars by CPI-U, the only series that prints all six years, a gameplay default, and gives
 that one balance beside the six, with CPI-U's note that its 2025 rests on eleven months. It is
@@ -1485,7 +1485,7 @@ Run one signalized approach with
   oncoming right-turners walkers hold is held by the same walkers, though micro counts it as
   giving way. Left turns on the permissive green fell from 1,495 to 832, and more waited for
   the next arrow. A draft question asks traffic-design what pedestrians cost a
-  turn ([docs/open-questions](docs/open-questions/traffic-design-pedestrian-turn-saturation.md)).
+  turn ([.yidam/asks](.yidam/asks/traffic-design/pedestrian-turn-saturation.md)).
   Drive it with
   `cargo run --release -p game --example headless -- [speed minutes [map.toml]]`, with the whole city in
   view. `game::meso_city` loads the city on the meso tier from the same gates, sending and
@@ -1914,7 +1914,7 @@ names no value inside the range. The 32 traffic-design outcomes:
 | Fails, and the corpus says it may | Lankershim's queue discharge against the Lankershim set fails all six of its fixtures, and in the same direction: the engine's queues leave too fast. At the scenario's 100.5 s cycle, with each queue's head on the pack's free-start a, the mean from the fourth position on is 1.77 s against 2.01–2.19 s, and positions 2 to 5 run 2.20, 1.92, 1.80 and 1.74 s against means of 2.68, 2.39, 2.21 and 2.09 s. Cars cross the line at a median 12.4 m/s against 9.31–9.77. Each fixture says the set's v0 is untested, since no speed limit is held for the street, and that a failure may be the set's v0 or a, not the model. traffic-design's calculator gets 1.70 s on the set even when its start is held to the street's 1.06 s move-off, and the engine reproduces its 1.66 s without one, so the late start is not the cause. The `discharge-causes` probe ties two of the misses to candidates, neither of them the model. With a at 2 m/s², positions 2 to 5 fall inside their bands, at 2.67, 2.36, 2.19 and 2.08 s. The set's a is not pinned, but traffic-design reads a city street at about 2 for the first car away and 2.5–4 behind it, and at 2.5 only positions 2 and 3 pass. The harness's exit is clear, and traffic-design now reads the street's as clear too: 47 of 106 heads had no vehicle within 60 m ahead, and 57 of 58 at the busiest line reached the next line, 208 m on, without standing, so the 9.5 m/s crossing speed is the queue's own. A signal 50 or 100 m past the junction moves the engine's crossing speed to between 7.6 and 12.6 m/s, but it lengthens the later positions, not the early ones. The set's a is a follower's, and the engine's queue heads take it, starting at 3.72 m/s² to 8 m/s where the street's free starts take 1.78; with its head at traffic-design's free-start fit of 1.90, a released queue's second headway rises to 2.36 s and its mean only to 1.71 s, and traffic-design's calculator gets the same. The pack now exports that fit beside the set, and the engine gives it to each queue's head: position 2 rises from 1.95 to 2.20 s and the mean from 1.75 to 1.77 s, so every fixture is nearer its band and none passes. No one input passes all six, and moving two to match them would be a fit, so the cause stays unknown. |
 
 Each failure was written up as a draft question in
-[`docs/open-questions/`](docs/open-questions/) and carried to traffic-design, which answered
+[`.yidam/asks/`](.yidam/asks/) and carried to traffic-design, which answered
 all of them by `d9594356`. A second draft, from the first signalized street, was answered at
 `d247ce8c`. Ten more are answered in the packs pinned now: traffic-design's on
 what the discharge fixture should measure, on a fixture for MOBIL, held out for its units, and
@@ -2031,7 +2031,7 @@ not part of `mise run ci`, because it reads the sibling corpora and a CI checkou
 | `conformance/harness.toml` | harness rules where a fixture states no tolerance or definition |
 | `conformance/baseline.toml`, `conformance/report.md` | recorded outcomes; the latest report |
 | `starter-city.toml`, `larger-city.toml`, `free-city.toml` | the maps: two grids, and one founded on streets at odd angles; level content, not claims |
-| `docs/open-questions/` | draft `[open]` questions for corpora |
+| `.yidam/asks/` | draft `[open]` questions for corpora, one directory each, read against a pin |
 | `docs/proposals/` | proposals not yet acted on |
 | `.yidam/` | the engine corpus: its nodes, sources, decisions and capabilities (below) |
 | `AGENTS.md` | instructions and standing rules for agents working here |
