@@ -34,7 +34,12 @@ description: |
   by 0.92. [verified] Source: [the borrowing probe](../../catalog/ce-borrowing-probe.md) and
   [the debt service probe](../../catalog/ce-debt-service-probe.md) at 23b9022e. Each flat's
   taxable value still [follows its block's price](taxable-value-follows-price.yml) from the
-  founded average. [verified] Source: the game crate at 23b9022e.
+  founded average. [verified] Source: the game crate at 23b9022e. Run from e64508a1 and from
+  23b9022e, 12 of the probes' 204 invocations print anything different, every one a budget or tax
+  probe (the ledger, levy, priced-tax, apartment-tax, borrowing, debt-service, street-revenue,
+  price-index, budget and property-tax probes, and development's budget); no traffic, water or
+  health probe moves, so the switch reaches nothing but the ledger. [verified] Source:
+  crates/game/probes/compare.sh e64508a1 23b9022e.
   **Alternatives declined.** The single-family line, kept until now, taxes a flat as a house and
   overstates its tax by half against the roll's apartment value a flat. The floor line a square
   foot at a gross area the engine picks would add a gameplay default the flat's line does not
