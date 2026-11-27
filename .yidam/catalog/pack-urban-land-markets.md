@@ -84,3 +84,14 @@ retail transaction prices over the twelve months to Q1 2026, 320 and 372 USD2026
 inference. Costs grow from 2 to 4 with the Census Bureau's Fort Worth permit valuations for
 2025, 294051 USD2025/dwelling for a single-family unit and 166349 for a unit in buildings of five
 or more, both verified. The effects are unchanged.
+
+Re-read at 9cfb2c45, pinned at urban-land-markets eb5da7a7f5a8. Values grow from 11 to 12 with
+finding/tad-acs-2025-fort-worth-apartment-value-per-flat.yml, "Fort Worth apartment appraised
+value per flat, 2025 roll over ACS flats", 160016 USD2025/dwelling at inference: the nine
+apartment classes' appraised value on Tarrant's 2025 roll over ACS 2025 1-year units in
+buildings of five or more less owner-occupied, vacant flats included. Its span reads "Dividing
+gives 1,179 square feet and $160,016 a flat." Its scope says it is a stock of every vintage, not
+a new flat's value or a sale price, not to be set over the permit valuation for a 5+ dwelling,
+and that the survey counts the city's flats outside Tarrant, so Tarrant's part is higher by an
+amount that is open. The apartment floor-value line's note now points to the new line in place
+of an assumed gross area. The models, effects and costs are unchanged.

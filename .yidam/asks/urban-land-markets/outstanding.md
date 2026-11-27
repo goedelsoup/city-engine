@@ -1,14 +1,14 @@
 ---
-pin: adfc721cc76a2eb4b85566d856f6a56468095822
+pin: eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047
 status: open
 ---
 # Prompt for urban-land-markets: what the engine still runs on its own defaults
 
 **For:** a session working in urban-land-markets. Its maintainer carries this over;
 city-engine never writes to a corpus.
-**Read against:** urban-land-markets' pack at `adfc721`, the engine's pin, which matches the
-corpus's computed pack today. Its main is at `1abe43a`.
-**Status:** gathers what is still open, refreshed at city-engine `ab90a5b2`. Answered items are
+**Read against:** urban-land-markets' pack at `eb5da7a`, the engine's pin, which matches the
+corpus's computed pack today. Its main is at `ccd4949`.
+**Status:** gathers what is still open, refreshed at city-engine `46a043e0`. Answered items are
 dropped, and the earlier prompts hold their history.
 
 ---
@@ -71,35 +71,22 @@ pack's bands for the finance rate, 8.09 %/yr, the build period, 21.7 mo, and the
    office and retail lines (`office-floor-value`, `retail-floor-value`); which office class,
    and the roll over the metro's trade prices, are the engine's selections, and nothing is
    asked of the corpus for them.
-9. The apartment line is a value a square foot, and the tax roll wants one a dwelling; the
-   engine keeps Fort Worth's average single-family net taxable value (`property-tax-base`),
-   233,538 USD2024 a dwelling. What a gross area a flat would mean, measured at city-engine
-   `ab90a5b2` (`cargo run --release -p game --example apartment-tax-probe`, evidence about the
-   engine): at 144.32 USD2025 a square foot, 1,553.45 a square metre, a flat is worth today's
-   base carried to 2025 dollars by the engine's CPI-U, 239,683, only at 154.3 m² (1,661 ft²)
-   of gross floor; at the node's 1,000 ft² it is worth 144,320 and pays 970.55 a year against
-   1,611.87 carried, and at its 1,270 ft² 183,287 and 1,232.60, so the founded city's 1,560
-   flats would pay 1,514.1 or 1,922.9 thousand 2025 dollars a year against 2,514.5 carried.
-   The engine applies none of this until a gross area a flat is settled or chosen. The node
-   holds "Fort Worth's gross area per unit is [open]." Would the corpus give the gross floor
-   area of a Fort Worth flat, from the roll's gross building area over its units or another
-   source, or a flat's taxable value a unit?
-10. From `c7decf31` the levy is charged on Fort Worth's 2025 permit valuation for a dwelling in
-    buildings of five or more units, 166349 USD2025 (`levy-dwelling-cost`). The corpus holds
-    open how far a permit valuation falls short of full cost. Would it say?
+9. From `c7decf31` the levy is charged on Fort Worth's 2025 permit valuation for a dwelling in
+   buildings of five or more units, 166349 USD2025 (`levy-dwelling-cost`). The corpus holds
+   open how far a permit valuation falls short of full cost. Would it say?
 
 The engine would take any value into the pack as the corpus's. It would turn the matching
 default into a selection, or retire it, and fit nothing to its own runs.
 
 ## Since the pin
 
-Nothing on urban-land-markets' main since `adfc721` speaks to an item. The commits after it are
-operational: `a563c31` recomputes the engine pack at `adfc721`, and `e142e66`, `f2a5b10` and
-`1abe43a` refresh REGEN blocks, merge the phase that built it and refresh `PRACTICE.md`. Main's
-computed pack is byte for byte the engine's copy. At the pin the pack answered seven items of the
-last refresh: the finance rate and build period, as bands; how fast a block adds floor, as the
-floor supply elasticity; the GLA's points for the profit and fees; a cost profile, as the cost
-timing; the quantitative city's own-block time, Berlin's 0.916 min; regional growth; and a cost
-of building for Fort Worth, its permit valuations. The defaults `development-step`,
-`levy-dwelling-value`, `arsw-own-block-time`, `pro-forma-developer-profit` and
-`pro-forma-professional-fees` are retired, the last two into `pro-forma-profit-and-fees`.
+At `eb5da7a` the pack answered the last refresh's ninth item, a flat's value for the tax roll:
+`finding/tad-acs-2025-fort-worth-apartment-value-per-flat.yml` divides the roll's apartment
+classes by ACS 2025's flats in buildings of five or more, about 1,180 gross square feet and
+160,016 USD2025 a flat, at inference, and exports the value a dwelling. The engine reads it at
+city-engine `46a043e0` in its apartment tax probe and applies it to nothing yet; whether to tax
+a flat on it in place of the single-family base (`property-tax-base`) is the engine's selection,
+and nothing more is asked of the corpus for it. The commits after `eb5da7a` on main are
+`b3f880f`, which recomputes the engine pack there, and `ccd4949`, the merge of the phase that
+built it. Main's computed pack is byte for byte the engine's copy. The item on the permit
+valuation is renumbered 9.
