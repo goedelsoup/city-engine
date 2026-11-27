@@ -794,6 +794,62 @@ gap = "traffic-design's pack exports no vehicle type and no acceleration by vehi
 rationale = "The mean acceleration from a stop to 40 mph of a 100 lb/hp truck in NCHRP 505, in the node's metric value and so at its inference tier: a comparator, read by nothing in play. The heavy driver probe drives its semitrailer with this a beside the freeway column's 0.5 m/s² and the game's car a of 3.814. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it as a parameter read from the node, when the binding refuses it."
 used_by = "binding::game_heavy_driver_comparators, through game::HeavyComparatorDefaults::load; the heavy driver probe prints it."
 
+
+[[entry]]
+id = "narrowing-rumble-strip-speed-fall"
+not_a_corpus_claim = true
+value = 4.5
+unit = "mph"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "mechanism/lane-narrowing-speed-reduction.yml"
+span = "A narrowing bounded by something a driver feels or must steer around lowers speed by a few mph: 4.5 mph at the 85th percentile with rumble strips, and 1–4 mph at kerbed chokers before and after. [inference]"
+tier = "inference"
+gap = "traffic-design's mechanism on lane narrowing holds, at inference and in a narrowed form, that a narrowing a driver feels or must steer around lowers the 85th-percentile speed by a few mph, while lane width on its own is not shown to set speed and painted or coloured narrowing showed no fall; the pack exports nothing of the mechanism, no effect and no set, so no speed fall for a narrowing reaches the engine."
+rationale = "The fall in the 85th-percentile speed the mechanism's standing gives a narrowing bounded by rumble strips, in mph, at the standing's tier. A comparator, read by nothing in play: no street in the game narrows, the grid's one lane width moves no driver's desired speed, and works that close a lane leave the drivers on the lanes left at the link's desired speed. The narrowing speed probe takes the figure off the car's desired speed on the streets beside homes, as an 85th-percentile fall read as a fall in the one desired speed a link's cars share, which is the engine's reading and not the node's. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a set of a model from the node, when the binding refuses it."
+used_by = "binding::game_narrowing_comparators, through game::NarrowingComparatorDefaults::load; the narrowing speed probe prints it."
+
+[[entry]]
+id = "narrowing-choker-speed-fall-low"
+not_a_corpus_claim = true
+value = 1
+unit = "mph"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "mechanism/lane-narrowing-speed-reduction.yml"
+span = "A narrowing bounded by something a driver feels or must steer around lowers speed by a few mph: 4.5 mph at the 85th percentile with rumble strips, and 1–4 mph at kerbed chokers before and after. [inference]"
+tier = "inference"
+gap = "traffic-design's mechanism on lane narrowing holds, at inference and in a narrowed form, that a narrowing a driver feels or must steer around lowers the 85th-percentile speed by a few mph, while lane width on its own is not shown to set speed and painted or coloured narrowing showed no fall; the pack exports nothing of the mechanism, no effect and no set, so no speed fall for a narrowing reaches the engine."
+rationale = "The smallest fall in the 85th-percentile speed the mechanism's standing gives kerbed chokers before and after, in mph, at the standing's tier. A comparator, read by nothing in play: no street in the game narrows, the grid's one lane width moves no driver's desired speed, and works that close a lane leave the drivers on the lanes left at the link's desired speed. The narrowing speed probe takes the figure off the car's desired speed on the streets beside homes, as an 85th-percentile fall read as a fall in the one desired speed a link's cars share, which is the engine's reading and not the node's. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a set of a model from the node, when the binding refuses it."
+used_by = "binding::game_narrowing_comparators, through game::NarrowingComparatorDefaults::load; the narrowing speed probe prints it."
+
+[[entry]]
+id = "narrowing-choker-speed-fall-high"
+not_a_corpus_claim = true
+value = 4
+unit = "mph"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "mechanism/lane-narrowing-speed-reduction.yml"
+span = "A narrowing bounded by something a driver feels or must steer around lowers speed by a few mph: 4.5 mph at the 85th percentile with rumble strips, and 1–4 mph at kerbed chokers before and after. [inference]"
+tier = "inference"
+gap = "traffic-design's mechanism on lane narrowing holds, at inference and in a narrowed form, that a narrowing a driver feels or must steer around lowers the 85th-percentile speed by a few mph, while lane width on its own is not shown to set speed and painted or coloured narrowing showed no fall; the pack exports nothing of the mechanism, no effect and no set, so no speed fall for a narrowing reaches the engine."
+rationale = "The largest fall in the 85th-percentile speed the mechanism's standing gives kerbed chokers before and after, in mph, at the standing's tier. A comparator, read by nothing in play: no street in the game narrows, the grid's one lane width moves no driver's desired speed, and works that close a lane leave the drivers on the lanes left at the link's desired speed. The narrowing speed probe takes the figure off the car's desired speed on the streets beside homes, as an 85th-percentile fall read as a fall in the one desired speed a link's cars share, which is the engine's reading and not the node's. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a set of a model from the node, when the binding refuses it."
+used_by = "binding::game_narrowing_comparators, through game::NarrowingComparatorDefaults::load; the narrowing speed probe prints it."
+
+[[entry]]
+id = "narrowing-review-speed-fall"
+not_a_corpus_claim = true
+value = 2.6
+unit = "mph"
+corpus = "traffic-design"
+gap_kind = "unexported"
+omitted_node = "mechanism/lane-narrowing-speed-reduction.yml"
+span = "Ewing's summary gives \"narrowings\" an average 85th- percentile fall of 2.6 mph over 7 sites (SD 5.5), the smallest of the horizontal measures after diagonal diverters, against 7.6 for 12-ft humps. [verified]"
+tier = "verified"
+gap = "traffic-design's mechanism on lane narrowing holds, at inference and in a narrowed form, that a narrowing a driver feels or must steer around lowers the 85th-percentile speed by a few mph, while lane width on its own is not shown to set speed and painted or coloured narrowing showed no fall; the pack exports nothing of the mechanism, no effect and no set, so no speed fall for a narrowing reaches the engine."
+rationale = "Ewing's average fall in the 85th-percentile speed over seven narrowings, in mph, at the sentence's tier; the node reads it beside 7.6 for 12-ft humps, and its sites are few and mostly without controls. A comparator, read by nothing in play: no street in the game narrows, the grid's one lane width moves no driver's desired speed, and works that close a lane leave the drivers on the lanes left at the link's desired speed. The narrowing speed probe takes the figure off the car's desired speed on the streets beside homes, as an 85th-percentile fall read as a fall in the one desired speed a link's cars share, which is the engine's reading and not the node's. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a set of a model from the node, when the binding refuses it."
+used_by = "binding::game_narrowing_comparators, through game::NarrowingComparatorDefaults::load; the narrowing speed probe prints it."
 [[entry]]
 id = "pavement-esal-heavy-factor"
 not_a_corpus_claim = true

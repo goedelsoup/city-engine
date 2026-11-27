@@ -8,7 +8,7 @@ rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"
 
 [dependencies.traffic-design]
 path = "../traffic-design"
-rev = "0bd97e7bbd960c2fd257688de43c23005cecd4e8"
+rev = "ee5badb4f2cb584d173190507a5a613a25092ed5"
 
 [dependencies.travel-demand]
 path = "../travel-demand"

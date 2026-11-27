@@ -590,6 +590,22 @@ impl HeavyComparatorDefaults {
     }
 }
 
+/// The speed falls traffic-design's lane-narrowing mechanism holds for a narrowing a driver
+/// feels, read around its pack as comparators (gameplay defaults `narrowing-*`,
+/// [`binding::NarrowingComparators`]). Read by nothing in play.
+#[derive(Debug, Clone)]
+pub struct NarrowingComparatorDefaults {
+    pub comparators: binding::NarrowingComparators,
+}
+
+impl NarrowingComparatorDefaults {
+    /// Reads them from gameplay-defaults.toml and traffic-design's pack under `root`.
+    pub fn load(root: &Path) -> Result<Self, String> {
+        let (td, defaults) = traffic_design(root)?;
+        Ok(NarrowingComparatorDefaults { comparators: binding::game_narrowing_comparators(&td, &defaults)? })
+    }
+}
+
 /// How the game's streets are built and wear: the AASHTO 1993 design each street's pavement
 /// takes for its own traffic, with the id of the set the equation came from, and the ESALs a car
 /// and a heavy vehicle bring each time they drive a street's length, from civic-infrastructure's
@@ -8126,6 +8142,45 @@ mod tests {
         carry(&mut td, 1.8, pack::units::Unit::Minute);
         binding::game_heavy_driver_comparators(&td, &defaults).expect("another unit");
         HeavyComparatorDefaults::load(&root).expect("the loader");
+    }
+
+    #[test]
+    fn the_narrowing_falls_are_read_around_the_pack_and_refused_the_day_a_set_carries_one() {
+        let root = pack::repo_root().expect("repo root");
+        let (mut td, defaults) = traffic_design(&root).expect("defaults");
+        let c = binding::game_narrowing_comparators(&td, &defaults).expect("comparators");
+        let mph = 1609.344 / 3600.0;
+        assert!((c.rumble_strips - 4.5 * mph).abs() < 1e-12);
+        assert!((c.chokers.0 - mph).abs() < 1e-12 && (c.chokers.1 - 4.0 * mph).abs() < 1e-12);
+        assert!((c.review - 2.6 * mph).abs() < 1e-12);
+        assert_eq!(c.tier, pack::Tier::Inference, "the node holds the felt falls as its inference");
+        // The default must be in the node's unit, and the chokers' range the right way round.
+        let mut d = defaults.clone();
+        d.entries.iter_mut().find(|c| c.id == "narrowing-review-speed-fall").unwrap().unit = Some(pack::units::Unit::Metre);
+        let e = binding::game_narrowing_comparators(&td, &d).expect_err("a speed, not a length");
+        assert!(e.contains("narrowing-review-speed-fall must be in mph"), "{e}");
+        let mut d = defaults.clone();
+        d.entries.iter_mut().find(|c| c.id == "narrowing-choker-speed-fall-low").unwrap().value = toml::Value::Float(5.0);
+        let e = binding::game_narrowing_comparators(&td, &d).expect_err("a range the wrong way round");
+        assert!(e.contains("must be below"), "{e}");
+        // A set carrying the fall from the node refuses the default; another fall refuses nothing.
+        let carry = |td: &mut pack::Pack, value: f64| {
+            let p = td
+                .models
+                .iter_mut()
+                .flat_map(|m| m.parameter_sets.iter_mut())
+                .flat_map(|s| s.parameters.iter_mut())
+                .next()
+                .expect("a parameter");
+            p.source.node = binding::LANE_NARROWING_NODE.into();
+            (p.value, p.unit) = (Some(value), pack::units::Unit::MilePerHour);
+        };
+        carry(&mut td, 4.5);
+        let e = binding::game_narrowing_comparators(&td, &defaults).expect_err("the fall beside the pack's");
+        assert!(e.contains("delete gameplay default narrowing-rumble-strip-speed-fall"), "{e}");
+        carry(&mut td, 7.0);
+        binding::game_narrowing_comparators(&td, &defaults).expect("another fall");
+        NarrowingComparatorDefaults::load(&root).expect("the loader");
     }
 
     #[test]

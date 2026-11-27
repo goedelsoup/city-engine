@@ -1,0 +1,45 @@
+class: engine-choice
+label: "Narrowing rumble strip speed fall: 4.5 mph at the 85th percentile, a comparator at inference read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from b5cfdb6f the engine reads 4.5 mph as the fall in
+  85th-percentile speed a narrowing bounded by rumble strips brings, from the standing of
+  traffic-design's lane-narrowing mechanism, which reads it from FHWA-HRT-08-063's nine rural
+  approaches. The node holds the fall in its standing paragraph, revised at dda71cf9 after the
+  pin, at inference, so the default's tier is inference. [verified] Source: the node at
+  0460b914. The entry names its node, a verbatim span and its tier. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at b5cfdb6f, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at ee5badb4, which exports no effect of a
+  narrowing. The binding refuses it the day a set of any model in the pack carries a parameter
+  read from its node with its value in mph. [verified] Source: the binding crate and [the
+  game](../../catalog/ce-game.md) at b5cfdb6f.
+  **What it does.** Nothing in play: the game narrows no street, and a driver's desired speed
+  reads no lane width. It lets [the narrowing speed
+  probe](../../catalog/ce-narrowing-speed-probe.md) take the 4.5 mph off the cars' 71.96 km/h on
+  the 44 links beside the starter city's homes, as a limit with a share of one, where those
+  streets give 0.9% of their vehicle-km to the rest, 14,908 to 14,773, the day's vehicle trips
+  move 3 in 42,122 and the hours walked and cycled rise 1.5 in 2,931.7; it is the largest of the
+  four falls, and the corpus's own limit cut, the homes signed 20 mph in a city signed 30, takes
+  4.0 mph off the cars there, so a felt narrowing's top falls sit about level with the engine's
+  10 mph cut. [verified] Source: the probe at b5cfdb6f. The figures are evidence about the
+  engine, never about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: narrowing-rumble-strip-speed-fall
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: narrowing-choker-speed-fall-high.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

@@ -17,15 +17,6 @@ nodes = 1114
 rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"
 
 [[package]]
-name = "traffic-design"
-url = "../traffic-design"
-sha256 = "408f456e0e97bb89b68692d690a2b335075a78813e1bb7c8dd0a3940d3245aed"
-commit = "0bd97e7bbd960c2fd257688de43c23005cecd4e8"
-genesis = "2026-09-30"
-nodes = 811
-rev = "0bd97e7bbd960c2fd257688de43c23005cecd4e8"
-
-[[package]]
 name = "travel-demand"
 url = "../travel-demand"
 sha256 = "7b79c924876e32a537822b1edcda3788fe939b3e600b0d8a3d691d78650ca154"
@@ -51,3 +42,12 @@ commit = "eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047"
 genesis = "2026-10-18"
 nodes = 256
 rev = "eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047"
+
+[[package]]
+name = "traffic-design"
+url = "../traffic-design"
+sha256 = "c81b3a5aa88985e442e139440607ae57be9487353ef4a2315c2c92a00df802f4"
+commit = "ee5badb4f2cb584d173190507a5a613a25092ed5"
+genesis = "2026-09-30"
+nodes = 811
+rev = "ee5badb4f2cb584d173190507a5a613a25092ed5"

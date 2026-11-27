@@ -34,6 +34,9 @@ pub const IDM_NODE: &str = "model/intelligent-driver-model.yml";
 /// 505's design length and its accelerations the pack leaves out.
 pub const TRACTOR_SEMITRAILER_NODE: &str = "vehicle-type/tractor-semitrailer.yml";
 pub const FASTEST_PATH_NODE: &str = "model/fastest-path-speed-radius.yml";
+/// traffic-design's mechanism on lane narrowing, whose standing holds the speed falls a narrowing
+/// a driver feels brings, and which the pack exports nothing of.
+pub const LANE_NARROWING_NODE: &str = "mechanism/lane-narrowing-speed-reduction.yml";
 pub const GHM_NODE: &str = "model/gazis-herman-maradudin-dilemma-zone.yml";
 pub const MOBIL_NODE: &str = "model/mobil-lane-changing.yml";
 pub const CTM_NODE: &str = "model/cell-transmission-model.yml";
@@ -1175,6 +1178,47 @@ pub fn game_heavy_driver_comparators(pack: &Pack, defaults: &ChoicesFile) -> Res
         semitrailer_a,
         tier,
     })
+}
+
+/// The speed falls traffic-design's lane-narrowing mechanism holds for a narrowing a driver feels
+/// or must steer around, read around the pack from [`LANE_NARROWING_NODE`] as comparators: the
+/// rumble strips' fall in the 85th percentile (`narrowing-rumble-strip-speed-fall`), the two ends
+/// of the kerbed chokers' falls (`narrowing-choker-speed-fall-low`,
+/// `narrowing-choker-speed-fall-high`) and Ewing's average over seven narrowings
+/// (`narrowing-review-speed-fall`), each m/s; and the weakest of their tiers, inference for the
+/// mechanism's standing. Read by nothing in play: no street in the game narrows, and neither
+/// the grid's lane width nor works that close a lane move a driver's desired speed. Each default
+/// is refused the day a set of a model of the pack carries its figure from the node.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NarrowingComparators {
+    /// The rumble strips' fall in the 85th-percentile speed, m/s.
+    pub rumble_strips: f64,
+    /// The kerbed chokers' smallest and largest falls in the 85th-percentile speed, m/s.
+    pub chokers: (f64, f64),
+    /// Ewing's average fall in the 85th-percentile speed over seven narrowings, m/s.
+    pub review: f64,
+    pub tier: Tier,
+}
+
+/// Reads [`NarrowingComparators`] around `pack` from `defaults`.
+pub fn game_narrowing_comparators(pack: &Pack, defaults: &ChoicesFile) -> Result<NarrowingComparators, String> {
+    let mut tier = Tier::Verified;
+    let mut read = |id: &str| -> Result<f64, String> {
+        let (c, t) = read_around(pack, defaults, id, LANE_NARROWING_NODE, Unit::MilePerHour, "mph")?;
+        let v = c.as_f64().filter(|v| *v > 0.0).ok_or_else(|| format!("{id} must be a fall above nothing"))?;
+        for model in &pack.models {
+            refuse_carried_parameter(model, id, LANE_NARROWING_NODE, v, Unit::MilePerHour)?;
+        }
+        tier = tier.max(t);
+        Ok(Unit::MilePerHour.to_si(v))
+    };
+    let rumble_strips = read("narrowing-rumble-strip-speed-fall")?;
+    let chokers = (read("narrowing-choker-speed-fall-low")?, read("narrowing-choker-speed-fall-high")?);
+    let review = read("narrowing-review-speed-fall")?;
+    if chokers.0 >= chokers.1 {
+        return Err("the chokers' smallest fall must be below their largest".into());
+    }
+    Ok(NarrowingComparators { rumble_strips, chokers, review, tier })
 }
 
 /// What tier-1's context says sends vehicle-km disaggregated by speed, as the engine's are, to

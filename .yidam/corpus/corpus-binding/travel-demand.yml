@@ -146,9 +146,13 @@ description: |
   file](../../catalog/tdem-engine-pack-omissions.md) at 19fac922. By [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) the six wait under
   [no currency units yet](../design-decision/no-currency-units-yet.yml), not on a mapping.
   [verified] Source: the decision.
+  **The pin's record, set right at ee5badb4's re-pin.** From 459d0f05 the pack is copied at
+  3f879794 and corpora.toml names that commit, while this binding's pack_commit still named
+  0bebf6c4, the pin before it; the property now names 3f879794. [verified] Source: [travel-demand's
+  pack](../../catalog/pack-travel-demand.md) and corpora.toml at 459d0f05.
 properties:
   corpus: travel-demand
-  pack_commit: 0bebf6c404590d7290a73232a5cb8aefc288102d
+  pack_commit: 3f879794af9d2b57f09c2a2fcf11d71fa5268b5e
 links:
   - target: ../component/pack.yml
     relationship: read-by

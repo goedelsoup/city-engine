@@ -205,3 +205,4 @@ water-break-set-probe
 main-cost-probe
 merge-probe
 braking-peak-probe
+narrowing-speed-probe

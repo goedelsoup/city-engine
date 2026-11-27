@@ -193,9 +193,37 @@ description: |
   the headways as a finding, the rule as a set and pc/HV in the UNITS table. [verified] Source:
   the draft. Nothing in play moves. [verified] Source: the probe's starter city, 1161 to 1227
   exits under the six drivers.
+  **Re-pinned at ee5badb4.** The pack is copied from traffic-design's computed pack at
+  ee5badb4, eleven commits past 0bd97e7b, and differs from the one it replaces in its
+  corpus_commit alone: 26 models, 1 effect, 15 scenarios and 27 fixtures, as before. [verified]
+  Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) at ee5badb4, read and not
+  written. The commits between re-vendor the corpus and add two decision records on its pack,
+  and touch no corpus node, so nothing the engine reads from it moves. [verified] Source: the
+  same, git's diff from 0bd97e7b to ee5badb4. The corpus's reading of how a narrowing moves
+  speed was revised after the pin, at dda71cf9, and the pack exports nothing of it. [verified]
+  Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) at ee5badb4.
+  **Lane narrowing and speed, at b5cfdb6f.** The revised node holds, at inference, that a
+  narrowing a driver feels or must steer around lowers speed a few mph and that lane width on
+  its own is not shown to set speed. [verified] Source: the node at 0460b914, read and not
+  written. The engine reads four of its falls around the pack as comparators read by nothing in
+  play, [the rumble strips' 4.5 mph](../engine-choice/narrowing-rumble-strip-speed-fall.yml),
+  [the chokers' 1](../engine-choice/narrowing-choker-speed-fall-low.yml) [to
+  4](../engine-choice/narrowing-choker-speed-fall-high.yml) and [Ewing's
+  2.6](../engine-choice/narrowing-review-speed-fall.yml), and [the narrowing speed
+  probe](../../catalog/ce-narrowing-speed-probe.md) takes each off the cars' desired speed on
+  the streets beside homes: the largest moves 0.9% of their vehicle-km onto the rest, and the
+  corpus's own 20-in-30 mph cut takes 4.0 mph off the cars there, above speed-choice's 1.3–3.4
+  for a 10 mph cut because the cars' free 44.7 mph sits above both limits. [verified] Source:
+  the probe at b5cfdb6f. No desired speed reads the lane width, so the engine agrees with the
+  node's narrowed form by omission, and works that close a lane on 32 links move no desired
+  speed, where the active work zone node has drivers slowing where lanes are closed or narrowed,
+  on freeways. [verified] Source: the same, and the work zone node at 0460b914. Whether a closed
+  lane on a city street is a narrowing a driver feels is what [the lane narrowing
+  draft](../../catalog/oq-td-lane-narrowing.md) asks, with the falls as an effect by form.
+  [verified] Source: the draft.
 properties:
   corpus: traffic-design
-  pack_commit: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+  pack_commit: ee5badb4f2cb584d173190507a5a613a25092ed5
 links:
   - target: ../component/pack.yml
     relationship: read-by
