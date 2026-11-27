@@ -1,5 +1,5 @@
 ---
-pin: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Prompt for civic-infrastructure: how a city borrows, and what its debt service takes
@@ -14,6 +14,10 @@ rate of $0.6725 per $100 of assessed value as one ad-valorem revenue and nothing
 city-engine `9c308378`. Question 3 is gathered with its kin into
 [civic-infrastructure-rate-design-points.md](rate-design-points.md), one field
 for every design point the rate nodes hold. Not yet carried over.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment:
+since `9db9476` the corpus has a compute and a regen and no node or pack line moved, so every
+question here stands as drafted. Not yet carried over.
 
 ---
 

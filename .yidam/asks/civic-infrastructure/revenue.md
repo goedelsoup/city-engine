@@ -1,5 +1,5 @@
 ---
-pin: 1a28830aa76faa166badd854148b043b8a67a8d7
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Prompt for civic-infrastructure: what a city takes in to pay for its streets and water mains
@@ -24,6 +24,13 @@ the follow-up below.
 Questions 2 and 5, with the fixed revenue target no question here asked for, are gathered into
 [civic-infrastructure-rate-design-points.md](rate-design-points.md), one field for
 every design point the rate nodes hold.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment;
+the read-against line above names the pin this draft was first written at. No revenue-rate or
+revenue-instrument node changed since `1a28830`, and the revenue export is the one read then:
+questions 1 and 4 stay answered, 2 and 3 answered in part, and 5 to 8 open, gathered with their
+engine evidence in [outstanding](outstanding.md) items 8 to 10 and in
+[rate-design-points](rate-design-points.md).
 
 ---
 

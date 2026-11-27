@@ -1,5 +1,5 @@
 ---
-pin: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Prompt for civic-infrastructure: what a transformer's hot-spot needs, and where a main's break rate starts
@@ -31,6 +31,13 @@ DOE's initial peak loading stays out for want of a triangular kind and a printed
 `9a5aee3` holds that θ_H can be run at a steady or stepped load against a fixed ambient, and the
 hourly ambient series and the load shape stay open. From city-engine's re-pin the engine pins
 the range and, running a steady load, does not use it.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment;
+the read-against line above names the pin this draft was first written at, and its last refresh read
+`9db9476`. Nothing moved since: questions 1 and 2 stay answered as recorded, 3 to 9 stay open, and
+the R node still holds 2.67 to 3.57 at inference. Beside the break model's parameters the corpus now
+holds `shamir-howard-exponential-break-model-a-2002.yml` and `-n-t0-2002.yml`, the 2002 fits, which
+question 5 reads with the rest of the held fits in [main-break-rates](main-break-rates.md).
 
 **Follow-up at city-engine `f039593`:** the game runs C57.91 from the re-pinned pack, one
 transformer serving each block, at a steady load that is a gameplay default (0.85 of rating,

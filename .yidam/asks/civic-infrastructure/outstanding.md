@@ -1,5 +1,5 @@
 ---
-pin: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Prompt for civic-infrastructure: what the engine still runs on its own defaults
@@ -24,6 +24,11 @@ done and are ready to carry over, and
 [civic-infrastructure-main-break-rates.md](main-break-rates.md) has none
 until the corpus names where a new main's rate and a target break rate would go.
 Answered items are dropped; the earlier prompts hold their history.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment:
+since `9db9476` the corpus has a compute and a regen and no node or pack line moved, so all fourteen
+items and their pointers to the drafts beside this one stand, and the export counts cited match the
+pack.
 
 ---
 

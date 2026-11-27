@@ -1,5 +1,5 @@
 ---
-pin: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Prompt for civic-infrastructure: the class-by-class rows behind SUDAS's urban truck mixes
@@ -14,6 +14,10 @@ nodes, `load-condition/traffic-loading-esal.yml` and the SUDAS catalog
 the truck-factor probe at `ded961a6`. Not yet carried over. The engine asks for nothing it needs
 to run; it asks what would let a street's known truck mix be read at the assumptions SUDAS
 states.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment:
+the three truck-factor nodes and the SUDAS catalog entry are unchanged since `9db9476`, so both
+questions stand as drafted. Not yet carried over.
 
 ---
 
