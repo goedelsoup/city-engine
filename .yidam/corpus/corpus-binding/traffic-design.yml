@@ -193,9 +193,18 @@ description: |
   the headways as a finding, the rule as a set and pc/HV in the UNITS table. [verified] Source:
   the draft. Nothing in play moves. [verified] Source: the probe's starter city, 1161 to 1227
   exits under the six drivers.
+  **Re-pinned at ee5badb4.** The pack is copied from traffic-design's computed pack at
+  ee5badb4, eleven commits past 0bd97e7b, and differs from the one it replaces in its
+  corpus_commit alone: 26 models, 1 effect, 15 scenarios and 27 fixtures, as before. [verified]
+  Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) at ee5badb4, read and not
+  written. The commits between re-vendor the corpus and add two decision records on its pack,
+  and touch no corpus node, so nothing the engine reads from it moves. [verified] Source: the
+  same, git's diff from 0bd97e7b to ee5badb4. The corpus's reading of how a narrowing moves
+  speed was revised after the pin, at dda71cf9, and the pack exports nothing of it. [verified]
+  Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) at ee5badb4.
 properties:
   corpus: traffic-design
-  pack_commit: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+  pack_commit: ee5badb4f2cb584d173190507a5a613a25092ed5
 links:
   - target: ../component/pack.yml
     relationship: read-by

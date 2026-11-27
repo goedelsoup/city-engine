@@ -56,8 +56,8 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 76v / 9i / 0o | 2v / 0i / 0o | 403 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 53v / 7i / 1o | 3v / 0i / 0o | 244 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 44v / 2i / 0o | 2v / 0i / 0o | 209 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 34v / 8i / 0o | 1v / 0i / 0o | 158 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 47v / 2i / 0o | 2v / 0i / 0o | 218 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 35v / 8i / 0o | 1v / 0i / 0o | 162 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 28v / 4i / 0o | 2v / 0i / 0o | 141 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 31v / 3i / 0o | 1v / 0i / 0o | 147 |
 | [a-flat-is-taxed-on-the-rolls-value-a-flat.yml](design-decision/a-flat-is-taxed-on-the-rolls-value-a-flat.yml) | design-decision | A flat is taxed on the roll's appraised value of an apartment a flat, and a build may leave the city owing six budget years | 9 | 7v / 3i / 0o | 7v / 1i / 0o | 86 |
