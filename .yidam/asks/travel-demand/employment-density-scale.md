@@ -1,6 +1,7 @@
 ---
-pin: e6b5260277e3d89200b14b2121654cfe61cb9577
-status: open
+pin: 20a13c3234363ae856fc2d3bbdd06c49a47a4635
+status: answered
+answered_at: 20a13c3234363ae856fc2d3bbdd06c49a47a4635
 ---
 # Prompt for travel-demand: the scale of Model 26W's employment density, and what its time terms count
 
@@ -14,6 +15,14 @@ catalog entry `koppelman-bhat-2006-self-instructing-course-mode-choice.md`; city
 **Status:** answered at travel-demand `e6b5260`, the engine's re-pin, but for the pack's unit
 (below). Questions 1 and 3 are answered in the nodes, and question 2 in the nodes but not in the
 pack.
+
+**Answered**, read at travel-demand `20a13c3`, its local main, in city-engine's asks-refresh
+Assessment. Questions 1 to 3 stay answered as recorded. Question 4: from `dc95d96` the pack
+withholds all five density terms, its node holding the unit open since the variable's median is 24
+and its maximum 1,068, so not employees per square mile; that pack is the one the engine pins at
+`3f87979`. From `9256a85` each density node adds, at inference, that per acre fits best and no
+source states it, and the value stays unexported. The unit itself is asked in
+[outstanding](outstanding.md) item 1.
 
 ---
 
