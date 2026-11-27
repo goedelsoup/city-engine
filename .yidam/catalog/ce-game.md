@@ -1703,3 +1703,9 @@ junction: for each vehicle whose from() is Some and whose rear is short of its l
 rear's place along the lane left, lane_length(from) + rear, and every vehicle on that lane whose
 front lies past it (columns x-ovl and hv x). Its discharge comment reads the one counted queue as
 the head's, every vehicle standing behind it being its queue's.
+
+Re-read at 23b9022e. With the flat base every tax line is in 2025 dollars, so the ledger opens
+accounts for 1990, 2002, 2021, 2023 and 2025, and the 2024 account and price year are gone; the
+tests read a flat's tax as 1076.108 a year on 160016 USD2025, the 2025 account as the water
+charges, the property tax and the tax on floor for work together, and a debt limit of 6 budget
+years. The crate's 147 tests pass in release.

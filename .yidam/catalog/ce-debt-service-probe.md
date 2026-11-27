@@ -91,3 +91,10 @@ Against the works' state (3628.9 taken, 531.5 spent, 3097.4 to the debt, 5.05 bu
 107.9% of the levy, 0.7255 per $100, 58.77 at Fort Worth's share), the open ring moves every
 figure by under half a percent, as the re-read at 387c9d91 said it would; the debt service each
 closed year is again the whole surplus, now 3088.2, however the rate splits it.
+
+Re-read at 23b9022e. With the ring built and open the city takes 2793.6 carried, 2035.9 of it
+the levy, and spends 541.4, so 2252.2 a year goes to the debt: 110.6% of the levy, 0.7440 per
+$100, spending and service 0.9228 under the cap's 1.90. At 4% the first year's split is 521.7
+and 1730.5 and nothing is owed after 7.23 budget years. Serviced at Fort Worth's share, 446.5 a
+year, the ring is never paid down at 4%, its interest alone, 566.9 in the first year, being
+more, and at no interest takes 31.74 budget years.

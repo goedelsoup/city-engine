@@ -189,3 +189,7 @@ floor-supply-years and regional-growth). Its output:
 
 Development runs 27 rounds, the workers rising 0.97% a round, and the priced roll's tax a dwelling
 grows from 1570.54 to 1900.70.
+
+Re-read at 23b9022e. A dwelling's tax as founded is 1076.11 2025 dollars; after 40 rounds the
+priced roll takes 2390.0 thousand against 1872.4 at one value, 1.2764 of it, each ratio as with
+the single-family base, as the base scales every value alike.

@@ -36,3 +36,9 @@ floor for work is taxed apart on the roll's appraised value a square metre. Its 
 Both work values come from one node of the pack, so the line names it twice. The levy is
 Game::work_floor_tax at the development defaults' values and founding; the dwellings' line and
 the water charges are unchanged.
+
+Re-read at 114fb3fb. A dwelling's taxable value is 160016 2025 dollars, the pack's apartment
+value a flat, so it pays 1076.11 a year and the 1560 dwellings 1678.7 thousand 2025 dollars; the
+floor line is unchanged at 356.7. The water charges are now the tax's year, and the probe says
+so: it prints them "apart from the tax, as the budget's lines are", and keeps the old clause
+for when the years differ.

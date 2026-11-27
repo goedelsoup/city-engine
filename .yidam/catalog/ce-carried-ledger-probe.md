@@ -58,3 +58,8 @@ the last line carries the charge from its own price year rather than from 2002, 
 
 The ring is charged to a 2021 account; its carried balance is first not below zero after 6 budget
 years, and from 2021 to 2022 ENR's CCI rises 0.7% less than CPI-U.
+
+Re-read at 23b9022e. Every taking is in 2025 dollars: 2025 takes 2793.2 a year, factor 1.0000,
+and the 2024 row is gone; carried, the city spends 620.4 and nets +2172.8 a year. With the ring
+built the carried balance is first not below zero after 7 budget years. The ENR line is
+unchanged.

@@ -1,6 +1,6 @@
 ---
 name: city-engine apartment tax probe
-description: An example that reads urban-land-markets' Tarrant 2025 apartment appraised value a square foot of gross floor and, from 46a043e0, its value a flat, and prints what a flat would be worth and pay at each, beside the single-family base the game taxes a flat on, applying nothing.
+description: An example that reads urban-land-markets' Tarrant 2025 apartment appraised value a square foot of gross floor and, from 46a043e0, its value a flat, and prints what a flat would be worth and pay at each, beside the base the game taxes a flat on; from 23b9022e that base is the value a flat, and the floor line stays applied to nothing.
 type: report
 location:
   - kind: file
@@ -45,3 +45,28 @@ pay 1,678.7 thousand 2025 dollars against 2,514.5. At the floor line it is 103.0
 floor, short of the 1,179 ft² the sibling node divides out, as the value a flat over that area
 is about 135.7 a square foot, not 144.32. The candidate-area table and every line before it are
 as at ab90a5b2.
+
+Re-read at 114fb3fb. From 23b9022e property-tax-base names the pack's value a flat, so today's
+base is that line and the probe's flat section reads 1.0000 of it; its doc comment and first
+line now say the floor line is what the engine applies nowhere, and the base is whatever
+property-tax-base names. Its output:
+
+    the engine applies the floor line nowhere; it measures it against the base the game taxes a flat on
+    apartment appraised value: 144.32 2025 dollars a square foot of gross floor, 1553.45 a square metre (finding/tad-2025-fort-worth-apartment-floor-value.yml)
+    rate 0.6725 per 100 (revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml)
+    today's base, the value property-tax-base names: 160016 2025 dollars a flat, tax 1076.11 a year; 1560 dwellings, 1678.7 thousand 2025 dollars a year (finding/tad-acs-2025-fort-worth-apartment-value-per-flat.yml)
+      carried to 2025 by the ledger's price index: 160016 a flat, tax 1076.11, 1678.7 thousand 2025 dollars a year
+    a flat of 103.0 m² (1109 ft²) of gross floor at the apartment value is worth today's base carried to 2025
+    apartment appraised value a flat: 160016 2025 dollars (finding/tad-acs-2025-fort-worth-apartment-value-per-flat.yml)
+      at the floor line it is 103.0 m² (1109 ft²) of gross floor; tax 1076.11 a flat, 1678.7 thousand 2025 dollars a year, 1.0000 of today's base carried
+    gross m² a flat    ft²  value a flat, 2025 dollars  tax a flat  city a year, thousands  over today's base carried
+               60.0    646                      93207      626.82                   977.8                     0.5825
+               80.0    861                     124276      835.75                  1303.8                     0.7766
+               92.9   1000                     144320      970.55                  1514.1                     0.9019
+              100.0   1076                     155345     1044.69                  1629.7                     0.9708
+              118.0   1270                     183287     1232.60                  1922.9                     1.1454
+              120.0   1292                     186414     1253.63                  1955.7                     1.1650
+              150.0   1615                     233017     1567.04                  2444.6                     1.4562
+
+Against the flat base every candidate area pays less than 1.0 of today's tax up to about 103 m²:
+at the sibling node's 1,000 ft² a flat pays 0.9019 of it, and at 1,270 ft² 1.1454.

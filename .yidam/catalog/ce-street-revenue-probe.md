@@ -54,3 +54,9 @@ Re-read at 9c308378. Its frame loop is now Game::run_works, and it prints the sa
 The borrowing and debt service probes now read the ring open too, so the first of the three
 things above is no longer true of them: it stands as a property of Game::build with no
 construction time, which the game's doc on run_works now records.
+
+Re-read at 23b9022e. The levy is 2035.4 carried as founded and 2035.9 with the ring open, so
+the street line is 22.9% of it as founded, 0.1538 per $100, and 16.1%, 0.1085, with the ring
+open; the PAYGo portion would raise 219.4 and 219.5 a year on the smaller base, 0.47 and 0.67 of
+what the streets spend, and the ring's 14172.7 is 64.6 years of its take. The lane-mile figures,
+22.51 and 11.12 thousand, do not move.

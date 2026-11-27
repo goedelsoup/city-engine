@@ -63,3 +63,10 @@ of interest at 4%, 4.58 at 0%, 5.64 and 3289.6 at 8%, a limit of 18144.8 after t
 open ring takes 3629.6 and spends 541.4, so the surplus is 3088.2 against 3097.4 and every payback
 is a hundredth of a budget year longer; the crosses that could follow, the 3.51 budget years saved
 under a limit of one year's takings and the 14172.7 owed do not move.
+
+Re-read at 23b9022e, with the flat base and a limit of 6 budget years. As founded the city
+takes 2793.2 and spends 620.4 carried, a limit of 16759.0; the ring leaves it owing 14172.7 of
+16761.7, with room for one cross, not two. At 4% nothing is owed after 7.23 budget years with
+2099.6 of interest, at 0% 6.30, at 2% 6.73 and 962.4, at 8% 8.61 and 5196.4; under a limit of
+one year's takings the city saves 5.24 budget years before the ring is not refused, the ledger
+at +11385.3.

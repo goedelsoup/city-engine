@@ -418,3 +418,6 @@ levy of {levy}, {rate} per $100 of the taxable base beside Fort Worth's PAYGo po
 lane-mile over {lane-miles} lane-miles, beside at most 10.0 a lane-mile if all of the portion went
 to streets", from StreetRevenueDefaults::read over game.lane_metres() summed. The readout test
 holds the comparators' text. Its 3 readout tests pass in release.
+
+Re-read at 23b9022e. The budget readout's test names the price years 1990, 2002, 2023 and 2025,
+2024 being gone with the flat base, and a debt limit of 6 budget years of its takings.
