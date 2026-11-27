@@ -116,9 +116,23 @@ description: |
   engine does not list and no node it reads needs, and eight are open. [verified] Source: [the
   omissions file](../../catalog/ulm-engine-pack-omissions.md) at 19fac922. By [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) it enters the
   schema the day a node the engine reads needs it. [verified] Source: the decision.
+  **Re-pinned at 9cfb2c45, at eb5da7a.** The pack adds one value line, Fort Worth's apartment
+  appraised value a flat, 160,016 USD2025/dwelling at inference, the nine apartment classes'
+  appraised value on Tarrant's 2025 roll over ACS 2025's flats in buildings of five or more;
+  the apartment floor-value line's note now points to it. Nothing else moves: 3 models, 4
+  effects, 4 costs and 12 values, not the 13 that commit's message says. [verified] Source:
+  [the pack](../../catalog/pack-urban-land-markets.md), re-read at 9cfb2c45. Its scope says the
+  survey counts the city's flats outside Tarrant, which the roll does not hold, so Tarrant's
+  part is higher by an amount the corpus holds open. [verified] Source: the same. From 46a043e0
+  [the apartment tax probe](../../catalog/ce-apartment-tax-probe.md) reads the line through
+  binding::dwelling_value_line and applies it to nothing; [the property tax
+  base](../engine-choice/property-tax-base.yml) still names the single-family line. [verified]
+  Source: the apartment tax probe at 46a043e0. The line answers the ninth item of [the
+  outstanding draft](../../../.yidam/asks/urban-land-markets/outstanding.md) with a value a
+  unit, which it offered beside a gross area. [verified] Source: the draft, re-read at eb5da7a.
 properties:
   corpus: urban-land-markets
-  pack_commit: adfc721cc76a2eb4b85566d856f6a56468095822
+  pack_commit: eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047
 links:
   - target: ../component/pack.yml
     relationship: read-by
