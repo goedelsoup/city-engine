@@ -1709,3 +1709,14 @@ accounts for 1990, 2002, 2021, 2023 and 2025, and the 2024 account and price yea
 tests read a flat's tax as 1076.108 a year on 160016 USD2025, the 2025 account as the water
 charges, the property tax and the tax on floor for work together, and a debt limit of 6 budget
 years. The crate's 147 tests pass in release.
+
+Re-read at b5cfdb6f. NarrowingComparatorDefaults::load reads the four narrowing falls through the
+binding, and the test
+the_narrowing_falls_are_read_around_the_pack_and_refused_the_day_a_set_carries_one reads their
+values and tier, a fall in metres, a chokers' low above their high and a carried parameter at the
+rumble strips' 4.5 mph, each refused, and a carried 7.0 mph that refuses nothing. The
+narrowing-speed-probe example, in the probes' run list after braking-peak-probe, takes each fall
+off the cars' desired speed on the streets beside homes as a limit with a share of one, runs the
+day beside the corpus's 20-in-30 mph signing, and reads what works that close a lane do to
+desired speed and whether any desired speed reads the grid's lane width. The game narrows no
+street. The crate's 148 tests pass in release.

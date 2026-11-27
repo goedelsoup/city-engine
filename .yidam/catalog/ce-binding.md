@@ -729,3 +729,11 @@ truck, a semitrailer and the Kentucky passenger car equivalent, with the weakest
 thirteen, and refuses each through refuse_carried_parameter the day a set of the IDM model carries
 a parameter from the default's node with its value in its unit; TRACTOR_SEMITRAILER_NODE names the
 vehicle-type node the pack has no section for. Clippy is clean.
+
+Re-read at b5cfdb6f. game_narrowing_comparators reads four speed falls from gameplay defaults into
+NarrowingComparators, each in mph and held in m/s: the rumble strips' fall, the two ends of the
+kerbed chokers' falls and Ewing's average over seven narrowings, with the weakest tier of the
+four. It refuses a pair of chokers whose smallest fall is not below their largest, and refuses
+each fall through refuse_carried_parameter the day a set of any model carries a parameter from
+the default's node with its value in its unit; LANE_NARROWING_NODE names traffic-design's
+lane-narrowing mechanism, which the pack at ee5badb4 exports nothing from. Clippy is clean.

@@ -1148,3 +1148,9 @@ phase flat-value-per-dwelling; the gap stays a selection. ledger-debt-limit-year
 6 budget years, so the founded city's 2793.2 thousand carried takings still admit the ring's
 14172.7 from an empty ledger, which five years, 13965.8, no longer did. Each rationale keeps
 what stood before and says who chose.
+
+Re-read at b5cfdb6f. Four unexported entries read traffic-design's lane-narrowing mechanism
+around the pack, each labelled not a corpus claim and read by nothing in play: the rumble strips'
+4.5 mph fall and the kerbed chokers' 1 and 4 mph, at inference, and Ewing's 2.6 mph average over
+seven narrowings, at verified. Each names its node, a verbatim span and its tier; the pack at
+ee5badb4 exports nothing from the node, which was revised after the pin.
