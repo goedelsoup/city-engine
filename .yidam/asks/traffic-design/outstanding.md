@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: what the engine still runs on its own defaults
@@ -10,6 +10,18 @@ never writes to a corpus.
 at `8325b005`.
 **Status:** this prompt gathers what is still open against traffic-design, refreshed at
 city-engine `1ed4ccb4`. Items answered are dropped; earlier prompts hold their history.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment. Its
+pack is byte for byte the one the engine pins at `ee5badb4`, and every item stands but one; the
+corpus's main has moved past `8325b005` by epistemic commits as well as operational ones, on speed
+choice, lane narrowing, the choker, safety in numbers, road surface, dust storms and footway
+gradient. Item 22 is answered in part, in prose and unexported: from `03967ce8`
+`behavior/speed-choice.yml` holds that a limit moves speed by a seventh to a third of its cut when
+only the sign changes, at inference, and Nevada's school zones a median 0.76 of the cut, at
+verified, and it holds open which study separates the sign from the reason for it. Those are
+fractions of the cut, not of a driver's excess over the limit, which is what item 22 asks. Item 4 is
+answered in part by the queue-delay model now in the pack, as
+[giving-way-delay](giving-way-delay.md) records.
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: how long Lankershim's queues ran, and the gap at the line beside the set's equilibrium
@@ -11,6 +11,11 @@ never writes to a corpus.
 `model/intelligent-driver-model.yml`; city-engine at `4f5ee000` for the
 `discharge-composition` example.
 **Status:** draft. Nothing has been written to traffic-design.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
+pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed
+since `0bd97e7b`, so its six questions stand, the fixtures still stopping at positions 2 to 5. Not
+yet carried over.
 
 ---
 

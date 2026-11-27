@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: the radius a city street bends with, and the fastest-path coefficient
@@ -12,6 +12,12 @@ gameplay default `bend-radius`, gap kind absent; reads the fastest-path relation
 A around the pack from its parameter node, the gameplay default
 `fastest-path-speed-radius-coefficient`, gap kind unexported; and takes the e = −0.02 set for
 every bend, the gameplay default `bend-speed-cross-slope`, gap kind selection.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
+pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed
+since `0bd97e7b`, so its three questions stand: both coefficients are still omitted for their unit,
+the relation is still macro with its warnings in prose, and no node gives a radius for a bend in a
+city street. Not yet carried over.
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: how a truck drives on a city street
@@ -11,6 +11,11 @@ never writes to a corpus.
 `parameter/hcm-2000-lane-group-capacity-heavy-vehicle-equivalent.yml` and the pin's
 `engine-pack-omissions.yml`; city-engine at `c07d2129` for the `heavy-driver-probe` example.
 **Status:** draft. Nothing has been written to traffic-design.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
+pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed
+since `0bd97e7b`, so its five questions stand: the pack has no vehicle type and the IDM sets no
+truck set, and E_T is still omitted for pc/HV. Not yet carried over.
 
 ---
 

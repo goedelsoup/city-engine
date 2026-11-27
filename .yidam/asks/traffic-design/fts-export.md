@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: the foot a second, the MUTCD's clearance speed and the HCM's gap walking speed
@@ -17,6 +17,11 @@ half is done: the schema holds `ft/s` from city-engine `dabc23f0` and `mph` from
 binding reads the clearance speed from the pack from `67ef622e` and the fastest-path coefficient
 from `dc75586c`, each the day its set carries the parameter. Ready to carry over. Not yet carried
 over.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
+pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed
+since `0bd97e7b`, so its three questions stand: the unit table still maps no ft/s, and the clearance
+walking speed and the HCM gap's 4 ft/s are still omitted for it. Not yet carried over.
 
 ---
 

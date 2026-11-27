@@ -1,5 +1,5 @@
 ---
-pin: d51c46fb649dba4f437940af64b4c1b0907ee765
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: what pedestrians on a crosswalk cost a turn
@@ -25,6 +25,15 @@ by the gameplay default `macro-pedestrian-turns`. It scales each signalled movem
 walked crossing as a lane group of turners only, taking the walkers' expected flow as the
 crossing's pedestrians and an opposing queue as cleared when the walk starts. Its micro vehicles
 still yield by `vehicle-yielding-to-walkers`, and meso holds by `meso-walker-holds`. Nothing has been written to traffic-design.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment; the
+read-against line above names an earlier commit than this draft's pin. Question 1 stays answered,
+the turn adjustments in the pack. Questions 2 and 3 stand: no cited node changed since `d51c46fb`,
+the occupancy profile's shape and how long a turner is held stay open, and so does what happens
+behind a held turner in a shared kerb lane; the HCM 2000 lane-group capacity added at `a247216b`
+does not reach them. Where the status above says signalised yielding rates are not addressed, the
+driver-yielding node already held Tel Aviv's rates at signals with concurrent phasing at the pin,
+and those are the only ones it holds. Not yet carried over.
 
 ---
 

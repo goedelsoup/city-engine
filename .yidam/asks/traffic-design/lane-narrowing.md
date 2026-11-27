@@ -1,5 +1,5 @@
 ---
-pin: 0460b91451854d099d7549ec21cf116952eef628
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: what a narrowing a driver feels does to speed, and whether works are one
@@ -11,6 +11,13 @@ revised at `dda71cf9`, `behavior/speed-choice.yml`, `context/active-work-zone.ym
 `design-element/choker.yml`. The engine's pack pin is `ee5badb4`, which predates the revision;
 city-engine at `b5cfdb6f` for the `narrowing-speed-probe` example.
 **Status:** draft, not carried over.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: since
+`0460b914` the corpus revised the road surface, dust storm, footway gradient and walking distance
+nodes and none this draft names, and every figure it quotes stands at the main. Its four questions
+stand. Question 4 may cite the sentence already in `behavior/speed-choice.yml` at the pin, that a
+limit moves speed by a seventh to a third of its cut when only the sign changes. The engine's pack
+is still the one at `ee5badb4`. Not yet carried over.
 
 ---
 
