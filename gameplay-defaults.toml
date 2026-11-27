@@ -1116,12 +1116,12 @@ used_by = "game::BorrowingDefaults::load; game::Ledger::accrue charges the inter
 [[entry]]
 id = "ledger-debt-limit-years"
 not_a_corpus_claim = true
-value = 5
+value = 6
 unit = "yr"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
 gap = "civic-infrastructure's pack holds no limit on what a city may owe, nor does any other corpus the engine binds."
-rationale = "A build is refused if it would leave the city owing more than five budget years of its takings, carried into 2025 dollars, so that the founded city, taking 3,272.2 thousand a year carried, can borrow up to about 16.4 million and so build the ring, carried at 14,172.7 thousand, from an empty ledger, but no second ring before paying the first down. Before the game priced a built street by FDOT's new construction, at civic-infrastructure 9db9476, the ring cost 8,797.7 thousand carried and the limit was three years. A limit scaled to the takings grows as the city does. Running costs are never refused, so a city whose lines spend more than they take can owe past the limit. It is no statutory limit. The value is a gameplay one."
+rationale = "A build is refused if it would leave the city owing more than six budget years of its takings, carried into 2025 dollars, so that the founded city, taking 2,793.2 thousand a year carried, can borrow up to about 16.8 million and so build the ring, carried at 14,172.7 thousand, from an empty ledger, but no second ring before paying the first down. Until city-engine 99df851a it was five years: once flats were taxed on the apartment value a flat (property-tax-base) the takings fell from 3,629.0 thousand and five years, 13,965.8, no longer admitted the ring, and a person chose six. Before the game priced a built street by FDOT's new construction, at civic-infrastructure 9db9476, the ring cost 8,797.7 thousand carried and the limit was three years. A limit scaled to the takings grows as the city does. Running costs are never refused, so a city whose lines spend more than they take can owe past the limit. It is no statutory limit. The value is a gameplay one."
 used_by = "game::BorrowingDefaults::load; game::Ledger::build_refusal, which game::Game::build reads."
 
 [[entry]]
@@ -1779,11 +1779,11 @@ used_by = "binding::game_heat_commutes, through game::HeatDefaults::load, which 
 [[entry]]
 id = "property-tax-base"
 not_a_corpus_claim = true
-value = "Fort Worth single-family average net taxable value for the city, 2025 roll"
+value = "Fort Worth apartment appraised value per flat, 2025 roll over ACS flats"
 corpus = "urban-land-markets"
 gap_kind = "selection"
 gap = "urban-land-markets' pack gives Fort Worth's 2025 roll's average single-family parcel two values a dwelling, its market value and its net taxable value for the city (finding/tad-2025-fort-worth-single-family-value.yml), and from ea7287e a Dallas–Fort Worth apartment's average sale price, 183,000 USD2026 a unit (finding/matthews-2026q1-dfw-apartment-price-and-cap-rate.yml), a metro price over all classes whose scope says it is not Fort Worth's. From adfc721 it gives an apartment's appraised value a square foot of gross floor, 144.32 USD2025 (finding/tad-2025-fort-worth-apartment-floor-value.yml), which the roll carries per square foot and not per flat. From eb5da7a it gives an apartment's appraised value a flat, 160,016 USD2025 at inference (finding/tad-acs-2025-fort-worth-apartment-value-per-flat.yml), the roll's apartment classes over the survey's flats in buildings of five or more, whose scope says Tarrant's part is higher by an amount that is open. The starter city's dwellings are flats, land use 221; which of the house's and the flat's values to tax them on is the selection."
-rationale = "Every dwelling is taxed on the single-family average's net taxable value, which is what the city's rate is levied on once its exemptions are taken off; it is the engine's reading, not a claim that a flat is worth a house. It levies 1,570.54 2024 dollars a dwelling a year at civic-infrastructure's rate of 0.6725 per 100."
+rationale = "Every dwelling is taxed on the apartment value a flat, as the starter city's dwellings are flats and the line is the corpus's own division of the roll by a count of flats, so no area is picked by the engine; for a rented flat appraised value is close to taxable value, with no homestead taken off. Until city-engine 99df851a the single-family average's net taxable value, 233,538 USD2024, stood here; a person chose the flat's value at the run's end. Taxing every dwelling as a flat of the city's average is the engine's reading, not a claim about any flat. It levies 1,076.11 2025 dollars a dwelling a year at civic-infrastructure's rate of 0.6725 per 100."
 used_by = "binding::game_property_tax, through game::PropertyTaxDefaults::load."
 
 [[entry]]

@@ -112,3 +112,7 @@ floor-supply-years and regional-growth). Its output:
 The dwelling's cost is now Fort Worth's 2025 permit valuation for a flat (gameplay default
 levy-dwelling-cost), so the levy takes less a dwelling and homes break even lower. A round grows
 one dwelling on (2, 3) at levies up to 10%, and none at 20%.
+
+Re-read at 23b9022e. The tax is 1678.7 thousand 2025 dollars as founded and 1750.4 after five
+rounds under every levy, and the levy is booked to the 2025 account, now the property tax's; the
+dwellings each round adds and the levy taken do not move.

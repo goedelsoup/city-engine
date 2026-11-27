@@ -1,0 +1,86 @@
+class: design-decision
+label: A flat is taxed on the roll's appraised value of an apartment a flat, and a build may leave the city owing six budget years
+description: |
+  From 23b9022e the game levies civic-infrastructure's ad-valorem rate on each dwelling at
+  urban-land-markets' "Fort Worth apartment appraised value per flat, 2025 roll over ACS flats",
+  160016 USD2025/dwelling, in place of the single-family average's net taxable value, 233538
+  USD2024/dwelling, and [the debt limit](../engine-choice/ledger-debt-limit-years.yml) is 6
+  budget years of the carried takings in place of 5. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the game crate](../../catalog/ce-game.md)
+  at 23b9022e. Both were chosen by a person at the end of the run that measured the line, the
+  limit because the first alone would have refused the ring from an empty ledger. [verified]
+  Source: the phase flat-tax-base, opened at bf6b788a.
+  **Why the flat's line.** The starter city's dwellings are flats, land use 221, and the line is
+  the corpus's own division of the roll's apartment value by a count of flats, so it needs no
+  gross area a flat that the engine would have to pick, and it is an appraisal on the same roll
+  as the single-family line it replaces and as [floor for
+  work's](floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml) lines. [inference] Taxing
+  a flat at a house's value was kept only for want of a value a dwelling for a flat, and the
+  line fills that want. [verified] Source: [the property tax
+  base](../engine-choice/property-tax-base.yml), whose earlier readings say so. The line remains
+  a selection, an inference in the corpus, which holds that the survey's flats outside Tarrant
+  lower it by an amount it leaves open; the engine takes it as a gameplay default and exports
+  no claim that a flat is worth it. [inference]
+  **What it does.** The founded city's 1,560 flats pay 1,076.11 a year each, 1,678.7 thousand
+  2025 dollars where the old base, carried to 2025, levied 2,514.5, 0.6676 of it at 46a043e0
+  by [the apartment tax probe](../../catalog/ce-apartment-tax-probe.md); every tax line is now in 2025 dollars, so the 2025 account takes 2,793.2 thousand with
+  the water charges and floor for work, [the levy being still booked in its value's
+  year](property-tax-levied-in-its-values-year.yml), and the 2024 account is gone. [verified]
+  Source: [the property tax probe](../../catalog/ce-property-tax-probe.md) at 114fb3fb and [the
+  carried-ledger probe](../../catalog/ce-carried-ledger-probe.md) at 23b9022e. The ring built
+  from an empty ledger is paid off in 7.23 budget years at 4% with 2,099.6 thousand of interest,
+  against 5.06 and 1,449.4 at 9c308378, under a limit of 16,759.0 that leaves room for one cross
+  after it; debt service is 110.6% of the levy, 0.7440 per $100, under the Charter's 1.90 cap
+  by 0.92. [verified] Source: [the borrowing probe](../../catalog/ce-borrowing-probe.md) and
+  [the debt service probe](../../catalog/ce-debt-service-probe.md) at 23b9022e. Each flat's
+  taxable value still [follows its block's price](taxable-value-follows-price.yml) from the
+  founded average. [verified] Source: the game crate at 23b9022e. Run from e64508a1 and from
+  23b9022e, 12 of the probes' 204 invocations print anything different, every one a budget or tax
+  probe (the ledger, levy, priced-tax, apartment-tax, borrowing, debt-service, street-revenue,
+  price-index, budget and property-tax probes, and development's budget); no traffic, water or
+  health probe moves, so the switch reaches nothing but the ledger. [verified] Source:
+  crates/game/probes/compare.sh e64508a1 23b9022e.
+  **Alternatives declined.** The single-family line, kept until now, taxes a flat as a house and
+  overstates its tax by half against the roll's apartment value a flat. The floor line a square
+  foot at a gross area the engine picks would add a gameplay default the flat's line does not
+  need; at the floor line the flat's value is 103.0 m² of gross floor. Keeping five years would
+  refuse the ring until the city saved, which is the build-or-wait choice the limit was set to
+  leave open on the starter city, not to close. [inference]
+properties:
+  status: decided
+  decided_at: 23b9022e
+links:
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../engine-choice/property-tax-base.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: ../engine-choice/ledger-debt-limit-years.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: property-tax-levied-in-its-values-year.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-game
+  - target: taxable-value-follows-price.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-game
+  - target: floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml
+    relationship: related-to
+    claim_tag: inference
+    source: ce-game
+  - target: ../corpus-binding/urban-land-markets.yml
+    relationship: related-to
+    claim_tag: verified
+    source: pack-urban-land-markets
+  - target: ../design-decision.ont.yml
+    relationship: instance-of

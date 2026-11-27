@@ -87,3 +87,8 @@ The 2025 account takes the water charges and the new line together, 1114.4 thous
 line reads 260.2 where 261.5, the kerb split having become frontage at 9257b845 between the
 readings. Run with `-- 100 4`, 2099 vehicles cross and the cordon line takes 2099.3 thousand
 1990 dollars, as before.
+
+Re-read at 23b9022e. The property tax line takes 1678.7 in 2025 dollars, naming the
+apartment value a flat's node, and the 2024 price year is gone: by price year 2025 takes 2793.2,
+the water charges, the property tax and the tax on floor for work. Run with `-- 100 4` the
+cordon line is unchanged at 2099.3 thousand 1990 dollars.

@@ -742,16 +742,19 @@ water drafts whose questions had an engine half, the rate lines' design points a
 line's component, have it done and are ready to carry over; the break rates draft has none until
 the corpus names where a new main's rate and a target would go. Nothing in play changed.
 The city levies civic-infrastructure's fiscal 2025 property tax, 0.6725 dollars per 100, on each
-dwelling's net taxable value from urban-land-markets' pack: Tarrant's 2025 roll's average Fort
-Worth single-family parcel, 233,538 dollars at 2024 prices. That is 1,570.54 a dwelling and
-2,450.0 thousand 2024 dollars a year for the city (`--example property-tax-probe`). The rate and
-the value are the packs'; taxing a flat on a single-family house's value is a gameplay default,
-as no bound pack values a flat. That value is the founded city's average dwelling's, and each
+dwelling's value from urban-land-markets' pack: Tarrant's 2025 roll's appraised value of Fort
+Worth's apartments over the survey's count of flats in buildings of five or more, 160,016 dollars
+a flat at 2025 prices. That is 1,076.11 a dwelling and 1,678.7 thousand 2025 dollars a year for
+the city (`--example property-tax-probe`). The rate and the value are the packs'; taxing the
+starter city's flats on it is a gameplay default (`property-tax-base`), chosen by a person in
+place of the single-family parcel's 233,538 net taxable at 2024 prices, which it was before
+`23b9022e`, and the corpus holds that the flats outside Tarrant lower the figure by an amount it
+leaves open. That value is the founded city's average dwelling's, and each
 dwelling's moves from it with its block's price of a dwelling's floor, as urban-land-markets says
 Texas appraises at market value; so the founded city pays the same, and as the city's workers
-grow from outside the levy rises faster than its dwellings, to 3,488.1 thousand after 40 rounds
-against 2,732.7 with one value for every dwelling (`--example priced-tax-probe`). A rate is dollars over dollars, so the levy is in the value's
-2024 dollars and is shown apart from the 2025 water charges, never summed. Floor for work is
+grow from outside the levy rises faster than its dwellings, to 2,390.0 thousand after 40 rounds
+against 1,872.4 with one value for every dwelling (`--example priced-tax-probe`). A rate is dollars over dollars, so the levy is in the value's
+2025 dollars, the water charges' year, and the budget sums the two only as it sums any lines of one year. Floor for work is
 taxed apart, at the same rate on the roll's appraised value a square foot of gross floor from
 urban-land-markets' pack, land and building together: Tarrant's 2025 roll's low-rise office
 line, 115.88 dollars, for a land use of the 700s, and its retail line, 117.20, for one of the
@@ -761,13 +764,13 @@ Which office class, and the roll over the metro's trade prices, are gameplay def
 average square metre with its block's price of floor for work, as a dwelling's does, so the
 starter city's 40,000 m² of offices and 2,500 of shops pay 356.7 thousand 2025 dollars a year,
 a line of its own in the values' year's dollars (`--example property-tax-probe`). The pack's
-apartment line, 144.32 dollars a square foot of gross floor at 2025 prices, is read and applied
-to nothing: a flat would need 154.3 m² of gross floor to be worth today's base carried to 2025,
-and at 1,000 ft² the city's flats would pay 1,514.1 thousand 2025 dollars against 2,514.5
-(`--example apartment-tax-probe`); the gross area of a Fort Worth flat is open in the corpus.
+apartment line a square foot of gross floor, 144.32 dollars at 2025 prices, is read and applied
+to nothing: at it today's base is 103.0 m² of gross floor a flat, and at 1,000 ft² the city's
+flats would pay 1,514.1 thousand 2025 dollars against 1,678.7 (`--example apartment-tax-probe`);
+the gross area of a Fort Worth flat is open in the corpus.
 The game gathers these into a budget of six lines (`--example budget-probe`): over 100 years
 it spends 261.5 thousand 2002 dollars a year on streets and 146.5 thousand 2023 dollars on
-mains, and takes in 757.7 thousand 2025 dollars in water charges and 2,450.0 thousand 2024
+mains, and takes in 757.7 thousand 2025 dollars in water charges and 1,678.7 thousand 2025
 dollars in property tax. It totals spending and takings only within a price year, so no year
 holds both sides and the city's balance is not one number; the averages move with the span,
 the streets' to 235.0 thousand and the mains' to 118.7 thousand over 60 years. The fifth line
@@ -776,23 +779,24 @@ the office blocks charges the 2,099 vehicles crossing in a day, on 250 days a ye
 from a travel-demand node its pack leaves out, at `[inference]`, over Stockholm's some 225,
 which rest on a question its node holds open, and takes 2,099.3 thousand 1990 dollars, alone in its price year
 (`--example budget-probe -- 100 4`). The sixth is the tax on floor for work, 356.7 thousand 2025
-dollars, which shares its year with the water charges and no other line.
+dollars, which shares its year with the water charges and the property tax, so 2025 takes
+2,793.2 thousand.
 The game keeps a ledger of this money as it plays: an account for each price year, opened at
 nothing, to which each line books a year's dollars over a game day, a gameplay default, and to
 which a street built is charged at its build cost in 2021 dollars as its works start.
 Demolishing gives nothing back, and no account is summed with another. A cross through a block
 is charged 1,278.1 thousand and the ring 11,928.8 thousand; the ring lowers the street improvements
 a year from 261.5 to 182.9 thousand 2002 dollars, as it takes wear off the grid, while a cross
-through the mixed block lowers the property tax from 2,450.0 to 2,410.7 thousand 2024 dollars,
+through the mixed block lowers the property tax from 1,678.7 to 1,651.8 thousand 2025 dollars,
 the dwellings its strip takes not made up by its price (`--example ledger-probe`).
 The player can levy building homes, a share of construction cost the pro forma pays as it pays
 the fees, so new floor for living breaks even higher: at 1.1406 times the mean with no levy and
 1.3443 with a levy of 0.2. A dwelling is taken to cost Fort Worth's 2025 permit valuation for a
 dwelling in buildings of five or more units, 166,349 2025 dollars, a gameplay default
 (`levy-dwelling-cost`), and each round of development enters the levy on the dwellings it adds in
-the ledger's 2024 account, the property tax's. Over five rounds a levy of up to 0.1 adds a
+the ledger's 2025 account, the property tax's. Over five rounds a levy of up to 0.1 adds a
 dwelling a round as no levy does, a levy of 0.1 taking 83.2 thousand, and a levy of 0.2 adds none;
-yet the property tax a year after them is 2,554.6 thousand under every levy, as the regional
+yet the property tax a year after them is 1,750.4 thousand under every levy, as the regional
 growth, not the dwellings, raises it (`--example levy-probe`). Floor for work is not levied, as no pack prices it.
 civic-infrastructure answered the engine's question
 ([.yidam/asks](.yidam/asks/civic-infrastructure/price-index.md)) by holding
@@ -804,10 +808,10 @@ that one balance beside the six, with CPI-U's note that its 2025 rests on eleven
 a second-best for costs, the game's reckoning and not the corpus's: civic-infrastructure holds
 that CPI-U prices what urban households buy, not what a utility or a city buys, and names a
 construction series for each cost, FHWA's own re-estimate for streets and ENR's index for mains.
-Neither reaches the takings' 2024 and 2025; at `9db9476` the pack adds FHWA's NHCCI, quarterly
+Neither reaches the takings' 2025; at `9db9476` the pack adds FHWA's NHCCI, quarterly
 from 2003 to mid-2025, which reaches neither 2002 nor a whole 2025. Carried, the founded city spends 620.4 thousand 2025
-dollars a year and takes 3,629.0 thousand; the ring's 11,928.8 thousand 2021 dollars is 14,172.7
-thousand, and with it built the carried balance is first not below zero after 5 budget years.
+dollars a year and takes 2,793.2 thousand; the ring's 11,928.8 thousand 2021 dollars is 14,172.7
+thousand, and with it built the carried balance is first not below zero after 7 budget years.
 From 2021 to 2022 ENR's index carries the ring's charge 0.7% lower than CPI-U does, so over the
 one year both print from the build's own year the two series nearly agree (`--example
 carried-ledger-probe`).
@@ -819,17 +823,18 @@ reads it; the ledger still carries by CPI-U. Read so, the three series part wide
 cost: from 2021 to 2022 ENR's index carries the ring's charge 0.7% below CPI-U and the NHCCI 17.0%
 above, 15,069.1 thousand against 12,883.4; into 2025, which the NHCCI prints as two quarters, the
 NHCCI carries it 30.2% above CPI-U, 18,449.9 thousand against the 14,172.7 the game owes. Over the
-2023 main costs the two agree, and the NHCCI carries the 2024 property tax 4.1% lower. The 2002
+2023 main costs the two agree, and every taking is in 2025 dollars, which neither carries. The 2002
 street lines no construction series reaches: ENR's ends at 2022, where it stands 22.3% above CPI-U
 from 2002, and the NHCCI starts after (`--example price-index-probe`).
 The city borrows what that carried balance falls short of nothing, paying 4% a budget year on
-it, booked to the 2025 account, and a build is refused that would leave it owing more than five
-budget years of its carried takings; both are gameplay defaults, as no corpus holds a city's
+it, booked to the 2025 account, and a build is refused that would leave it owing more than six
+budget years of its carried takings, five before `23b9022e`, raised by a person once taxing flats
+on their own value left five years short of the ring; both are gameplay defaults, as no corpus holds a city's
 borrowing rate or debt limit, and running costs are never refused. The founded city may owe up to
-18,144.8 thousand, so the ring can be built at once, leaving it owing 14,172.7 with room for two
-crosses more; read with the ring's works run open, at 4% it owes nothing after 5.06 budget years
-and pays 1,449.4 thousand in interest, against 4.59 years at no interest. Under a limit of one
-budget year's takings it would have to save 3.51 budget years before the ring is allowed
+16,759.0 thousand, so the ring can be built at once, leaving it owing 14,172.7 with room for one
+cross more; read with the ring's works run open, at 4% it owes nothing after 7.23 budget years
+and pays 2,099.6 thousand in interest, against 6.30 years at no interest. Under a limit of one
+budget year's takings it would have to save 5.24 budget years before the ring is allowed
 (`--example borrowing-probe`).
 The ledger splits what it pays on that debt into interest and principal at each budget-year close,
 and the budget readout gives the latest closed year's debt service as a share of the property tax
@@ -839,19 +844,20 @@ service, with the City Charter's $1.90 cap on the whole, both gameplay defaults 
 refuses the day the pack carries the split, as lines or as design points of the rate line, and
 both comparators the game plays nothing by. The
 city levies the whole rate and repays with its whole surplus, so with the ring built and open its
-debt service is 107.5% of the levy a year, 0.7232 per $100 against Fort Worth's 0.1475, and
-spending and service together would take 0.85 per $100 under the cap; at Fort Worth's share of the
-levy the ring would take 58.7 budget years to pay down at 4% (`--example debt-service-probe`).
+debt service is 110.6% of the levy a year, 0.7440 per $100 against Fort Worth's 0.1475, and
+spending and service together would take 0.92 per $100 under the cap; at Fort Worth's share of the
+levy, 446.5 thousand a year, the ring would never be paid down at 4%, the interest on it alone
+being more, and would take 31.7 budget years at no interest (`--example debt-service-probe`).
 The same pack's rate node holds the 7.25-cent pay-as-you-go portion of the rate that Fort Worth
 dedicates to street maintenance and other capital needs, and its own ceiling of about $10,000 a
 lane-mile a year if all of it went to streets; both are read around the pack as gameplay defaults
 the binding refuses the day the pack carries the portion, as a line or as a design point of the
 rate line, and the budget readout sets the street
-improvements line beside them: as founded the streets take 16.2% of the levy, 0.1090 per $100 of
+improvements line beside them: as founded the streets take 22.9% of the levy, 0.1538 per $100 of
 the taxable base against the portion's 0.0725, and 22.5 thousand a lane-mile against the ceiling's
-10.0; with the ring open, 11.4%, 0.0769 and 11.1 thousand over 29.5 lane-miles, the ring drawing
-load off the grid's arterials, and the portion would raise 309.6 thousand a year on the city's
-base against the 328.3 the streets then spend, with the ring's 14,172.7 of capital 45.8 years of
+10.0; with the ring open, 16.1%, 0.1085 and 11.1 thousand over 29.5 lane-miles, the ring drawing
+load off the grid's arterials, and the portion would raise 219.5 thousand a year on the city's
+base against the 328.3 the streets then spend, with the ring's 14,172.7 of capital 64.6 years of
 its take. Comparators, played by nothing (`--example street-revenue-probe`). That probe also reads
 the budget with the ring's works started and not yet open, when each street they meet keeps one
 through lane fewer each way and the ring is not laid; the borrowing and debt service figures above
@@ -1973,7 +1979,8 @@ square foot of floor and NAHB's 2024 construction cost of about $162 a square fo
 commercial floor's value open. Nothing leaves its pack until the schema has a value slot, which
 it carries from `7e4cbb59`. At the pin `22ff2f8` the pack exports those values, with the
 parcel's $233,538 net taxable for the city, and NAHB's figure as a cost; the game levies the
-property tax on the net taxable value.
+property tax on the net taxable value until `23b9022e`, and from it on the roll's appraised
+value of an apartment a flat, which the pack carries from `eb5da7a`.
 A seventh, to urban-land-markets, drafted on 2026-11-06, asks why that price, $146.94 a square
 foot, falls below NAHB's construction cost of about $162, about 0.91, if the price holds the
 builder's margin and the cost leaves it out. It is answered at the pin `20294f3`: the two
@@ -2066,7 +2073,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**360 nodes** · 20 open · 343 sources · claims 2834v / 1166i / 40o · edges 866v / 23i / 0o · genesis 2026-10-18
+**361 nodes** · 20 open · 343 sources · claims 2850v / 1172i / 40o · edges 876v / 24i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -67,3 +67,7 @@ rises 8.0% and ENR's index 7.2%; into 2025, which the NHCCI prints as two quarte
 carries it 30.2% higher than the 14,172.7 thousand the game owes. Over the 2023 main costs the
 two agree to the tenth, and the NHCCI's 2025 is below its 2024, so it carries the 2024 property
 tax 4.1% lower. The 2002 street lines are reached by no construction series.
+
+Re-read at 23b9022e. Every taking is in 2025 dollars, so the 2024 row is gone and no series
+carries the property tax: 2025 takes 2793.2 by every series. The ring's and the mains' figures
+do not move.

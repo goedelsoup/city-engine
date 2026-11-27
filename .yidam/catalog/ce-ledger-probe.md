@@ -198,3 +198,8 @@ The new line opens at 356.7 on every map but the cross through the mixed block, 
 the cross takes lowers it to 351.0 as it lowers the dwellings' tax, and the ring's at 356.8; a
 round of development raises it to 359.7, the workers from outside raising every block's price.
 The 2025 balances carry it with the water charges.
+
+Re-read at 23b9022e. The property tax is booked in 2025 dollars, 1678.7 as founded and
+1692.8 after a round of development, 1651.8 with the cross through the mixed block and 1679.1
+with the ring; the balances have no 2024 account, and 2025 takes +2810.7 after a budget year as
+founded. The other lines do not move.

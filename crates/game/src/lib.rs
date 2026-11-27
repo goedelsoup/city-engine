@@ -6595,14 +6595,15 @@ mod tests {
         let lines = g.budget(&budget, 100.0).unwrap();
         g.open_ledger(Ledger::new(lines.clone(), &b, &d));
         let opened: Vec<u16> = g.ledger().unwrap().accounts().iter().map(|a| a.0).collect();
-        assert_eq!(opened, [1990, 2002, 2021, 2023, 2024, 2025]);
+        assert_eq!(opened, [1990, 2002, 2021, 2023, 2025]);
         g.set_speed(LENS_MAX_SPEED);
         run(&mut g, 60.0);
         let l = g.ledger().unwrap();
         let years = 60.0 / 86400.0;
         assert!((l.years() - years).abs() < 1e-12);
-        let tax = l.accounts().iter().find(|a| a.0 == 2024).unwrap().1;
-        assert!((tax / (lines[3].a_year * years) - 1.0).abs() < 1e-9, "{tax}");
+        // The property tax is booked in 2025 with the water charges and the tax on floor for work.
+        let tax = l.accounts().iter().find(|a| a.0 == 2025).unwrap().1;
+        assert!((tax / ((lines[2].a_year + lines[3].a_year + lines[5].a_year) * years) - 1.0).abs() < 1e-9, "{tax}");
         let streets = l.accounts().iter().find(|a| a.0 == 2002).unwrap().1;
         assert!((streets / (-lines[0].a_year * years) - 1.0).abs() < 1e-9, "{streets}");
         let cross: Vec<Segment> = [([4, 5], [4, 6]), ([4, 6], [4, 7]), ([3, 6], [4, 6]), ([4, 6], [5, 6])]
@@ -8179,13 +8180,13 @@ mod tests {
         let g = Game::load(&root).expect("starter city");
         let t = PropertyTaxDefaults::load(&root).expect("property tax");
         assert!((t.rate - 0.006725).abs() < 1e-12);
-        assert_eq!((t.value, t.year), (233538.0, 2024));
-        assert!((t.dwelling_year() - 1570.543).abs() < 1e-3);
+        assert_eq!((t.value, t.year), (160016.0, 2025));
+        assert!((t.dwelling_year() - 1076.108).abs() < 1e-3);
         // As founded, every dwelling is taxed on the taxable value.
         let d = DevelopmentDefaults::load(&root).unwrap();
         let values = d.values(g.city()).unwrap();
         let dwellings: f64 = g.city().demand.blocks.iter().filter_map(|b| b.dwellings).sum();
-        assert!((g.property_tax(&t, &values, &d.founded) - dwellings * 0.006725 * 233538.0).abs() < 1e-6);
+        assert!((g.property_tax(&t, &values, &d.founded) - dwellings * 0.006725 * 160016.0).abs() < 1e-6);
     }
 
     #[test]
@@ -8318,7 +8319,7 @@ mod tests {
         let b = StreetBuildingDefaults::load(&root).unwrap();
         let d = LedgerDefaults::load(&root).unwrap();
         let borrowing = BorrowingDefaults::load(&root).expect("borrowing");
-        assert_eq!((borrowing.rate, borrowing.limit, borrowing.carry.to), (0.04, 5.0, 2025));
+        assert_eq!((borrowing.rate, borrowing.limit, borrowing.carry.to), (0.04, 6.0, 2025));
         let open = |limit: f64| {
             let mut g = game();
             let mut l = Ledger::new(g.budget(&budget, 100.0).unwrap(), &b, &d);
@@ -8326,10 +8327,10 @@ mod tests {
             g.open_ledger(l);
             g
         };
-        let mut g = open(5.0);
+        let mut g = open(6.0);
         let l = g.ledger().unwrap();
         let takes = carried(l.lines(), &borrowing.carry).unwrap().1;
-        assert_eq!((l.owed(), l.debt_limit()), (Some(0.0), Some(5.0 * takes)));
+        assert_eq!((l.owed(), l.debt_limit()), (Some(0.0), Some(6.0 * takes)));
         let ring = g.city().ring();
         g.build(&ring, &StreetBuildingDefaults { construction: 0.0, ..b }).expect("the ring is within the limit");
         let l = g.ledger().unwrap();
@@ -8503,7 +8504,7 @@ mod tests {
         let b = BudgetDefaults::load(&root).expect("budget");
         let lines = g.budget(&b, 100.0).unwrap();
         let years: Vec<u16> = lines.iter().map(|l| l.year).collect();
-        assert_eq!(years, [2002, 2023, 2025, 2024, 1990, 2025]);
+        assert_eq!(years, [2002, 2023, 2025, 2025, 1990, 2025]);
         assert_eq!(lines[4].a_year, 0.0, "no cordon is charged as the game loads");
         assert!((lines[2].a_year - g.water_charges(&b.charges)).abs() < 1e-9);
         let values = b.development.values(g.city()).unwrap();
@@ -8512,11 +8513,10 @@ mod tests {
         let mains: f64 = g.main_replacement_costs(&b.water, &b.renewal, 100.0).iter().flatten().map(|&(_, d)| d).sum();
         assert!((lines[1].a_year - mains / 100.0).abs() < 1e-9);
         let totals = by_price_year(&lines);
-        assert_eq!(totals.iter().map(|t| t.0).collect::<Vec<_>>(), [1990, 2002, 2023, 2024, 2025]);
-        assert_eq!((totals[3].1, totals[3].2), (0.0, lines[3].a_year));
+        assert_eq!(totals.iter().map(|t| t.0).collect::<Vec<_>>(), [1990, 2002, 2023, 2025]);
         assert!(
-            (totals[4].2 - lines[2].a_year - lines[5].a_year).abs() < 1e-9,
-            "2025 takes the water charges and the tax on floor for work"
+            (totals[3].2 - lines[2].a_year - lines[3].a_year - lines[5].a_year).abs() < 1e-9,
+            "2025 takes the water charges, the property tax and the tax on floor for work"
         );
         let mut same = lines.clone();
         same[1].year = 2002;

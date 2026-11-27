@@ -1,5 +1,5 @@
 class: design-decision
-label: The city's property tax is levied in its value's year and never summed with the water charges
+label: The city's property tax is levied in its value's year and summed with another line only in that year's dollars
 description: |
   The game levies civic-infrastructure's fiscal 2025 ad-valorem rate on each dwelling's taxable
   value from urban-land-markets' pack, and property-tax-probe prints the levy, 2450.0 thousand
@@ -19,6 +19,15 @@ description: |
   rate is one (see [the decision to tax floor for
   work](floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml)). [verified] Source: the
   game crate at a13a163d.
+  From 23b9022e [a flat is taxed on the roll's value a
+  flat](a-flat-is-taxed-on-the-rolls-value-a-flat.yml), in 2025 dollars, so the dwellings' levy,
+  floor for work and the water charges are all booked to the 2025 account and summed there,
+  2,793.2 thousand a year, and the probe prints the water charges apart from the tax as the
+  budget's lines are. [verified] Source: [the property tax
+  probe](../../catalog/ce-property-tax-probe.md) at 114fb3fb and [the carried-ledger
+  probe](../../catalog/ce-carried-ledger-probe.md) at 23b9022e. The rule is unchanged: the levy
+  is in its value's year, and lines are summed only within a year's dollars; it is the years
+  that now agree. [inference]
 properties:
   status: decided
   decided_at: 2d12652a
@@ -36,6 +45,10 @@ links:
     claim_tag: inference
     source: ce-property-tax-probe
   - target: floor-for-work-taxed-on-the-rolls-value-a-square-metre.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-game
+  - target: a-flat-is-taxed-on-the-rolls-value-a-flat.yml
     relationship: related-to
     claim_tag: verified
     source: ce-game

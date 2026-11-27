@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Property tax base: the Fort Worth single-family average net taxable value"
+label: "Property tax base: the Fort Worth apartment appraised value a flat, from 23b9022e"
 description: |
   A gameplay default, not a corpus claim: every dwelling is taxed on urban-land-markets' line
   "Fort Worth single-family average net taxable value for the city, 2025 roll", 233538 in
@@ -64,6 +64,21 @@ description: |
   floor, 1,109 ft², short of the node's own 1,179 ft²; the two divide different totals, the
   roll's value and its gross area, by the same count, so a flat's value over its area is about
   135.7 a square foot, below the floor line's 144.32. [inference]
+  **Applied from 23b9022e.** A person chose the flat's line, and from 23b9022e every dwelling
+  is taxed on "Fort Worth apartment appraised value per flat, 2025 roll over ACS flats", 160016
+  in USD2025/dwelling, its gap a selection that names the single-family line it replaced; until
+  that commit the value was the single-family average's net taxable value, 233538 in 2024
+  dollars. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  23b9022e. The founded city's 1,560 flats pay 1,076.11 a year each, 1,678.7 thousand 2025
+  dollars, and every tax line is now in 2025 dollars, so the 2025 account takes 2,793.2 thousand
+  a year with the water charges and the work-floor tax, and the 2024 account is gone; the ring
+  built from an empty ledger is first paid down after 7 budget years in place of 5. [verified]
+  Source: [the property tax probe](../../catalog/ce-property-tax-probe.md) at 114fb3fb and [the
+  carried-ledger probe](../../catalog/ce-carried-ledger-probe.md) at 23b9022e. Under the
+  five-year limit the lower takings would have refused the ring, so the same person raised
+  [the debt limit](ledger-debt-limit-years.yml) to six. [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 23b9022e. The reasons are recorded as [the decision that a
+  flat is taxed on the roll's value a flat](../design-decision/a-flat-is-taxed-on-the-rolls-value-a-flat.yml).
 properties:
   choice_kind: gameplay-default
   key: property-tax-base
@@ -86,5 +101,9 @@ links:
     relationship: related-to
   - target: property-tax-rate-split.yml
     relationship: related-to
+  - target: ledger-debt-limit-years.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-game
   - target: ../engine-choice.ont.yml
     relationship: instance-of

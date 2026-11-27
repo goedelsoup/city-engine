@@ -1140,3 +1140,11 @@ prose; the simulator's T × 1.1, a × 0.8 and 10 m city length from the same; th
 4.42 s combination and 2.19 s car saturation headways, the 19.8 m length and the 0.57 m/s² from a
 stop, at inference, from the tractor-semitrailer node. Each names its node, a verbatim span and
 its tier; check-spans holds 55 unexported spans.
+
+Re-read at 23b9022e. property-tax-base names urban-land-markets' line "Fort Worth apartment
+appraised value per flat, 2025 roll over ACS flats", 160016 USD2025/dwelling, in place of the
+single-family average's net taxable value, 233538 USD2024, a person's choice at the end of the
+phase flat-value-per-dwelling; the gap stays a selection. ledger-debt-limit-years rises from 5 to
+6 budget years, so the founded city's 2793.2 thousand carried takings still admit the ring's
+14172.7 from an empty ledger, which five years, 13965.8, no longer did. Each rationale keeps
+what stood before and says who chose.

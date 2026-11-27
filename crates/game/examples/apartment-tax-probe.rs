@@ -1,22 +1,21 @@
 //! What the property tax would levy on a flat were it taxed on urban-land-markets' apartment
 //! appraised value a square foot of gross floor, at candidate gross areas a flat, beside what it
-//! levies today on the single-family net taxable value (`property-tax-base`). The engine applies
-//! none of this: the corpus holds a Fort Worth flat's gross area open, and the probe measures
-//! what each candidate would mean for the founded city before anyone chooses one. The apartment
-//! line is in 2025 dollars and the single-family line in 2024's, so the single-family figures
-//! are shown in their own year and, apart, carried to 2025 by the ledger's price index; neither
-//! is summed with the other. From urban-land-markets' eb5da7a the pack also carries an
-//! apartment's appraised value a flat, the roll over the survey's count of flats, which the probe
-//! measures the same way, beside the gross area it implies at the floor line.
+//! levies on the base `property-tax-base` names. From city-engine 23b9022e that base is the
+//! pack's apartment appraised value a flat (the roll over the survey's count of flats); until
+//! then it was the single-family average's net taxable value, in 2024 dollars. The floor line
+//! the engine applies nowhere: the corpus holds a Fort Worth flat's gross area open, and the
+//! probe says what each candidate area would mean beside the base, and what area the base
+//! implies at the floor line. When the base is in another year than the floor line it is carried
+//! to the ledger's year by its price index and the two are never summed in different years.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example apartment-tax-probe -- [gross m² a flat ...]
 
 use game::{Game, PriceCarry, PropertyTaxDefaults};
 
-/// The pack's line the probe measures; the game applies no apartment value.
+/// The pack's floor line the probe measures; the game applies it nowhere.
 const APARTMENT_LINE: &str = "Fort Worth apartment appraised value per square foot of gross floor, 2025 roll";
-/// The pack's line a flat, from eb5da7a; the game applies it nowhere either.
+/// The pack's line a flat, from eb5da7a; `property-tax-base` names it from city-engine 23b9022e.
 const FLAT_LINE: &str = "Fort Worth apartment appraised value per flat, 2025 roll over ACS flats";
 /// Gross areas a flat to price, m²: round figures, and the sibling node's 1,000 and 1,270 ft².
 const DEFAULT_AREAS: [f64; 7] = [60.0, 80.0, 92.903, 100.0, 117.987, 120.0, 150.0];
@@ -36,14 +35,14 @@ fn main() -> Result<(), String> {
     let base_carried = carry.carry(t.value, t.year).ok_or_else(|| format!("the price index prints no {} or {}", t.year, carry.to))?;
     let tax_carried = t.rate * base_carried;
 
-    println!("the engine applies none of this; it measures the pack's apartment line against the base the game taxes a flat on");
+    println!("the engine applies the floor line nowhere; it measures it against the base the game taxes a flat on");
     println!(
         "apartment appraised value: {:.2} {year} dollars a square foot of gross floor, {a_square_metre:.2} a square metre ({node})",
         a_square_metre / SQUARE_FEET_A_SQUARE_METRE
     );
     println!("rate {:.4} per 100 ({})", t.rate * 100.0, t.nodes[0]);
     println!(
-        "today's base, the single-family net taxable value: {:.0} {} dollars a flat, tax {:.2} a year; {dwellings:.0} dwellings, {:.1} thousand {} dollars a year ({})",
+        "today's base, the value property-tax-base names: {:.0} {} dollars a flat, tax {:.2} a year; {dwellings:.0} dwellings, {:.1} thousand {} dollars a year ({})",
         t.value,
         t.year,
         t.dwelling_year(),
