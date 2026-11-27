@@ -1,5 +1,5 @@
 ---
-pin: f4f05c166a0634ce2c498c65bf36d394911637d1
+pin: 4f2110f6a2daf2136361dc4bc3e64e71c5b79eda
 status: open
 ---
 # Prompt for land-use-activity: what the engine still runs on its own defaults
@@ -10,6 +10,13 @@ city-engine never writes to a corpus.
 main at `42eb3f5` settled.
 **Status:** this prompt gathers what is still open, refreshed at city-engine `6594e2ce`.
 Answered items are dropped; the earlier prompts hold their history.
+
+**Re-read** at land-use-activity `4f2110f`, its main, in city-engine's asks-refresh Assessment:
+since `f4f05c16` the corpus has changed by a regen of its README and no node, so all four items
+stand; the four-way share is still not exported, block size is named only inside a quotation, and
+Clifton's unit is still vehicles per 1000 sq. ft. area. The engine's pack records `3a58d62` as its
+corpus commit, a commit on a branch off the corpus's main whose pack equals the main's in every line
+but that one.
 
 ---
 
