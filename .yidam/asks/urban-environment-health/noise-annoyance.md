@@ -1,5 +1,5 @@
 ---
-pin: f3704525b2684c6695c83866812aab35d016a16f
+pin: b2725ff506d6328122a55a470d2a65c29355595c
 status: open
 ---
 # Prompt for urban-environment-health: a place in the pack for Guski 2017's annoyance curve
@@ -14,6 +14,10 @@ ratio around the pack as the gameplay defaults `road-noise-annoyance-curve`,
 on `dose-response/guski-2017-road-noise-annoyance.yml`, each with its verbatim span at
 `[verified]`; its binding refuses them the day the pack exports an effect measuring
 `health-outcome/high-noise-annoyance.yml`.
+
+**Re-read** at urban-environment-health `b2725ff`, its main, in city-engine's asks-refresh
+Assessment: since `f3704525` the corpus has no node or capability change, and its pack is the one
+the engine pins, so every question stands. Not yet carried over.
 
 ---
 
