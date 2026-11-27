@@ -41,7 +41,7 @@ From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart
 
 ## `packs/traffic-design.json`
 
-Corpus `traffic-design` at `0bd97e7bbd96`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 32 outcomes pass.**
+Corpus `traffic-design` at `ee5badb4f2cb`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 32 outcomes pass.**
 
 Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at a signal by Gazis–Herman–Maradudin's x_c on set `nchrp-731-first-to-stop` (δ 1 s, a 3.07 m/s²) (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-set`, not corpus claims; the values are the pack's).
 
