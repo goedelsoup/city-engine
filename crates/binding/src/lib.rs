@@ -2355,13 +2355,19 @@ pub fn game_street_revenue(civic: &Pack, defaults: &ChoicesFile) -> Result<Stree
 /// The value a dwelling, in dollars of its year, of the line of urban-land-markets' pack whose
 /// label gameplay default `id` names, which must be per dwelling, with that year and its node.
 fn dwelling_value(land: &Pack, defaults: &ChoicesFile, id: &str) -> Result<(f64, u16, String), String> {
-    let label = choice_str(defaults, id)?;
+    dwelling_value_line(land, choice_str(defaults, id)?, id)
+}
+
+/// The pack's value labelled `label`, required to be per dwelling, in dollars of its year with
+/// that year and its node; `named_by` says who asked for it in the error. Reads no gameplay
+/// default, so a probe may measure a line the game does not apply.
+pub fn dwelling_value_line(land: &Pack, label: &str, named_by: &str) -> Result<(f64, u16, String), String> {
     let value = land.values.iter().find(|v| v.label == label).ok_or_else(|| {
         let labels: Vec<&str> = land.values.iter().map(|v| v.label.as_str()).collect();
-        format!("{id} {label:?} is none of the pack's values: {labels:?}")
+        format!("{named_by} {label:?} is none of the pack's values: {labels:?}")
     })?;
     if value.unit.per != Per::Dwelling {
-        return Err(format!("{id} names {}, in {}; the game reads a value per dwelling", value.node, value.unit));
+        return Err(format!("{named_by} names {}, in {}; the game reads a value per dwelling", value.node, value.unit));
     }
     let v = value.value.ok_or_else(|| format!("{} has no single value", value.node))?;
     Ok((value.unit.to_si(v), value.unit.year, value.node.clone()))

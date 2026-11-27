@@ -46,8 +46,8 @@ rev = "f3704525b2684c6695c83866812aab35d016a16f"
 [[package]]
 name = "urban-land-markets"
 url = "../urban-land-markets"
-sha256 = "6ff2da1dba5f9e8ecc5c2ff84888c0ff84e05de2c042eddc19994452e10eba0a"
-commit = "adfc721cc76a2eb4b85566d856f6a56468095822"
+sha256 = "24245a517231b382244f4cad9c380efe37e6a62fac37078bed4ed3f9cbdf02c2"
+commit = "eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047"
 genesis = "2026-10-18"
-nodes = 254
-rev = "adfc721cc76a2eb4b85566d856f6a56468095822"
+nodes = 256
+rev = "eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047"

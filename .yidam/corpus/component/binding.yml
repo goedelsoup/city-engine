@@ -81,7 +81,11 @@ description: |
   floor_value_line, public and taking a label rather than a gameplay default's id, so [the
   apartment tax probe](../../catalog/ce-apartment-tax-probe.md) can read the pack's apartment
   line, which the game applies to nothing; the game's two readings are unchanged. [verified]
-  Source: [the binding crate](../../catalog/ce-binding.md) at ab90a5b2.
+  Source: [the binding crate](../../catalog/ce-binding.md) at ab90a5b2. From 46a043e0 the
+  property tax base's reader is dwelling_value_line, public in the same way and requiring a
+  line priced a dwelling, so the probe can read the pack's apartment value a flat, which the
+  game applies to nothing; game_property_tax reads what it read before. [verified] Source:
+  [the binding crate](../../catalog/ce-binding.md) at 46a043e0.
   From cb44e0e6 game_traveller reads the estimation sample's income, vehicles a worker and
   drive-alone cost a mile and a trip from the pack whenever its set carries them, in 1000
   USD1990, veh/worker, cents1990/mi and cents1990/trip alone, refusing the gameplay defaults

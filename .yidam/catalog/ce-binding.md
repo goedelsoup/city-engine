@@ -544,6 +544,12 @@ required to be priced a square foot, as dollars a square metre with its year and
 no gameplay default, so the apartment tax probe can measure the pack's apartment line, which
 the game applies to nothing.
 
+At 46a043e0 dwelling_value, the property tax base's lookup, is the gameplay default's label
+through dwelling_value_line, public, which takes the label and the name to report in an error:
+the named line of the pack, required to be priced a dwelling, with its value, year and node. It
+reads no gameplay default, so the apartment tax probe can measure the pack's apartment value a
+flat, which the game applies to nothing.
+
 At 8837c9d4 game_design_measures also reads the corpus's elasticities to the share of
 intersections that are four-way around the pack, through four_way_effect: the gameplay defaults
 four-way-vmt-elasticity-ewing-cervero-2010 and four-way-vmt-elasticity-stevens-2017 on the

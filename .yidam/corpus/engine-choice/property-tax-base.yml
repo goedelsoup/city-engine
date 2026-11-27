@@ -45,6 +45,25 @@ description: |
   [urban-land-markets-outstanding](../../../.yidam/asks/urban-land-markets/outstanding.md)
   at 773f4008 asks the corpus for the area or a value a unit, with these figures. [verified]
   Source: the draft at 773f4008.
+  **The pack's value a flat, measured and not applied.** From the re-pin at 9cfb2c45 the pack
+  carries "Fort Worth apartment appraised value per flat, 2025 roll over ACS flats", 160016
+  USD2025/dwelling at inference, and at 46a043e0 the apartment tax probe reads it: a flat pays
+  1,076.11 a year at it, 0.6676 of this choice's tax carried to 2025, and the founded city's
+  1,560 flats 1,678.7 thousand 2025 dollars a year against 2,514.5 carried. [verified] Source:
+  [the apartment tax probe](../../catalog/ce-apartment-tax-probe.md) at 46a043e0. With the
+  choice's value set to that line in a working tree and never committed, the carried-ledger
+  probe's takes fall from 3,629.0 to 2,793.2 thousand a year, the net carried from +3,008.6 to
+  +2,172.8, 27.8% less, and the ring's carried balance is first not below zero after 7 budget
+  years in place of 5; every tax is then booked in 2025 dollars. [verified] Source: the
+  carried-ledger probe at 46a043e0 with the one label changed. The line is the corpus's own
+  division of the roll by a count of flats, so switching to it would need no area the engine
+  picks, and the gap the choice was kept for, a value a dwelling for a flat, is filled. It stays
+  a selection either way, a person's choice between a house's value and a flat's, and the
+  corpus holds that the city's flats outside Tarrant lower the figure by an amount it leaves
+  open. [inference] At the floor line's 1,553.45 a square metre the value is 103.0 m² of gross
+  floor, 1,109 ft², short of the node's own 1,179 ft²; the two divide different totals, the
+  roll's value and its gross area, by the same count, so a flat's value over its area is about
+  135.7 a square foot, below the floor line's 144.32. [inference]
 properties:
   choice_kind: gameplay-default
   key: property-tax-base
