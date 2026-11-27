@@ -1,6 +1,7 @@
 ---
-pin: adfab44c79a2bcbc817d25b766ea869a366feff0
-status: open
+pin: ccd4949f15f5840f70f3bcb7ccdfb96b516a87f4
+status: answered
+answered_at: ccd4949f15f5840f70f3bcb7ccdfb96b516a87f4
 ---
 # Prompt for urban-land-markets: exporting the residual land value pro forma
 
@@ -23,6 +24,17 @@ order; any other cost profile is open (4). How fast a block adds floor when its 
 positive is open, beside Ahlfeldt and McMillen's height elasticities (5). Existing-use value
 stays open. From city-engine `469de33c` the engine picks profit and fees within the bands and
 weighs no premium. Nothing has been written to urban-land-markets.
+
+**Answered**, read at urban-land-markets `ccd4949`, its main, in city-engine's asks-refresh
+Assessment; every answer is in the pack the engine pins at `eb5da7a`. The GLA's 20% profit beside
+the 15 to 20% band; value over cost 1.34 at inference, from NAHB's 2024 breakdown; fees 12% at
+verified, the landowner's premium widened to 10 to 25% and existing-use value 0.88 to 0.96, both at
+inference; cost timing 0.38 to 0.40 of the period for houses, open for apartment buildings; and the
+floor supply elasticity 0.42, sd 0.16, its move from tract to block held as inference. The status
+above, a 10 to 20% premium, costs spread evenly to the midpoint and existing-use value open, is
+superseded, and so are the engine evidence's finance at 6% against the corpus's 7.01 to 8.09% a year
+and its two-year build against 7.5 to 21.7 months. What stays open is carried by
+[outstanding](outstanding.md) items 1, 2 and 4.
 
 ---
 

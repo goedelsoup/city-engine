@@ -1,6 +1,7 @@
 ---
-pin: adfab44c79a2bcbc817d25b766ea869a366feff0
-status: open
+pin: ccd4949f15f5840f70f3bcb7ccdfb96b516a87f4
+status: answered
+answered_at: ccd4949f15f5840f70f3bcb7ccdfb96b516a87f4
 ---
 # Prompt for urban-land-markets: exporting the quantitative city
 
@@ -29,6 +30,16 @@ block is no time from itself (`arsw-own-block-time`), as the corpus held that op
 `9ab9807`, as the model node at urban-land-markets `6fd9d82` holds the estimates to leave it out,
 a block's own density sits out of its spillover sums (`arsw-own-block-spillover`), and that time
 serves the commute within a block alone. Nothing has been written to urban-land-markets.
+
+**Answered**, read at urban-land-markets `ccd4949`, its main, in city-engine's asks-refresh
+Assessment; every answer is in the pack the engine pins at `eb5da7a`. Questions 1 to 3: the pooled,
+division and reunification sets as normal distributions, the formulation's note that Υ and Ω sum
+over every block including the block itself in the counterfactuals, from `fe0b30b`, and the shares
+0.2, 0.25 and 0.25. Question 4: the estimates leave the block itself out of Υ and Ω, from `de80c37`,
+in prose; the own block's travel time, 0.916 min at verified, exported from `520a956`, with which
+way an engine should follow held open; and from `fe0b30b`, at inference, a city without transit may
+use driving times by the fastest route, with traffic. That Berlin's δ and ρ have no test outside
+Berlin is in prose. What stays open is carried by [outstanding](outstanding.md) items 5 to 7.
 
 ---
 
