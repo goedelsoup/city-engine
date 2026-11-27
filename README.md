@@ -220,6 +220,17 @@ slice of traffic:
   The cordon charge does not reach that traffic either: at 4 dollars it cuts the vehicles
   crossing into the office blocks by 8%, but the traffic past them and the loudest block hardly
   change, since most of it passes through (`--example cordon-and-limit-probe`).
+  The game narrows no street, and a driver's desired speed reads no lane width: the grid's
+  3.6 m lanes set street widths, crossings and asphalt only, and works that close a lane each way
+  on the 32 links they meet leave every desired speed as it was. traffic-design's lane-narrowing
+  mechanism holds, at inference, that a narrowing a driver feels or must steer around lowers
+  speed a few mph, 4.5 with rumble strips and 1 to 4 at kerbed chokers, beside Ewing's 2.6 for
+  narrowings, and that lane width alone is not shown to set speed; the four falls are read around
+  the pack as comparators read by nothing in play. Taken off the cars' 71.96 km/h on the 44 links
+  beside homes, the largest moves 0.9% of those streets' vehicle-km onto the rest and leaves trips
+  and walking about as they were, where the homes signed 20 mph in a city signed 30 take 4.0 mph
+  off the cars there and 6.3 km/h off the heavy vehicles, which a fall from the cars' speed never
+  reaches (`--example narrowing-speed-probe`).
   `Game::vehicles_a_day_marked` follows a class of trips along the assignment's routes, and by
   it 71% of the vehicles past the office blocks travel between two of the city's gates, as do
   most of those the homes' limit adds there (`--example through-traffic-probe`).
