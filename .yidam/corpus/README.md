@@ -20,7 +20,7 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 32v / 0i / 0o | 2v / 0i / 0o | 217 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 33v / 0i / 0o | 2v / 0i / 0o | 221 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 85v / 7i / 0o | 9v / 0i / 0o | 483 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 8v / 1i / 0o | 3v / 0i / 0o | 64 |
@@ -59,7 +59,7 @@ Sorted by: kind, then alphabetically.
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 44v / 2i / 0o | 2v / 0i / 0o | 209 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 34v / 8i / 0o | 1v / 0i / 0o | 158 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 28v / 4i / 0o | 2v / 0i / 0o | 141 |
-| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 26v / 3i / 0o | 1v / 0i / 0o | 128 |
+| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 30v / 3i / 0o | 1v / 0i / 0o | 142 |
 | [a-lane-is-single-file-to-its-end.yml](design-decision/a-lane-is-single-file-to-its-end.yml) | design-decision | A lane is single file to its end, so a rear hanging back over a junction leads it | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 49 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
 | [a-settle-starts-from-the-drive-last-settled-on.yml](design-decision/a-settle-starts-from-the-drive-last-settled-on.yml) | design-decision | A settle starts from the drive the city last settled on, and a saved map holds that drive | 2 | 5v / 3i / 0o | 1v / 0i / 0o | 32 |
@@ -301,7 +301,7 @@ Sorted by: kind, then alphabetically.
 | [pedestrian-signal-compliance.yml](engine-choice/pedestrian-signal-compliance.yml) | engine-choice | Pedestrian signal compliance: walkers cross only at crossings, and step off only on WALK | 4 | 2v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 38 |
 | [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost | 4 | 13v / 6i / 0o | 3v / 0i / 0o | 95 |
-| [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 7 | 8v / 3i / 0o | 3v / 0i / 0o | 71 |
+| [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth single-family average net taxable value | 7 | 10v / 5i / 0o | 3v / 0i / 0o | 90 |
 | [property-tax-rate-cap.yml](engine-choice/property-tax-rate-cap.yml) | engine-choice | Property tax rate cap: Fort Worth's City Charter cap of $1.90 per $100, debt service included, a comparator | 6 | 5v / 1i / 0o | 3v / 0i / 0o | 54 |
 | [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator | 10 | 8v / 1i / 0o | 4v / 0i / 0o | 78 |
 | [quarterly-index-year.yml](engine-choice/quarterly-index-year.yml) | engine-choice | Quarterly index year: a quarterly price index series' year is the mean of the quarters it prints, the game's step and not the corpus's, read by nothing in play | 7 | 3v / 3i / 0o | 3v / 0i / 0o | 66 |
