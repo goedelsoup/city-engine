@@ -1,5 +1,5 @@
 ---
-pin: 42eb3f5b7a5171a5efea47655b9ab8cb477873d8
+pin: 4f2110f6a2daf2136361dc4bc3e64e71c5b79eda
 status: open
 ---
 # Prompt for land-use-activity: the electrical demand a land use puts on its block
@@ -12,6 +12,9 @@ civic-infrastructure's `load-condition/distribution-transformer-peak-load.yml`, 
 land-use-activity's ITE trip-generation nodes, the only per-dwelling and per-floor-area
 denominators either corpus holds.
 **Status:** draft, not carried over.
+
+**Re-read** at land-use-activity `4f2110f`, its main, in city-engine's asks-refresh Assessment:
+since `42eb3f5b` no node moved, and every question stands. Not yet carried over.
 
 ---
 

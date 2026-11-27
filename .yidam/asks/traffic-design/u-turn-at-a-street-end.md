@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: the turn a vehicle makes at a street's end, and the room it needs
@@ -11,6 +11,11 @@ never writes to a corpus.
 the gameplay default `cul-de-sac-radius`, gap kind absent, and caps the street's last piece
 out and back at the fastest-path relation's speed at that radius, 4.62 m/s; a walker turns
 round on the sidewalk.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
+pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed
+since `0bd97e7b`, so its three questions stand: no turning-head node has been added, and the U-turn
+still carries the left-turn maneuver kind. Not yet carried over.
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-pin: eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047
+pin: ccd4949f15f5840f70f3bcb7ccdfb96b516a87f4
 status: open
 ---
 # Prompt for urban-land-markets: what the engine still runs on its own defaults
@@ -10,6 +10,18 @@ city-engine never writes to a corpus.
 corpus's computed pack today. Its main is at `ccd4949`.
 **Status:** gathers what is still open, refreshed at city-engine `46a043e0`. Answered items are
 dropped, and the earlier prompts hold their history.
+
+**Re-read** at urban-land-markets `ccd4949`, its main, in city-engine's asks-refresh Assessment:
+since `eb5da7a7` the corpus has a compute and a phase merge and no node moved, and every item
+stands, but three read the corpus short at the pin. Item 1's second half is answered in part in
+prose: the build-period node holds approval at 3.7, 5.0 and 8.4 months at verified and lease-up at
+49% let within three months and 90% within twelve at inference, and a large apartment building's
+approval and either stage in Dallas–Fort Worth open; the finance band's ends are labelled by loan
+type. Item 5: the model node holds at verified that the counterfactuals put the own block back, and
+what is open is which an engine follows. Item 6 is answered in prose at inference: a city without
+transit may use driving times by the fastest route, with traffic; it is not exported. The answered
+[arsw-export](arsw-export.md) and [pro-forma-export](pro-forma-export.md) leave their open points
+here.
 
 ---
 

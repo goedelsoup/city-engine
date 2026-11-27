@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: does the IDM bound its deceleration, and what does a stand short of s0 ask
@@ -11,6 +11,11 @@ its formulation and the paragraph on the desired gap's floor and the authors' si
 `parameter/intelligent-driver-model-s0.yml`.
 **Status:** drafted in city-engine's junction-merge-braking Investigation, from main at
 `8ce4c0cd`. Not yet carried over.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
+pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed
+since `0bd97e7b`, so both questions stand, the IDM node's clip at −18 m/s² and its open question on
+the floor read as quoted. Not yet carried over.
 
 ---
 

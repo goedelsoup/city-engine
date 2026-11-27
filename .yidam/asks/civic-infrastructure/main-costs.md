@@ -1,5 +1,5 @@
 ---
-pin: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Draft open question for civic-infrastructure: which water main cost a city's renewal reads, and what carries it
@@ -18,6 +18,11 @@ Question 1 had an engine half, a field the pack's schema did not carry; the fiel
 city-engine `10ed2314`, `component` on a cost line, and from `fe7a9850` the binding refuses the
 renewal line the day it carries any other part. Ready to carry over. Not yet carried over.
 Nothing here is a claim about a city.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment:
+since `9db9476` the corpus has a compute and a regen and no node or pack line moved; the nine water
+cost lines the pack exports are the ones this draft prices, and questions 1 to 5 stand as drafted.
+Not yet carried over.
 
 ---
 

@@ -1,0 +1,9 @@
+format_version: 1
+phase: asks-refresh
+type: Assessment
+input:
+  commit: 2743978d84d0fe364ee67c75aae6a7d9e14c65e4
+  manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
+  config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
+  kuten: inquiry
+  kuten_revision: 2

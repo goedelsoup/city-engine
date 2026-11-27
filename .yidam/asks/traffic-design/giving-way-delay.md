@@ -1,5 +1,5 @@
 ---
-pin: b3f596a79646162240b39dd4e53bba835047015e
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: the delay to a permissive left turn below its capacity
@@ -19,6 +19,16 @@ gap kind open on that node; a vehicle in a queue is charged nothing more. Over t
 micro's lead over meso moves from 2.36% to 2.24%. From city-engine `a011932` the assignment adds
 the same wait to the turn's arc under the same default; fewer vehicles turn left, both tiers run
 faster and micro's lead widens to 5.57%. Nothing has been written to traffic-design.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment; the
+read-against line above names the pin this draft was first written at. Question 1 is answered in
+part: from `6a35ef7b` and the compute at `b0834c53` the pack the engine pins at `ee5badb4` exports
+`model/gap-acceptance-queue-delay.yml` at macro fidelity with two sets, M/D/1 at C 0.5 and M/M/1 at
+C 1, its formulation the time-dependent M/M/1 delay and not Adams' form, and whether either form
+holds within a permissive green stays open in the corpus. Question 2 stands: the pack carries no
+gap-acceptance fixture. The sentence above that the pack exports neither the model nor a fixture is
+half out of date. Item 4 of [outstanding](outstanding.md) asks the same of the permissive green. Not
+yet carried over.
 
 ---
 

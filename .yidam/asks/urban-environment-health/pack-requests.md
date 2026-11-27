@@ -1,6 +1,7 @@
 ---
-pin: 0a01d4fc0204eb474efec484f6e76eb353a9c00c
-status: open
+pin: b2725ff506d6328122a55a470d2a65c29355595c
+status: answered
+answered_at: b2725ff506d6328122a55a470d2a65c29355595c
 ---
 # Prompt for urban-environment-health: what its source terms and AirQ+ need to run
 
@@ -20,6 +21,15 @@ intercepts between. It leaves the two slopes out as "unit 'unstated'", though th
 per km/h. The PM2.5 pathway now says dispersion, the whole annual mean, a baseline incidence and
 a population at risk lie outside it, a scenario's to bring. The CNOSSOS A_R and B_R are still
 left out as unstated. Nothing has been written to urban-environment-health.
+
+**Answered**, read at urban-environment-health `b2725ff`, its main, in city-engine's asks-refresh
+Assessment; every answer is in the pack the engine pins at `f370452`. Question 1: EF_R is per
+vehicle-kilometre, 0.015 g/(veh·km). Question 2: the two slopes the status above says were left out
+are exported in 1/(km/h), −0.027 and −0.00974, and V is the mean trip speed. Question 3: the tier-2
+factors are each one class, the medium ICE passenger car. The CNOSSOS A_R and B_R coefficients are
+exported in dB, all sixteen, from set `eu-2021`, Delegated Directive 2021/1226, not `eu-2015`, with
+eight A-weighting corrections. Questions 4 and 5 stay answered as asked, AirQ+ supplying a relative
+risk and a cut-off and no baseline incidence or population. Nothing is left to carry over.
 
 ---
 

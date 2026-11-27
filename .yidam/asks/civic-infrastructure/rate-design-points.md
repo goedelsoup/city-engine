@@ -1,5 +1,5 @@
 ---
-pin: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Prompt for civic-infrastructure: the design points of its rate lines
@@ -18,6 +18,10 @@ question had an engine half, a field the pack's schema did not carry; the field 
 city-engine `ca8bf504`, `design_points` on a revenue line, and from `e6ba169b` the binding refuses
 each default below the day a line carries a point read from its node. Ready to carry over. Not
 yet carried over.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment:
+the pack's three revenue lines still carry no design points and its generator has no field for them,
+and the four nodes cited are unchanged since `9db9476`. Ready to carry over. Not yet carried over.
 
 ---
 

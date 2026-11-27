@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: what test puts a vehicle onto a lane ahead of a follower
@@ -11,6 +11,11 @@ never writes to a corpus.
 `finding/mobil-onramp-lane-changing-rate.yml`.
 **Status:** drafted in city-engine's one-step-braking-peak Assessment, from main at
 `d3e466cb`. Not yet carried over.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
+pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed
+since `0bd97e7b`, so its three questions stand: no insertion node has been added, and MOBIL's b_safe
+of 4 m/s² is the only bound exported. Not yet carried over.
 
 ---
 

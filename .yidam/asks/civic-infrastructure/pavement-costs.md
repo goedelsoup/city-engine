@@ -1,6 +1,7 @@
 ---
-pin: d2fbe7e2b5d9805b168b2e40d6ddd0021eb66ef0
-status: open
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
+status: answered
+answered_at: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 ---
 # Prompt for civic-infrastructure: what building and resurfacing a flexible pavement costs
 
@@ -31,6 +32,17 @@ first, then HERS's six urban costs, FDOT's U18 estimate and the mains. city-engi
 carries that shape from `07cdbe3`: a money unit naming its year, as `USD2002/lane-mi*in` or
 `1000 USD2008/lane-mi`, and a cost section whose every line needs its scope and may give values
 by key. city-engine wrote nothing to civic-infrastructure.
+
+**Answered**, read at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh
+Assessment. Question 1: the Maryland hot-mix layer, 14250 USD2002 a lane-mile an inch at inference,
+and its graded aggregate base, decided at `17c6cc0` and exported from `cdddcfc`; the baseline node
+stays out, since exported it would carry the layer lines twice. Question 2: the layer coefficients
+a1 0.44, a2 0.14, a2 0.18 on a 40,000 psi base and a3 0.11 a inch, and m2 1.0, exported at the pin.
+Question 3: HERS's 2002 resurfacing and reconstruction lines from `cdddcfc`, its 2016 lines in five
+classes from `e80554f` and FDOT's U18 mill-and-resurface, 277126.24 USD2021 a lane-mile; what a
+resurfacing restores is the HERS PSR rule, and a cost at a stated overlay depth stays open in the
+corpus. Question 4: the NCDOT schedule is held and declined, "not exported to city-engine". Nothing
+is left to carry over.
 
 ---
 

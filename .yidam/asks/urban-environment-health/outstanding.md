@@ -1,5 +1,5 @@
 ---
-pin: f3704525b2684c6695c83866812aab35d016a16f
+pin: b2725ff506d6328122a55a470d2a65c29355595c
 status: open
 ---
 # Prompt for urban-environment-health: what the engine still runs on its own defaults
@@ -10,6 +10,10 @@ city-engine never writes to a corpus.
 corpus's main at `2ac6ee3`.
 **Status:** gathers what is still open, refreshed at city-engine `8a40ba37`. Items answered at
 the pin are dropped; earlier prompts hold their history.
+
+**Re-read** at urban-environment-health `b2725ff`, its main, in city-engine's asks-refresh
+Assessment: since `f3704525` the corpus has no node or capability change, and its pack is the one
+the engine pins, so every item stands.
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-pin: 0bd97e7bbd960c2fd257688de43c23005cecd4e8
+pin: 615c32efe12771544465d993347f851968d11c1f
 status: open
 ---
 # Prompt for traffic-design: how far apart junctions along a street may be
@@ -9,6 +9,11 @@ never writes to a corpus.
 **Read against:** traffic-design at `0bd97e7b`, the engine's pin.
 **Status:** open. The engine refuses a street the player builds by points that would make two
 junctions nearer than 40 m, the gameplay default `least-junction-spacing`, gap kind absent.
+
+**Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
+pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed
+since `0bd97e7b`, so both questions stand; no spacing or access-management node has been added. Not
+yet carried over.
 
 ---
 

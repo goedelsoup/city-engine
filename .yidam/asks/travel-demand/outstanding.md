@@ -1,5 +1,5 @@
 ---
-pin: 3f879794af9d2b57f09c2a2fcf11d71fa5268b5e
+pin: 20a13c3234363ae856fc2d3bbdd06c49a47a4635
 status: open
 ---
 # Prompt for travel-demand: what the engine still runs on its own defaults
@@ -11,6 +11,15 @@ at `37b56ab`.
 **Status:** this prompt gathers what is still open against travel-demand, refreshed at
 city-engine `c84b3330`, the schema holding the units of item 4 and the engine reading the sample's values around the pack. Items answered are dropped; the earlier prompts and this file's history
 hold what was answered and when.
+
+**Re-read** at travel-demand `20a13c3`, its local main, in city-engine's asks-refresh Assessment,
+and at `18c3a39`, the main it has fetched and not yet merged. At the local main the corpus has
+regens and a re-vendor since `3f879794` and every item stands. At `18c3a39` item 7 is answered in
+part, in prose: `policy-instrument/stockholm-congestion-tax.yml` holds that in 2007–2013 there were
+no exceptions and gives 222 to 228 charged days a year for 2008–2013, so the Stockholm rule is no
+longer open there, and neither city's days a year is exported. There too an effect the engine does
+not ask for is exported, the Stockholm charge raising transit patronage 4.5% at verified. Items 1 to
+6 and 8 stand at both; the schema's missing units still keep item 4's figures out.
 
 ---
 

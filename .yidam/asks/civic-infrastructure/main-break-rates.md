@@ -1,5 +1,5 @@
 ---
-pin: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Draft open question for civic-infrastructure: a new main's break rate, the fits by material and a replacement trigger
@@ -15,6 +15,10 @@ material against its mains, made at city-engine `a182fbff` by the `water-break-s
 example, and restates question 5 of
 [civic-infrastructure-transformer-loading.md](transformer-loading.md) with
 that evidence. Nothing here is a claim about a city.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment:
+since `9db9476` the corpus has a compute and a regen and no node or pack line moved, so every
+question here stands as drafted. Not yet carried over.
 
 ---
 

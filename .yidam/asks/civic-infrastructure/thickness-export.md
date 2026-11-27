@@ -1,5 +1,5 @@
 ---
-pin: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
 status: open
 ---
 # Prompt for civic-infrastructure: the inch and the psi, Table 4-9's thicknesses and the baseline moduli
@@ -17,6 +17,11 @@ added in its psi-unit Extraction, from main at `c184440f`. The engine's half is 
 the schema holds `in` from city-engine `7f56928c` and `psi` from `00053a55`; the binding reads
 the six thicknesses from the pack from `c06c2a4a` and picks the modulus from it from `3a74251f`.
 Ready to carry over. Not yet carried over.
+
+**Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment:
+the generator's unit table still maps only "per inch", the six thicknesses are still omitted for
+"in" and both moduli for "psi", and the eight parameter nodes stand under the names asked. Ready to
+carry over. Not yet carried over.
 
 ---
 
