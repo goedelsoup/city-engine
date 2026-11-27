@@ -5,7 +5,9 @@
 //! what each candidate would mean for the founded city before anyone chooses one. The apartment
 //! line is in 2025 dollars and the single-family line in 2024's, so the single-family figures
 //! are shown in their own year and, apart, carried to 2025 by the ledger's price index; neither
-//! is summed with the other.
+//! is summed with the other. From urban-land-markets' eb5da7a the pack also carries an
+//! apartment's appraised value a flat, the roll over the survey's count of flats, which the probe
+//! measures the same way, beside the gross area it implies at the floor line.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example apartment-tax-probe -- [gross m² a flat ...]
@@ -14,6 +16,8 @@ use game::{Game, PriceCarry, PropertyTaxDefaults};
 
 /// The pack's line the probe measures; the game applies no apartment value.
 const APARTMENT_LINE: &str = "Fort Worth apartment appraised value per square foot of gross floor, 2025 roll";
+/// The pack's line a flat, from eb5da7a; the game applies it nowhere either.
+const FLAT_LINE: &str = "Fort Worth apartment appraised value per flat, 2025 roll over ACS flats";
 /// Gross areas a flat to price, m²: round figures, and the sibling node's 1,000 and 1,270 ft².
 const DEFAULT_AREAS: [f64; 7] = [60.0, 80.0, 92.903, 100.0, 117.987, 120.0, 150.0];
 const SQUARE_FEET_A_SQUARE_METRE: f64 = 10.7639;
@@ -58,6 +62,19 @@ fn main() -> Result<(), String> {
         base_carried / a_square_metre,
         base_carried / a_square_metre * SQUARE_FEET_A_SQUARE_METRE,
         carry.to
+    );
+    let (a_flat, flat_year, flat_node) = binding::dwelling_value_line(&ulm, FLAT_LINE, "apartment-tax-probe")?;
+    if flat_year != year {
+        return Err(format!("the flat line is in {flat_year} dollars and the floor line in {year}'s; the probe sets them side by side"));
+    }
+    let flat_tax = t.rate * a_flat;
+    println!("apartment appraised value a flat: {a_flat:.0} {flat_year} dollars ({flat_node})");
+    println!(
+        "  at the floor line it is {:.1} m² ({:.0} ft²) of gross floor; tax {flat_tax:.2} a flat, {:.1} thousand {flat_year} dollars a year, {:.4} of today's base carried",
+        a_flat / a_square_metre,
+        a_flat / a_square_metre * SQUARE_FEET_A_SQUARE_METRE,
+        dwellings * flat_tax / 1e3,
+        flat_tax / tax_carried
     );
     println!("gross m² a flat    ft²  value a flat, {year} dollars  tax a flat  city a year, thousands  over today's base carried");
     for a in &areas {
