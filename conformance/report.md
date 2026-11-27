@@ -19,7 +19,7 @@ Game transformers age by IEEE C57.91 on sets `wayback-20260115191652-https-arxiv
 
 ## `packs/land-use-activity.json`
 
-Corpus `land-use-activity` at `f4f05c166a06`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **6 of 6 outcomes pass.**
+Corpus `land-use-activity` at `3a58d626e2d0`, produced by land-use-activity/.yidam/capabilities/engine-pack.py (`Capability`). **6 of 6 outcomes pass.**
 
 Game vehicle trips would become person trips by NCHRP 758's Eq. 1 at its baseline of no transit and no walking or biking, 1.035 persons a vehicle (gameplay default `macro-person-trip-baseline-occupancy`, not a corpus claim; the middle of the 1.02 to 1.05 the pack holds). Nothing in the game runs it.
 
@@ -147,5 +147,5 @@ From: `model/who-heat.yml`
 
 ## `packs/urban-land-markets.json`
 
-Corpus `urban-land-markets` at `adfc721cc76a`, produced by urban-land-markets/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
+Corpus `urban-land-markets` at `eb5da7a7f5a8`, produced by urban-land-markets/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
 

@@ -2,7 +2,8 @@
 //! bills them. Each dwelling is taxed at civic-infrastructure's ad-valorem rate on the value of
 //! urban-land-markets' line that `property-tax-base` names (`Game::property_tax`), and billed as
 //! `water-revenue-probe` bills it. The tax is in the value's year's dollars and the charges in
-//! the rates', and the two are printed apart and never summed: the engine holds no price index.
+//! the rates', and the two are printed apart: summed only when the years agree, which is the
+//! budget's business (`budget-probe`), not this probe's.
 //! Floor for work is taxed apart (`Game::work_floor_tax`), each square metre of an office's or a
 //! shop's floor on the roll's appraised value a square metre that `office-floor-value` and
 //! `retail-floor-value` name, in those values' year's dollars, and printed as its own line. A
@@ -47,8 +48,13 @@ fn main() -> Result<(), String> {
         w.year
     );
     let charges = game.water_charges(&c);
+    let apart = if c.year == t.year {
+        "printed apart from the tax, as the budget's lines are"
+    } else {
+        "not summed with the tax, being another year's dollars"
+    };
     println!(
-        "water charges: {:.2} a dwelling, {:.1} thousand {} dollars a year; not summed with the tax, being another year's dollars",
+        "water charges: {:.2} a dwelling, {:.1} thousand {} dollars a year; {apart}",
         c.accounts * c.account_year(),
         charges / 1e3,
         c.year
