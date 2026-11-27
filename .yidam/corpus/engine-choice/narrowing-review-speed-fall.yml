@@ -1,0 +1,44 @@
+class: engine-choice
+label: "Narrowing review speed fall: Ewing's 2.6 mph average over 7 sites, a comparator at verified read by nothing in play"
+description: |
+  A gameplay default, not a corpus claim: from b5cfdb6f the engine reads 2.6 mph as Ewing's 1999
+  average fall in 85th-percentile speed over 7 "narrowings" (SD 5.5), which traffic-design's
+  lane-narrowing mechanism holds at verified among the kerbed lanes' sources, so this one
+  default's tier is verified. [verified] Source: the node at 0460b914. Its spread is twice its
+  mean, so the 2.6 is no tighter a figure than the chokers' range. [inference] The entry names
+  its node, a verbatim span and its tier. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at b5cfdb6f, and [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) at ee5badb4, which exports no effect of a
+  narrowing. The binding refuses it the day a set of any model in the pack carries a parameter
+  read from its node with its value in mph. [verified] Source: the binding crate and [the
+  game](../../catalog/ce-game.md) at b5cfdb6f.
+  **What it does.** Nothing in play: the game narrows no street, and a driver's desired speed
+  reads no lane width. It lets [the narrowing speed
+  probe](../../catalog/ce-narrowing-speed-probe.md) take the 2.6 mph off the cars' 71.96 km/h on
+  the 44 links beside the starter city's homes, as a limit with a share of one, where those
+  streets give 0.6% of their vehicle-km to the rest, 14,908 to 14,822, and trips and walking do
+  not move. [verified] Source: the probe at b5cfdb6f. The figures are evidence about the engine,
+  never about cities. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: narrowing-review-speed-fall
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/traffic-design.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: narrowing-choker-speed-fall-low.yml
+    relationship: related-to
+  - target: narrowing-choker-speed-fall-high.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of
