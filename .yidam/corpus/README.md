@@ -56,7 +56,7 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 76v / 9i / 0o | 2v / 0i / 0o | 403 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 53v / 7i / 1o | 3v / 0i / 0o | 244 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 47v / 2i / 0o | 2v / 0i / 0o | 218 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 51v / 2i / 0o | 2v / 0i / 0o | 237 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 35v / 8i / 0o | 1v / 0i / 0o | 162 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 28v / 4i / 0o | 2v / 0i / 0o | 141 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 31v / 3i / 0o | 1v / 0i / 0o | 147 |
@@ -262,6 +262,10 @@ Sorted by: kind, then alphabetically.
 | [midblock-crossing-gap-set.yml](engine-choice/midblock-crossing-gap-set.yml) | engine-choice | Midblock crossing gap set: the TCQSM's slower walkers | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [midblock-crossing-speed.yml](engine-choice/midblock-crossing-speed.yml) | engine-choice | Midblock crossing speed: the game's clearance speed (retired) | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [midblock-crossing-wait.yml](engine-choice/midblock-crossing-wait.yml) | engine-choice | Midblock crossing wait: a lone walker's Adams delay for the HCM critical gap | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 42 |
+| [narrowing-choker-speed-fall-high.yml](engine-choice/narrowing-choker-speed-fall-high.yml) | engine-choice | Narrowing choker speed fall, high: 4 mph at the 85th percentile, a comparator at inference read by nothing in play | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 44 |
+| [narrowing-choker-speed-fall-low.yml](engine-choice/narrowing-choker-speed-fall-low.yml) | engine-choice | Narrowing choker speed fall, low: 1 mph at the 85th percentile, a comparator at inference read by nothing in play | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
+| [narrowing-review-speed-fall.yml](engine-choice/narrowing-review-speed-fall.yml) | engine-choice | Narrowing review speed fall: Ewing's 2.6 mph average over 7 sites, a comparator at verified read by nothing in play | 6 | 4v / 2i / 0o | 3v / 0i / 0o | 44 |
+| [narrowing-rumble-strip-speed-fall.yml](engine-choice/narrowing-rumble-strip-speed-fall.yml) | engine-choice | Narrowing rumble strip speed fall: 4.5 mph at the 85th percentile, a comparator at inference read by nothing in play | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 45 |
 | [nchrp-684-pm-peak-rates.yml](engine-choice/nchrp-684-pm-peak-rates.yml) | engine-choice | NCHRP 684 PM peak rates: ITE 710 for office, 820 for retail, 221 for flats | 4 | 7v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [nchrp-684-proximity-form.yml](engine-choice/nchrp-684-proximity-form.yml) | engine-choice | NCHRP 684 proximity form: the lowest line, held between the floor and one | 4 | 3v / 0i / 0o | 3v / 0i / 0o | 32 |
 | [nchrp-684-trip-basis.yml](engine-choice/nchrp-684-trip-basis.yml) | engine-choice | NCHRP 684 trip basis: vehicle trips throughout | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 32 |
