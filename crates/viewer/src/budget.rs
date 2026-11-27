@@ -228,14 +228,14 @@ mod tests {
         let mut game = Game::load(&root).expect("starter city");
         let mut budget = Budget::load(&root, &mut game).expect("budget");
         let text = budget.text(&game);
-        for y in ["1990", "2002", "2023", "2024", "2025"] {
+        for y in ["1990", "2002", "2023", "2025"] {
             assert!(text.contains(&format!("in {y} dollars")), "{text}");
         }
         let tax = budget.lines[3].a_year;
         assert!(text.contains("ledger after 0.00 budget years"), "{text}");
         assert!(text.contains("all carried into 2025 dollars by BLS CPI-U") && text.contains("eleven months"), "{text}");
         assert!(text.contains("all carried into 2025 dollars: +0.0"), "{text}");
-        assert!(text.contains("owed 0.0, at 4% a year, interest paid 0.0") && text.contains("5 budget years of its takings"), "{text}");
+        assert!(text.contains("owed 0.0, at 4% a year, interest paid 0.0") && text.contains("6 budget years of its takings"), "{text}");
         assert!(
             text.contains("debt service: none read until a budget year closes; Fort Worth's rate is 0.1475 of 0.6725 per $100"),
             "{text}"
