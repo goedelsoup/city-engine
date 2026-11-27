@@ -33,6 +33,16 @@ description: |
   in 5.06 budget years at 4% with 1449.4 of interest, against 4.59 at 0% and 5.66 at 8%, the
   first year's split 504.9 and 2583.3, and 58.7 budget years at Fort Worth's share. [verified]
   Source: [the debt service probe](../../catalog/ce-debt-service-probe.md) at 9c308378.
+  With [the tax base](property-tax-base.yml) the roll's value a flat from 23b9022e the ring is
+  paid off in 7.23 budget years at 4% with 2099.6 thousand of interest, against 6.30 at 0%, 6.73
+  at 2% and 8.61 at 8%, the first year's split 521.7 and 1730.5. [verified] Source: [the borrowing
+  probe](../../catalog/ce-borrowing-probe.md) and [the debt service
+  probe](../../catalog/ce-debt-service-probe.md) at 23b9022e. Serviced at Fort Worth's share of
+  the levy, 446.5 thousand a year, the ring is now never paid down at 4%: its first year's
+  interest, 566.9, is more than the payment, and at no interest it takes 31.74 budget years.
+  [verified] Source: the debt service probe at 23b9022e. The rate now decides whether a city
+  paying as Fort Worth pays could ever repay the ring, where the engine's whole-surplus repayment
+  still makes it count for under two and a half budget years across 0% to 8%. [inference]
 properties:
   choice_kind: gameplay-default
   key: ledger-borrowing-rate

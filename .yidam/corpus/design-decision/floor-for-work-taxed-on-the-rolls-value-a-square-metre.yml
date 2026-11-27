@@ -36,6 +36,10 @@ description: |
   choices, [office-floor-value](../engine-choice/office-floor-value.yml) and
   [retail-floor-value](../engine-choice/retail-floor-value.yml), labelled as gameplay defaults.
   [verified] Source: gameplay defaults at f834bcab.
+  From 23b9022e a flat is taxed on the pack's apartment value a flat, so no dwelling is taxed on
+  the single-family value, and the dwellings' line is booked in 2025 beside this one (see [the
+  decision](a-flat-is-taxed-on-the-rolls-value-a-flat.yml)). [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 23b9022e.
 properties:
   status: decided
   decided_at: a13a163d
@@ -68,5 +72,9 @@ links:
     relationship: related-to
     claim_tag: verified
     source: ce-gameplay-defaults
+  - target: a-flat-is-taxed-on-the-rolls-value-a-flat.yml
+    relationship: related-to
+    claim_tag: verified
+    source: ce-game
   - target: ../design-decision.ont.yml
     relationship: instance-of

@@ -130,6 +130,11 @@ description: |
   Source: the apartment tax probe at 46a043e0. The line answers the ninth item of [the
   outstanding draft](../../../.yidam/asks/urban-land-markets/outstanding.md) with a value a
   unit, which it offered beside a gross area. [verified] Source: the draft, re-read at eb5da7a.
+  From 23b9022e [the property tax base](../engine-choice/property-tax-base.yml) names the value
+  a flat and the game taxes every dwelling on it; the single-family net taxable value, the
+  engine's base until then, is no longer read, and the apartment floor line stays read only by
+  the probe. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
+  [the game crate](../../catalog/ce-game.md) at 23b9022e.
 properties:
   corpus: urban-land-markets
   pack_commit: eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047

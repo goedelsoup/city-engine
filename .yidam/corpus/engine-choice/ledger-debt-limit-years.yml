@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Ledger debt limit: a build may leave the city owing up to five budget years of its carried takings"
+label: "Ledger debt limit: a build may leave the city owing up to six budget years of its carried takings"
 description: |
   A gameplay default, not a corpus claim: from cb3d8769 Game::build refuses a build that would
   leave the city owing more than 3 budget years of its lines' takings carried into 2025 dollars;
@@ -33,6 +33,16 @@ description: |
   Charter caps the rate and not the debt, and no bound corpus holds a debt limit; [the draft
   question](../../catalog/oq-ci-debt-service.md) at 8b46d5db asks whether Texas law or the
   Charter caps what the city may owe. [verified] Source: the draft at 8b46d5db.
+  **Six from 23b9022e.** With [the tax base](property-tax-base.yml) the roll's value a flat the
+  founded city takes 2793.2 thousand carried, and five years of it, 13966.0, fall short of the
+  ring's 14172.7, which would refuse the ring from an empty ledger; a person raised the limit to
+  6 budget years, so the founded city may owe up to 16759.0 and the ring leaves room for one
+  cross after it, not two, and with a limit of one budget year's takings the city must save 5.24
+  budget years before the ring is not refused. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the borrowing
+  probe](../../catalog/ce-borrowing-probe.md) at 23b9022e. Six keeps what five was set for, the
+  ring from an empty ledger and no second ring before the first is paid down, and is no more a
+  statutory limit than five was. [inference]
 properties:
   choice_kind: gameplay-default
   key: ledger-debt-limit-years
