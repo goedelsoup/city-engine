@@ -1017,6 +1017,16 @@ trips into play. A block at break-even adds nothing, so a round at first adds on
 the mixed block's 120, and floor for work comes to pay as the workers grow (below). Over 100 rounds
 every block grows, the city reaching 2,860 dwellings and 72,641 m² of commercial floor, and it
 is still growing; so it is at every value over cost from 1.2 to 1.5.
+The pack also exports, at inference, the stages either side of the build period: approval, from
+application to decision, 3.7 to 8.4 months across communities, and the months after completion by
+which half and nine-tenths of new apartments let, 3 and 12. Play prices neither, and the engine
+can (`--example approval-lease-up-probe`). With the land bought at application, approval delays
+the building and the sale alike, so it takes 2.5% off each residual at 3.7 months and 5.5% at 8.4,
+and leaves break-even at 1.14 and development as it was. Lease-up delays the sale alone, priced
+on floor for living only and with no rent counted during letting: break-even for living rises to
+1.16 at 3 months and 1.24 at 12, the homes beside the northern offices still pay, 9.4% and 2.6%
+of their building cost against 11.7%, and over 100 rounds the city reaches 2,805 and 2,655
+dwellings against 2,860, commercial floor as it was.
 A level may set a permit, the most dwellings and floor for work development may leave on a
 block, level content standing in for land-use regulation, which no corpus gives limits for; the
 starter city sets none. Under a permit of the most any block holds, 240 dwellings and 22,500 m²,
