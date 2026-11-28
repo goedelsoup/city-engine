@@ -17,37 +17,37 @@ nodes = 1114
 rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"
 
 [[package]]
+name = "traffic-design"
+url = "../traffic-design"
+sha256 = "d9fd7602ab086dcfe669ba0da2797c62a39b2c9cc4028f487c4d15b68bbad614"
+commit = "7df02bdad0414150cc0df77eea7a03c457bb75dc"
+genesis = "2026-09-30"
+nodes = 811
+rev = "7df02bdad0414150cc0df77eea7a03c457bb75dc"
+
+[[package]]
 name = "travel-demand"
 url = "../travel-demand"
-sha256 = "7b79c924876e32a537822b1edcda3788fe939b3e600b0d8a3d691d78650ca154"
-commit = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
+sha256 = "5e0787aa715d1f8353bed7d62dc9b96ed3caffd5a17732175fa200d2dec0bf5c"
+commit = "b4522b05f3443982e0f03eb75dff9fb0db951abf"
 genesis = "2026-10-18"
 nodes = 233
-rev = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
+rev = "b4522b05f3443982e0f03eb75dff9fb0db951abf"
 
 [[package]]
 name = "urban-environment-health"
 url = "../urban-environment-health"
-sha256 = "17f6f5ef1fc42d2927bb4f64cf5f7a8a11d194061093d9d32d1fff154690a2ac"
-commit = "f3704525b2684c6695c83866812aab35d016a16f"
+sha256 = "bc0beb61f918a0321befad28818aa372a134aef135ddb111d7723f10edb9f97a"
+commit = "3443843a876ea9eb837c144b90f6c5de53b44aaa"
 genesis = "2026-10-18"
-nodes = 145
-rev = "f3704525b2684c6695c83866812aab35d016a16f"
+nodes = 146
+rev = "3443843a876ea9eb837c144b90f6c5de53b44aaa"
 
 [[package]]
 name = "urban-land-markets"
 url = "../urban-land-markets"
-sha256 = "24245a517231b382244f4cad9c380efe37e6a62fac37078bed4ed3f9cbdf02c2"
-commit = "eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047"
+sha256 = "a33e8aa4bb2e195a06eea425a66d1c04a2545349c89c81fbec186ae295de3d20"
+commit = "5848c0095049b131bebf06236db0e8ca70520662"
 genesis = "2026-10-18"
-nodes = 256
-rev = "eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047"
-
-[[package]]
-name = "traffic-design"
-url = "../traffic-design"
-sha256 = "c81b3a5aa88985e442e139440607ae57be9487353ef4a2315c2c92a00df802f4"
-commit = "ee5badb4f2cb584d173190507a5a613a25092ed5"
-genesis = "2026-09-30"
-nodes = 811
-rev = "ee5badb4f2cb584d173190507a5a613a25092ed5"
+nodes = 259
+rev = "5848c0095049b131bebf06236db0e8ca70520662"

@@ -8,16 +8,16 @@ rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"
 
 [dependencies.traffic-design]
 path = "../traffic-design"
-rev = "ee5badb4f2cb584d173190507a5a613a25092ed5"
+rev = "7df02bdad0414150cc0df77eea7a03c457bb75dc"
 
 [dependencies.travel-demand]
 path = "../travel-demand"
-rev = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
+rev = "b4522b05f3443982e0f03eb75dff9fb0db951abf"
 
 [dependencies.urban-environment-health]
 path = "../urban-environment-health"
-rev = "f3704525b2684c6695c83866812aab35d016a16f"
+rev = "3443843a876ea9eb837c144b90f6c5de53b44aaa"
 
 [dependencies.urban-land-markets]
 path = "../urban-land-markets"
-rev = "eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047"
+rev = "5848c0095049b131bebf06236db0e8ca70520662"
