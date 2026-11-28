@@ -750,3 +750,8 @@ game_traveller reads the estimation-sample set's sample_income, sample_vehicles_
 sample_da_cost_per_mile and sample_da_cost_per_trip in their 1990 units into the game's
 traveller and refuses the macro- and sample- traveller defaults beside them; SampleValue,
 SampleTraveller and game_sample_traveller are deleted with the traveller probe.
+
+At fcc32b02 game_pro_forma_stages reads ProFormaStages from the pro forma: approval_period's
+observed range as its two ends, and lease_up_to_half and lease_up_to_nine_tenths as single
+values, each from the one set carrying it, required in mo and held in s, with the node, span and
+tier of each in sources. It chooses nothing from gameplay defaults, and nothing in play reads it.

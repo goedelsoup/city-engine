@@ -2708,6 +2708,48 @@ pub fn game_pro_forma(pack: &Pack, defaults: &ChoicesFile) -> Result<ProForma, S
     })
 }
 
+/// The stages around the pro forma's build period urban-land-markets' pack exports, s, which
+/// play prices none of ([`sim_core::proforma::Stages`]): the approval period's band across
+/// communities, from application to decision, and the months after completion by which half and
+/// nine-tenths of new apartments let, which describe floor for living only. Each is read from
+/// the one set carrying it, at its tier, with nothing chosen from gameplay defaults.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ProFormaStages {
+    /// The approval period's band, its low and high end, s.
+    pub approval: (f64, f64),
+    /// The months, as s, by which half of new apartments let.
+    pub lease_up_to_half: f64,
+    /// The months, as s, by which nine-tenths of new apartments let.
+    pub lease_up_to_nine_tenths: f64,
+    /// The node, span and tier each was read from, in the order above.
+    pub sources: Vec<(String, String, Tier)>,
+}
+
+/// The stages around the pro forma's build period as the engine reads them from
+/// urban-land-markets' pack ([`ProFormaStages`]); a measurement, never played by.
+pub fn game_pro_forma_stages(pack: &Pack) -> Result<ProFormaStages, String> {
+    let model = pack.models.iter().find(|m| m.node == PRO_FORMA_NODE).ok_or("pack has no residual land value pro forma")?;
+    let mut sources = Vec::new();
+    let mut read = |name: &str| -> Result<&pack::Parameter, String> {
+        let p = carrying(model, &[name])?.get(name).expect("checked above");
+        if p.unit != Unit::Month {
+            return Err(format!("{name} must be in mo, not {}", p.unit.symbol()));
+        }
+        sources.push((p.source.node.clone(), p.source.span.clone(), p.tier));
+        Ok(p)
+    };
+    let a = read("approval_period")?;
+    let approval = match &a.distribution {
+        Some(d) if d.kind == DistributionKind::ObservedRange => d.min.zip(d.max).map(|(lo, hi)| (a.unit.to_si(lo), a.unit.to_si(hi))),
+        _ => None,
+    }
+    .ok_or("approval_period is not a band; the engine reads its two ends")?;
+    let point = |p: &pack::Parameter| p.si().filter(|_| p.distribution.is_none()).ok_or(format!("{} is not a single value", p.name));
+    let half = point(read("lease_up_to_half")?)?;
+    let nine = point(read("lease_up_to_nine_tenths")?)?;
+    Ok(ProFormaStages { approval, lease_up_to_half: half, lease_up_to_nine_tenths: nine, sources })
+}
+
 /// The pace of development as the engine reads it: the length of a round, s, from gameplay
 /// default `development-round-years`, as no corpus says how long a player's round is, and the
 /// elasticity by which a block's floor answers its price over break-even in a round, the mean of

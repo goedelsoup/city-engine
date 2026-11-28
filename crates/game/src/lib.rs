@@ -2517,6 +2517,10 @@ pub struct DevelopmentDefaults {
     /// The levy on building floor for living, a share of its construction cost, none as the
     /// game loads. Floor for work is not levied, as no bound pack gives its value.
     pub levy: f64,
+    /// The stages priced around the build period, none as the game loads: approval for floor of
+    /// both kinds, and lease-up for floor for living only, as the lease-up urban-land-markets'
+    /// pack exports is apartments' ([`binding::game_pro_forma_stages`]).
+    pub stages: sim_core::proforma::Stages,
 }
 
 /// A block a round of development grew, and which of its floor.
@@ -2549,6 +2553,7 @@ impl DevelopmentDefaults {
             founded,
             open: false,
             levy: 0.0,
+            stages: sim_core::proforma::Stages::default(),
         })
     }
 
@@ -2557,18 +2562,27 @@ impl DevelopmentDefaults {
         sim_core::proforma::ProForma { levy: self.levy, ..self.pro_forma }
     }
 
+    /// The stages floor for work is priced with: approval, and no lease-up.
+    fn work_stages(&self) -> sim_core::proforma::Stages {
+        sim_core::proforma::Stages { lease_up: 0.0, ..self.stages }
+    }
+
     /// What a unit of new floor for living and for work would leave for `b`'s land, as
     /// [`BlockValue::residuals`] gives it under the pro forma, the floor for living paying the
-    /// levy as it pays the fees.
+    /// levy as it pays the fees, each priced with its [`Self::stages`].
     pub fn residuals(&self, b: &BlockValue) -> (Option<f64>, Option<f64>) {
-        (b.residuals(&self.levied()).0, b.residuals(&self.pro_forma).1)
+        (
+            b.floor_price.map(|x| self.levied().residual_staged(x, self.stages)),
+            b.commercial_price.map(|x| self.pro_forma.residual_staged(x, self.work_stages())),
+        )
     }
 
     /// The shares a round grows `b`'s floor for living and for work by at its prices, none where
-    /// new floor of the kind does not pay, the floor for living paying the levy.
+    /// new floor of the kind does not pay, the floor for living paying the levy, each priced
+    /// with its [`Self::stages`].
     pub fn growths(&self, b: &BlockValue) -> (f64, f64) {
-        let grows = |p: &sim_core::proforma::ProForma, price: Option<f64>| price.map_or(0.0, |x| p.growth(x, self.elasticity));
-        (grows(&self.levied(), b.floor_price), grows(&self.pro_forma, b.commercial_price))
+        let grows = |p: &sim_core::proforma::ProForma, price: Option<f64>, s| price.map_or(0.0, |x| p.growth_staged(x, self.elasticity, s));
+        (grows(&self.levied(), b.floor_price, self.stages), grows(&self.pro_forma, b.commercial_price, self.work_stages()))
     }
 
     /// What the levy takes on building a dwelling, in dollars of `l`'s year.
@@ -8990,6 +9004,12 @@ mod tests {
         rate.value = toml::Value::Float(9.0);
         let refused = binding::game_pro_forma(&ulm, &defaults).unwrap_err();
         assert!(refused.contains("outside"), "{refused}");
+        // The stages around the build period are read from the pack, and play prices neither.
+        let st = binding::game_pro_forma_stages(&ulm).unwrap();
+        let month = year / 12.0;
+        assert!((st.approval.0 / month - 3.7).abs() < 1e-12 && (st.approval.1 / month - 8.4).abs() < 1e-12);
+        assert!((st.lease_up_to_half / month - 3.0).abs() < 1e-12 && (st.lease_up_to_nine_tenths / month - 12.0).abs() < 1e-12);
+        assert_eq!(st.sources.len(), 3);
         let m = ArswDefaults::load(&root).unwrap().0;
         let times = BlockTimes::load(&root).unwrap().times(game().city()).unwrap();
         for b in block_values(game().city(), &m, &times).unwrap() {

@@ -29,6 +29,15 @@ description: |
   earn the most for its land and be the last place new floor pays. Were development to act on
   the residual, new floor would go where floor is dear against the mean, not where land earns
   the most. [inference]
+  From 0c3cec31 Stages prices an approval period before the build period, the land bought at
+  application so both flows wait it, and a lease-up after it, which the sale alone waits with no
+  rent counted during letting; with no stages each staged method is the unstaged one, and play
+  prices none. [verified] Source: crates/sim-core/src/proforma.rs and
+  [sim-core](../../catalog/ce-sim-core.md) at 0c3cec31. Approval therefore cannot move
+  break-even, only the residual's size, and lease-up acts as months added to the build period
+  that the building's cost does not wait (see [the approval and lease-up
+  probe](../../catalog/ce-approval-lease-up-probe.md)). [verified] Source: the module's tests at
+  0c3cec31.
 properties:
   crate: sim-core
   source_path: crates/sim-core/src/proforma.rs

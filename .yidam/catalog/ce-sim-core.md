@@ -1205,3 +1205,12 @@ a_leader_that_crossed_from_another_approach_is_read_at_the_exit_lane_s_start now
 car at 398.5, a 1.5 m gap under s0, and holds across[0] at 1.5, the hardest by Across at v 0
 with measure 1.5 and asked over 0, the car's v 0, max_braking equal to the ask and
 max_braking_applied 0. The crate's 255 tests pass.
+
+At 0c3cec31 proforma gains Stages, approval and lease_up in seconds, default none, and
+residual_staged, break_even_staged and growth_staged price them: the sale is discounted over
+approval, the build period and lease-up, the building over approval and its cost timing's share
+of the build period. residual, break_even and growth call the staged methods with no stages, and
+no_stages_price_as_the_build_period_alone holds them equal exactly;
+approval_discounts_the_residual_and_leaves_break_even_where_lease_up_raises_it holds the
+residual scaled by exp(−r·A), break-even unmoved by approval and raised by exp(r·L) by lease-up.
+The crate's 257 tests pass.

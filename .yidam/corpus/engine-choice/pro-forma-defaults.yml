@@ -83,6 +83,10 @@ description: |
   pack](../../catalog/pack-urban-land-markets.md) and [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. The build period does not yet read
   approval or lease-up, and no value is changed.
+  From fcc32b02 the engine can price both beside the build period without changing it, and
+  still plays by the 21.7 months alone. [verified] Source: [the approval and lease-up
+  probe](../../catalog/ce-approval-lease-up-probe.md) at a39d5481, which finds approval moving no
+  break-even and lease-up raising the homes' from 1.14 to 1.16 and 1.24.
 properties:
   choice_kind: gameplay-default
   key: pro-forma-finance-rate
