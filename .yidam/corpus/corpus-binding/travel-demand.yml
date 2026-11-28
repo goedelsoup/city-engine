@@ -168,8 +168,8 @@ description: |
   macro-trip-distribution-form is doubly-constrained, which the binding now takes. On the
   starter city and the grown one each end then draws what it sends, one Fratar pass within
   3.4e-5, where singly constrained the blocks draw up to 4.1% more; the streets' busiest hour
-  moves less than 0.1%. Play keeps singly constrained, its entry still naming the node as open,
-  until the run's end asks. [verified] Source: [the doubly constrained
+  moves less than 0.1%. At the run's end play was kept singly constrained,
+  by choice; from bee43add its entry says the node verifies the doubly constrained form. [verified] Source: [the doubly constrained
   probe](../../catalog/ce-doubly-constrained-probe.md) and [the distribution
   form](../engine-choice/macro-trip-distribution-form.yml).
 properties:
