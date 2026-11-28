@@ -247,9 +247,9 @@ value = "singly-constrained"
 corpus = "travel-demand"
 gap_kind = "open"
 open_node = "model/nchrp-365-1998-gamma-gravity-model.yml"
-gap = "travel-demand's gravity model gives the singly constrained form, and holds open whether NCHRP 365 uses it or the doubly constrained form, which balances what each destination draws to its attractions."
-rationale = "Each end sends the trips it generates, shared among the others by attraction and friction, so a block nearer the rest draws more than it sends. Balancing what each block draws is left out. The form is the engine's choice, not a corpus finding."
-used_by = "binding::game_trip_distribution, which takes singly-constrained and refuses any other value, through game::MacroDefaults::load."
+gap = "At b4522b0 travel-demand's gravity node no longer holds the form open: it says, at verified, that NCHRP 365 balances the table by the Fratar method, so the distribution is doubly constrained, a sentence its pack's formulation span leaves out. The engine keeps the singly constrained form all the same, so the gap is now the engine's choice, not an open claim; gap_kind stays open, naming the node, only because the schema has no kind for a corpus value the engine declines."
+rationale = "Each end sends the trips it generates, shared among the others by attraction and friction, so a block nearer the rest draws more than it sends. Balancing what each block draws is left out: the doubly-constrained-probe found it moves the busiest hour's vehicle-hours and vehicle-kilometres by under 0.1% and the trips to the gates by 0.5%, on blocks under a minute apart, and play was kept singly constrained on that reading. The form is the engine's choice, not a corpus finding."
+used_by = "binding::game_trip_distribution, which takes singly-constrained or doubly-constrained and refuses any other value, through game::MacroDefaults::load; doubly-constrained has game::city_trips balance the table with sim_core::trips::balance."
 
 [[entry]]
 id = "trip-distribution-feedback"
