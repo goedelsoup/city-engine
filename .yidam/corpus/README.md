@@ -20,9 +20,9 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 33v / 0i / 0o | 2v / 0i / 0o | 221 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 34v / 0i / 0o | 2v / 0i / 0o | 226 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
-| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 85v / 7i / 0o | 9v / 0i / 0o | 483 |
+| [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 86v / 7i / 0o | 9v / 0i / 0o | 487 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 8v / 1i / 0o | 3v / 0i / 0o | 64 |
 | [plan.yml](component/plan.yml) | component | plan — the city's plan as geometry | 1 | 8v / 2i / 0o | — | 60 |
 | [sim-core-arsw.yml](component/sim-core-arsw.yml) | component | sim-core::arsw — where workers live and work and what floor costs, by block | 1 | 10v / 3i / 0o | — | 63 |
@@ -56,10 +56,10 @@ Sorted by: kind, then alphabetically.
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 76v / 9i / 0o | 2v / 0i / 0o | 403 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 53v / 7i / 1o | 3v / 0i / 0o | 244 |
-| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 51v / 2i / 0o | 2v / 0i / 0o | 237 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 35v / 8i / 0o | 1v / 0i / 0o | 162 |
-| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 28v / 4i / 0o | 2v / 0i / 0o | 141 |
-| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 31v / 3i / 0o | 1v / 0i / 0o | 147 |
+| [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 54v / 2i / 0o | 2v / 0i / 0o | 252 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 37v / 9i / 0o | 1v / 0i / 0o | 174 |
+| [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 30v / 4i / 0o | 2v / 0i / 0o | 152 |
+| [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 34v / 3i / 0o | 1v / 0i / 0o | 157 |
 | [a-flat-is-taxed-on-the-rolls-value-a-flat.yml](design-decision/a-flat-is-taxed-on-the-rolls-value-a-flat.yml) | design-decision | A flat is taxed on the roll's appraised value of an apartment a flat, and a build may leave the city owing six budget years | 9 | 7v / 3i / 0o | 7v / 1i / 0o | 86 |
 | [a-lane-is-single-file-to-its-end.yml](design-decision/a-lane-is-single-file-to-its-end.yml) | design-decision | A lane is single file to its end, so a rear hanging back over a junction leads it | 2 | 3v / 4i / 0o | 1v / 0i / 0o | 49 |
 | [a-larger-city-keeps-its-trips-on-its-blocks.yml](design-decision/a-larger-city-keeps-its-trips-on-its-blocks.yml) | design-decision | A second, larger map keeps most of its trips on its blocks, so what is built on them has trips to act on | 2 | 4v / 5i / 0o | 1v / 0i / 0o | 45 |
@@ -161,7 +161,7 @@ Sorted by: kind, then alphabetically.
 | [mobil-onramp-peak-rate.yml](divergence/mobil-onramp-peak-rate.yml) | divergence | MOBIL's on-ramp peak lane-change rates run high on the engine | 3 | 25v / 19i / 0o | 2v / 0i / 0o | 140 |
 | [nchrp-758-occ-base.yml](divergence/nchrp-758-occ-base.yml) | divergence | NCHRP 758 D.C. office near rail: occ_base given only as a range, resolved by the corpus | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [arsw-berlin-estimates.yml](engine-choice/arsw-berlin-estimates.yml) | engine-choice | Quantitative city parameters: Berlin's pooled set, picked from the pack (retired) | 5 | 9v / 2i / 0o | 3v / 0i / 0o | 59 |
-| [arsw-travel-time.yml](engine-choice/arsw-travel-time.yml) | engine-choice | Quantitative city travel time: the walk and the busiest hour's drive, weighted by mode share | 6 | 11v / 5i / 0o | 2v / 0i / 0o | 72 |
+| [arsw-travel-time.yml](engine-choice/arsw-travel-time.yml) | engine-choice | Quantitative city travel time: the walk and the busiest hour's drive, weighted by mode share | 6 | 12v / 5i / 0o | 2v / 0i / 0o | 78 |
 | [asphalt-albedo-aged-years.yml](engine-choice/asphalt-albedo-aged-years.yml) | engine-choice | Asphalt albedo aged years: 7, the node's (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [asphalt-albedo-course.yml](engine-choice/asphalt-albedo-course.yml) | engine-choice | Asphalt albedo course: a straight line to the aged reflectance, new at each resurfacing (retired) | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
 | [asphalt-albedo-set.yml](engine-choice/asphalt-albedo-set.yml) | engine-choice | Asphalt albedo set: Roesler and Sen 2016's aging course, new at each resurfacing | 4 | 2v / 3i / 0o | 3v / 0i / 0o | 39 |
@@ -176,14 +176,14 @@ Sorted by: kind, then alphabetically.
 | [development-pace.yml](engine-choice/development-pace.yml) | engine-choice | Development pace: a year's round, at a tenth of the floor supply elasticity's decade | 7 | 8v / 3i / 0o | 4v / 0i / 0o | 64 |
 | [development-step.yml](engine-choice/development-step.yml) | engine-choice | Development step: a tenth more floor a round where it pays (retired) | 6 | 17v / 10i / 0o | 3v / 0i / 0o | 108 |
 | [emission-non-exhaust-pm25-set.yml](engine-choice/emission-non-exhaust-pm25-set.yml) | engine-choice | Non-exhaust PM2.5: the EMEP/EEA Tier 2 factors at each trip's mean speed (retired) | 5 | 21v / 12i / 0o | 3v / 0i / 0o | 115 |
-| [fastest-path-speed-radius-coefficient.yml](engine-choice/fastest-path-speed-radius-coefficient.yml) | engine-choice | Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack | 7 | 7v / 1i / 0o | 3v / 0i / 0o | 60 |
+| [fastest-path-speed-radius-coefficient.yml](engine-choice/fastest-path-speed-radius-coefficient.yml) | engine-choice | Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack (retired) | 7 | 9v / 1i / 0o | 3v / 0i / 0o | 68 |
 | [fleet-heavy-desired-speed-ratio.yml](engine-choice/fleet-heavy-desired-speed-ratio.yml) | engine-choice | Fleet heavy desired speed: 80/120 of the car set | 6 | 4v / 2i / 0o | 3v / 0i / 0o | 45 |
 | [fleet-heavy-length.yml](engine-choice/fleet-heavy-length.yml) | engine-choice | Fleet heavy length: 12 m | 7 | 4v / 1i / 0o | 3v / 0i / 0o | 50 |
 | [fleet-heavy-share-land-use-130.yml](engine-choice/fleet-heavy-share-land-use-130.yml) | engine-choice | Fleet heavy share at land use 130: a fifth of trip ends (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [four-way-vmt-elasticity-ewing-cervero-2010.yml](engine-choice/four-way-vmt-elasticity-ewing-cervero-2010.yml) | engine-choice | Four-way VMT elasticity, Ewing and Cervero: −0.12, read around the pack as a comparator | 9 | 2v / 0i / 0o | 3v / 0i / 0o | 58 |
 | [four-way-vmt-elasticity-stevens-2017.yml](engine-choice/four-way-vmt-elasticity-stevens-2017.yml) | engine-choice | Four-way VMT elasticity, Stevens: −0.06, read around the pack as a comparator | 7 | 2v / 0i / 0o | 3v / 0i / 0o | 47 |
 | [four-way-walking-elasticity.yml](engine-choice/four-way-walking-elasticity.yml) | engine-choice | Four-way walking elasticity: −0.06, read around the pack as a comparator | 8 | 2v / 0i / 0o | 3v / 0i / 0o | 53 |
-| [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: 5.7 one-way commutes a worker, the walk to work WHO HEAT counts | 7 | 12v / 8i / 0o | 3v / 0i / 0o | 90 |
+| [heat-commutes-a-week.yml](engine-choice/heat-commutes-a-week.yml) | engine-choice | HEAT commutes a week: 5.7 one-way commutes a worker, the walk to work WHO HEAT counts | 7 | 13v / 8i / 0o | 3v / 0i / 0o | 93 |
 | [heavy-car-saturation-headway.yml](engine-choice/heavy-car-saturation-headway.yml) | engine-choice | Heavy car saturation headway: 2.19 s, the Kentucky study's cars, a comparator read by nothing in play | 5 | 3v / 2i / 0o | 3v / 0i / 0o | 41 |
 | [heavy-combination-saturation-headway.yml](engine-choice/heavy-combination-saturation-headway.yml) | engine-choice | Heavy combination saturation headway: 4.42 s, the Kentucky study, a comparator read by nothing in play | 7 | 4v / 2i / 0o | 3v / 0i / 0o | 53 |
 | [heavy-freeway-comfortable-deceleration.yml](engine-choice/heavy-freeway-comfortable-deceleration.yml) | engine-choice | Heavy freeway comfortable deceleration: 1.0 m/s², Treiber and Kesting's truck column, a comparator read by nothing in play | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 37 |
@@ -204,9 +204,9 @@ Sorted by: kind, then alphabetically.
 | [kerb-split.yml](engine-choice/kerb-split.yml) | engine-choice | Kerb split: a block's trips split over its kerbs by frontage, equal kept for comparison | 5 | 4v / 0i / 0o | 3v / 0i / 0o | 60 |
 | [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
-| [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
-| [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 42 |
-| [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 38 |
+| [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 45 |
+| [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 (retired) | 4 | 6v / 2i / 0o | 3v / 0i / 0o | 49 |
+| [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 45 |
 | [least-junction-spacing.yml](engine-choice/least-junction-spacing.yml) | engine-choice | Least junction spacing: a street by points that would make junctions nearer than 40 m is refused | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 39 |
 | [least-meeting-angle.yml](engine-choice/least-meeting-angle.yml) | engine-choice | Least meeting angle: a street by points that would meet another at less than 45° is refused | 4 | 6v / 3i / 0o | 2v / 0i / 0o | 56 |
 | [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 4 | 7v / 4i / 0o | 2v / 0i / 0o | 61 |
@@ -217,8 +217,8 @@ Sorted by: kind, then alphabetically.
 | [levy-dwelling-value.yml](engine-choice/levy-dwelling-value.yml) | engine-choice | Levy dwelling value: the Fort Worth single-family average market value (retired) | 4 | 4v / 4i / 0o | 3v / 0i / 0o | 47 |
 | [macro-assignment.yml](engine-choice/macro-assignment.yml) | engine-choice | Macro assignment: deterministic user equilibrium | 3 | 4v / 3i / 0o | 2v / 0i / 0o | 38 |
 | [macro-bike-speed.yml](engine-choice/macro-bike-speed.yml) | engine-choice | Macro bike speed: 15 km/h (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 36 |
-| [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km | 5 | 6v / 2i / 0o | 3v / 0i / 0o | 49 |
-| [macro-car-cost-per-trip.yml](engine-choice/macro-car-cost-per-trip.yml) | engine-choice | Macro car cost a trip: 0 | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
+| [macro-car-cost-per-km.yml](engine-choice/macro-car-cost-per-km.yml) | engine-choice | Macro car cost: 0.10 a km (retired) | 5 | 8v / 2i / 0o | 3v / 0i / 0o | 56 |
+| [macro-car-cost-per-trip.yml](engine-choice/macro-car-cost-per-trip.yml) | engine-choice | Macro car cost a trip: 0 (retired) | 5 | 7v / 1i / 0o | 3v / 0i / 0o | 51 |
 | [macro-demand-profile-without-ite-shares.yml](engine-choice/macro-demand-profile-without-ite-shares.yml) | engine-choice | Macro demand profile without ITE shares: NTS 2025 all-purposes for LU 130 | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 58 |
 | [macro-demand-profile.yml](engine-choice/macro-demand-profile.yml) | engine-choice | Macro demand profile: ITE 2022 vehicle shares by land use | 3 | 19v / 9i / 0o | 2v / 0i / 0o | 97 |
 | [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 37 |
@@ -232,8 +232,8 @@ Sorted by: kind, then alphabetically.
 | [macro-shared-ride-3plus-extra-time.yml](engine-choice/macro-shared-ride-3plus-extra-time.yml) | engine-choice | Macro shared ride of three or more, extra time: 10 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [macro-shared-ride-3plus-occupancy.yml](engine-choice/macro-shared-ride-3plus-occupancy.yml) | engine-choice | Macro shared-ride 3+ occupancy: 3.5, the estimation sample's cost occupancy | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [macro-shared-ride-3plus-out-of-vehicle.yml](engine-choice/macro-shared-ride-3plus-out-of-vehicle.yml) | engine-choice | Macro shared ride of three or more, out of vehicle: 6 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
-| [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 46 |
-| [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 46 |
+| [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year (retired) | 5 | 8v / 1i / 0o | 3v / 0i / 0o | 54 |
+| [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 (retired) | 5 | 8v / 1i / 0o | 3v / 0i / 0o | 54 |
 | [macro-trip-distribution-form.yml](engine-choice/macro-trip-distribution-form.yml) | engine-choice | Macro trip distribution form: singly constrained, what each end sends kept and what it draws free | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: NCHRP 365's gamma gravity model, home-based work's curve for every trip | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 45 |
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 16v / 5i / 0o | 3v / 0i / 0o | 78 |
@@ -301,11 +301,11 @@ Sorted by: kind, then alphabetically.
 | [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 5 | 4v / 0i / 0o | 3v / 0i / 0o | 46 |
 | [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: SUDAS's 2.5 for a major collector or arterial | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
-| [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s | 5 | 6v / 2i / 0o | 2v / 0i / 0o | 55 |
+| [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s (retired) | 5 | 8v / 2i / 0o | 2v / 0i / 0o | 62 |
 | [pedestrian-route-choice.yml](engine-choice/pedestrian-route-choice.yml) | engine-choice | Pedestrian route choice: a shortest way, drawn among those open | 3 | 2v / 2i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-signal-compliance.yml](engine-choice/pedestrian-signal-compliance.yml) | engine-choice | Pedestrian signal compliance: walkers cross only at crossings, and step off only on WALK | 4 | 2v / 1i / 0o | 2v / 0i / 0o | 30 |
 | [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 38 |
-| [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost | 4 | 13v / 6i / 0o | 3v / 0i / 0o | 95 |
+| [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost | 4 | 14v / 6i / 0o | 3v / 0i / 0o | 103 |
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth apartment appraised value a flat, from 23b9022e | 8 | 13v / 5i / 0o | 4v / 0i / 0o | 109 |
 | [property-tax-rate-cap.yml](engine-choice/property-tax-rate-cap.yml) | engine-choice | Property tax rate cap: Fort Worth's City Charter cap of $1.90 per $100, debt service included, a comparator | 6 | 5v / 1i / 0o | 3v / 0i / 0o | 54 |
 | [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator | 10 | 8v / 1i / 0o | 4v / 0i / 0o | 78 |
@@ -316,11 +316,11 @@ Sorted by: kind, then alphabetically.
 | [road-noise-annoyance-curve-range.yml](engine-choice/road-noise-annoyance-curve-range.yml) | engine-choice | Road noise annoyance curve range: 40 to 80 dB, the node's | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [road-noise-annoyance-curve.yml](engine-choice/road-noise-annoyance-curve.yml) | engine-choice | Road noise annoyance curve: Guski 2017's %HA in Lden, the node's | 8 | 5v / 3i / 0o | 3v / 0i / 0o | 57 |
 | [road-noise-annoyance-odds-ratio.yml](engine-choice/road-noise-annoyance-odds-ratio.yml) | engine-choice | Road noise annoyance odds ratio: 3.033 per 10 dB, the node's | 5 | 5v / 1i / 0o | 3v / 0i / 0o | 48 |
-| [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 45 |
-| [sample-car-cost-per-mile.yml](engine-choice/sample-car-cost-per-mile.yml) | engine-choice | Sample car cost a mile: 9.19 1990 cents, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
-| [sample-car-cost-per-trip.yml](engine-choice/sample-car-cost-per-trip.yml) | engine-choice | Sample car cost a trip: 6.2 1990 cents, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
-| [sample-traveller-income.yml](engine-choice/sample-traveller-income.yml) | engine-choice | Sample traveller income: 55.0 thousand 1990 dollars, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
-| [sample-traveller-vehicles-per-worker.yml](engine-choice/sample-traveller-vehicles-per-worker.yml) | engine-choice | Sample traveller vehicles a worker: 1.00, read around the pack as a comparator | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
+| [road-noise-ihd-threshold.yml](engine-choice/road-noise-ihd-threshold.yml) | engine-choice | Road noise IHD threshold: 54 dB, the node's (retired) | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 52 |
+| [sample-car-cost-per-mile.yml](engine-choice/sample-car-cost-per-mile.yml) | engine-choice | Sample car cost a mile: 9.19 1990 cents, read around the pack as a comparator (retired) | 6 | 6v / 1i / 0o | 3v / 0i / 0o | 50 |
+| [sample-car-cost-per-trip.yml](engine-choice/sample-car-cost-per-trip.yml) | engine-choice | Sample car cost a trip: 6.2 1990 cents, read around the pack as a comparator (retired) | 6 | 6v / 1i / 0o | 3v / 0i / 0o | 50 |
+| [sample-traveller-income.yml](engine-choice/sample-traveller-income.yml) | engine-choice | Sample traveller income: 55.0 thousand 1990 dollars, read around the pack as a comparator (retired) | 6 | 6v / 1i / 0o | 3v / 0i / 0o | 50 |
+| [sample-traveller-vehicles-per-worker.yml](engine-choice/sample-traveller-vehicles-per-worker.yml) | engine-choice | Sample traveller vehicles a worker: 1.00, read around the pack as a comparator (retired) | 6 | 6v / 1i / 0o | 3v / 0i / 0o | 50 |
 | [seyfried-flow-tolerance.yml](engine-choice/seyfried-flow-tolerance.yml) | engine-choice | Seyfried flow tolerance | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 22 |
 | [signal-discharge-approach-length.yml](engine-choice/signal-discharge-approach-length.yml) | engine-choice | Signal discharge approach length: 400 m | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
 | [signal-discharge-arrival-headway.yml](engine-choice/signal-discharge-arrival-headway.yml) | engine-choice | Signal discharge arrival headway: 2.5 s | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 18 |
