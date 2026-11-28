@@ -133,6 +133,7 @@ kerb-split-probe
 cul-de-sac-probe
 levy-probe
 approval-lease-up-probe
+doubly-constrained-probe
 link-snapshot-probe
 noise-exposure-probe
 distribution-draw-probe

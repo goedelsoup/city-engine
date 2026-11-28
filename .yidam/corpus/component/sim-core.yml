@@ -92,6 +92,15 @@ description: |
   population with none where nothing is heard; the game reads Guski 2017's figures into it (see
   [the curve](../engine-choice/road-noise-annoyance-curve.yml)). [verified] Source:
   [sim-core](../../catalog/ce-sim-core.md) at 8a40ba37.
+  From 4bd5fd5b trips also balances: a table scaled pass by pass to each destination's
+  attraction and back to what each origin sent, until no destination misses by more than a
+  tolerance, the Fratar method's biproportional balancing, so a singly constrained gravity
+  model's table becomes the doubly constrained one's; a pair holding no trips gets none, and a
+  destination that cannot be reached is left with its misfit reported. [verified] Source:
+  crates/sim-core/src/trips.rs and [sim-core](../../catalog/ce-sim-core.md) at 4bd5fd5b. The
+  game can run its gravity model in that form and play does not (see [the distribution
+  form](../engine-choice/macro-trip-distribution-form.yml)). [verified] Source: [the doubly
+  constrained probe](../../catalog/ce-doubly-constrained-probe.md) at 6bd194d6.
 
 properties:
   crate: sim-core

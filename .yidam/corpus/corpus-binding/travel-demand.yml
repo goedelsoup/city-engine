@@ -162,6 +162,16 @@ description: |
   365's doubly constrained distribution, where the engine's is singly constrained, holds
   McFadden's price year open and declines the CBD rule, the charges' days and the commutes a week;
   the outstanding draft is answered. [verified] Source: the draft, re-read at b4522b0.
+  **The doubly constrained form, measured at 6bd194d6.** The gravity node's balancing sentence,
+  which the pack's formulation span leaves out, is read at the pin and run beside play:
+  sim_core::trips::balance balances the game's table to what each end draws when
+  macro-trip-distribution-form is doubly-constrained, which the binding now takes. On the
+  starter city and the grown one each end then draws what it sends, one Fratar pass within
+  3.4e-5, where singly constrained the blocks draw up to 4.1% more; the streets' busiest hour
+  moves less than 0.1%. Play keeps singly constrained, its entry still naming the node as open,
+  until the run's end asks. [verified] Source: [the doubly constrained
+  probe](../../catalog/ce-doubly-constrained-probe.md) and [the distribution
+  form](../engine-choice/macro-trip-distribution-form.yml).
 properties:
   corpus: travel-demand
   pack_commit: b4522b05f3443982e0f03eb75dff9fb0db951abf

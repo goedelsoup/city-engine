@@ -3473,27 +3473,33 @@ pub fn game_pedestrian_turns(pack: &Pack, defaults: &ChoicesFile) -> Result<Opti
 /// Where the game's trips go, as [`game_trip_distribution`] reads it: the `<set>/<purpose>` of
 /// NCHRP 365's gamma friction factor it picks, its b and its c per second, and the share of the
 /// busiest hour's block-to-block trips a pass of the feedback with assignment must move less than
-/// for the times to have settled.
+/// for the times to have settled, and whether the table is then balanced to what each end
+/// draws too, the doubly constrained form, or left holding what each end sends alone.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TripDistribution {
     pub picked: String,
     pub b: f64,
     pub c: f64,
     pub settled: f64,
+    pub doubly: bool,
 }
 
 /// Where the game's trips go: NCHRP 365's gravity model, singly constrained, its gamma friction
 /// factor that of the trip purpose the gameplay default `macro-trip-distribution` picks from the
 /// set travel-demand's pack exports, and the times it reads fed back from assignment until a pass
-/// moves less than the share gameplay default `trip-distribution-feedback` gives. Refuses a form
-/// other than the singly constrained one sim-core runs (`macro-trip-distribution-form`).
+/// moves less than the share gameplay default `trip-distribution-feedback` gives. The form is
+/// gameplay default `macro-trip-distribution-form`'s: singly constrained, each end's trips
+/// holding what it sends, or doubly constrained, the table then balanced to what each end
+/// attracts as NCHRP 365 balances it, by the Fratar method ([`sim_core::trips::balance`]).
+/// Refuses any other form.
 pub fn game_trip_distribution(td: &Pack, defaults: &ChoicesFile) -> Result<TripDistribution, String> {
     let get = |id: &str| defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"));
-    let (id, runs) = ("macro-trip-distribution-form", "singly-constrained");
-    let form = get(id)?.as_str().unwrap_or_default();
-    if form != runs {
-        return Err(format!("{id} is {form}; sim-core runs only {runs}"));
-    }
+    let id = "macro-trip-distribution-form";
+    let doubly = match get(id)?.as_str() {
+        Some("singly-constrained") => false,
+        Some("doubly-constrained") => true,
+        other => return Err(format!("{id} is {other:?}; sim-core runs singly-constrained and doubly-constrained")),
+    };
     let id = "macro-trip-distribution";
     let c = get(id)?;
     if c.gap_kind != pack::defaults::GapKind::Selection {
@@ -3513,7 +3519,7 @@ pub fn game_trip_distribution(td: &Pack, defaults: &ChoicesFile) -> Result<TripD
         Some(v) if v > 0.0 && v < 1.0 => v,
         _ => return Err(format!("{id} must be a share between 0 and 1")),
     };
-    Ok(TripDistribution { picked: format!("{}/{purpose}", set.id), b: si(set, &b)?, c: si(set, &cc)?, settled })
+    Ok(TripDistribution { picked: format!("{}/{purpose}", set.id), b: si(set, &b)?, c: si(set, &cc)?, settled, doubly })
 }
 
 /// When the trips of each of `land_uses`, by ITE code, start: the hourly shares in the set of

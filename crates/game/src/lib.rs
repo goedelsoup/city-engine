@@ -3053,7 +3053,11 @@ pub fn busiest_hour(city: &StarterCity, macro_: &MacroDefaults) -> usize {
 /// end sends to the blocks keeps its share of the whole but spreads over them by it, so a near
 /// block draws more than a far one ([`distribute_near`](sim_core::trips::distribute_near)); what
 /// it sends to the gates does not change, as a gate stands for many sites beyond it. A city that
-/// carries none, as one is parsed, spreads its trips by what each end sends alone.
+/// carries none, as one is parsed, spreads its trips by what each end sends alone. If the
+/// gravity model's form is doubly constrained ([`binding::TripDistribution::doubly`]) and the
+/// city's deterrence is its friction factor, the table is then balanced so each end's links
+/// draw what they send as well ([`sim_core::trips::balance`]), the gates' trips with the rest;
+/// play's form is singly constrained.
 pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Vec<Trips> {
     let ends = city.ends();
     let rates = end_rates(city, macro_, hour);
@@ -3070,8 +3074,19 @@ pub fn city_trips(city: &StarterCity, macro_: &MacroDefaults, hour: usize) -> Ve
         })
     };
     let apart = |o, d| near.time(block(o, true)?, block(d, false)?);
-    sim_core::trips::distribute_near(&origins, &destinations, allowed, apart, |t| near.falloff.weight(t))
+    let trips = sim_core::trips::distribute_near(&origins, &destinations, allowed, apart, |t| near.falloff.weight(t));
+    let gravity = Falloff::Gamma { b: macro_.distribution.b, c: macro_.distribution.c };
+    if !(macro_.distribution.doubly && near.falloff == gravity) {
+        return trips;
+    }
+    sim_core::trips::balance(&trips, &destinations, macro_.distribution.settled, BALANCING_PASSES).0
 }
+
+/// The most passes [`city_trips`] makes balancing the gravity model's table to what each end
+/// draws, when its form is doubly constrained ([`binding::TripDistribution::doubly`]); it stops
+/// sooner once no end's links miss what they draw by more than `trip-distribution-feedback`'s
+/// share.
+pub const BALANCING_PASSES: usize = 100;
 
 /// `trips`, between the links of the ends `from`, spread again over the links of `to`, the same
 /// ends in the same order, which send `sent`: what passed between two ends passes between them

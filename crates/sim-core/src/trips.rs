@@ -177,6 +177,69 @@ pub fn distribute_near(
     trips
 }
 
+/// How far a balanced table came to its ends: the passes made, and the most any destination's
+/// trips still missed its attraction by, as a share of it, after the last pass.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Balanced {
+    pub passes: usize,
+    pub misfit: f64,
+}
+
+/// `trips` balanced to both ends, biproportionally, as the Fratar method balances a gravity
+/// model's table: each pass scales every destination's trips to its attraction in
+/// `destinations`, then every origin's back to what it sent in `trips`, until no destination
+/// misses its attraction by more than `tolerance` of it, or for `most` passes. Each origin
+/// keeps what it sends; each destination draws, as near as the passes come, what it attracts,
+/// so the table is a doubly constrained gravity model's. A pair `trips` holds no trips between
+/// stays without any, so a destination that only one origin may reach, or that attracts more
+/// than the others send it, is not balanced and its misfit says so. Destinations `trips` ends
+/// none at are left out.
+pub fn balance(trips: &[Trips], destinations: &[(LinkId, f64)], tolerance: f64, most: usize) -> (Vec<Trips>, Balanced) {
+    use std::collections::HashMap;
+    let mut sent: HashMap<LinkId, f64> = HashMap::new();
+    for t in trips {
+        *sent.entry(t.origin).or_default() += t.rate;
+    }
+    let mut attracts: HashMap<LinkId, f64> = HashMap::new();
+    for &(d, a) in destinations {
+        *attracts.entry(d).or_default() += a;
+    }
+    let mut out = trips.to_vec();
+    let sums = |out: &[Trips], by: fn(&Trips) -> LinkId| {
+        let mut m: HashMap<LinkId, f64> = HashMap::new();
+        for t in out {
+            *m.entry(by(t)).or_default() += t.rate;
+        }
+        m
+    };
+    let misfit = |out: &[Trips]| {
+        sums(out, |t| t.destination)
+            .iter()
+            .filter_map(|(d, &n)| attracts.get(d).filter(|&&a| a > 0.0).map(|&a| ((n - a) / a).abs()))
+            .fold(0.0, f64::max)
+    };
+    let mut passes = 0;
+    while passes < most && misfit(&out) > tolerance {
+        let drawn = sums(&out, |t| t.destination);
+        for t in out.iter_mut() {
+            let n = drawn[&t.destination];
+            if n > 0.0 {
+                t.rate *= attracts.get(&t.destination).copied().unwrap_or(n) / n;
+            }
+        }
+        let now = sums(&out, |t| t.origin);
+        for t in out.iter_mut() {
+            let n = now[&t.origin];
+            if n > 0.0 {
+                t.rate *= sent[&t.origin] / n;
+            }
+        }
+        passes += 1;
+    }
+    let misfit = misfit(&out);
+    (out, Balanced { passes, misfit })
+}
+
 /// The gamma friction factor of a trip `t` apart, NCHRP Report 365's F = a × t^`b` × e^(`c` × t)
 /// with `c` per the unit `t` is in, its scale a left out as it cancels when an origin's trips
 /// are shared among its destinations. A unit of `t` other than the minutes the report reads
@@ -287,5 +350,27 @@ mod tests {
         let sent = |a: usize| trips.iter().filter(|t| t.origin == LinkId(a)).map(|t| t.rate).sum::<f64>();
         assert!((sent(0) - 0.3).abs() < 1e-12 && (sent(1) - 0.1).abs() < 1e-12);
         assert!(distribute(&o, &d, |_, _| false).is_empty());
+    }
+
+    #[test]
+    fn a_balanced_table_keeps_what_each_origin_sends_and_draws_what_each_destination_attracts() {
+        let o = [(LinkId(0), 3.0), (LinkId(1), 2.0), (LinkId(2), 1.0)];
+        let d = [(LinkId(3), 3.0), (LinkId(4), 2.0), (LinkId(5), 1.0)];
+        let apart = |o: LinkId, d: LinkId| Some(60.0 * (1.0 + (o.0 as f64 - (d.0 - 3) as f64).abs()));
+        let seed = distribute_near(&o, &d, |_, _| true, apart, |t| (-0.02 * t).exp());
+        let drawn = |t: &[Trips], l: usize| t.iter().filter(|t| t.destination == LinkId(l)).map(|t| t.rate).sum::<f64>();
+        let sent = |t: &[Trips], l: usize| t.iter().filter(|t| t.origin == LinkId(l)).map(|t| t.rate).sum::<f64>();
+        // Singly constrained, the near destinations draw off their attractions.
+        assert!((drawn(&seed, 5) - 1.0).abs() > 0.05);
+        let (b, how) = balance(&seed, &d, 1e-9, 1000);
+        assert!(how.misfit <= 1e-9 && how.passes > 1, "{how:?}");
+        for (l, r) in [(0, 3.0), (1, 2.0), (2, 1.0)] {
+            assert!((sent(&b, l) - r).abs() < 1e-9);
+        }
+        for (l, a) in [(3, 3.0), (4, 2.0), (5, 1.0)] {
+            assert!((drawn(&b, l) - a).abs() < 1e-8);
+        }
+        // A table already balanced takes no pass.
+        assert_eq!(balance(&b, &d, 1e-6, 1000).1.passes, 0);
     }
 }

@@ -755,3 +755,7 @@ At fcc32b02 game_pro_forma_stages reads ProFormaStages from the pro forma: appro
 observed range as its two ends, and lease_up_to_half and lease_up_to_nine_tenths as single
 values, each from the one set carrying it, required in mo and held in s, with the node, span and
 tier of each in sources. It chooses nothing from gameplay defaults, and nothing in play reads it.
+
+At 851a02b3 TripDistribution carries doubly, and game_trip_distribution reads
+macro-trip-distribution-form as singly-constrained or doubly-constrained, refusing any other;
+gameplay defaults still give singly-constrained.
