@@ -1168,8 +1168,15 @@ Run one signalized approach with
   sends times the friction factor t^b e^(ct) of the drive between them. Each block's trips are
   drawn by home-based work's curve, b −0.020 and c −0.123 a minute, and the model is singly
   constrained, each end sending what it sends and drawing what it is given: both gameplay
-  defaults, since the pack gives each trip purpose its own curve and travel-demand holds the
-  form open. The drive is fed back, as the corpus has it: the busiest hour's trips are spread on
+  defaults, since the pack gives each trip purpose its own curve, and the form the engine's
+  own. travel-demand's node now says NCHRP 365 balances the table to each zone's attractions
+  too, by the Fratar method, so the distribution it describes is doubly constrained; the engine
+  can run that form (`sim_core::trips::balance`) and play does not yet. On the starter city and
+  after a hundred rounds of development, singly constrained, each block draws 0.3% to 4.1% more
+  than it sends and the gates from 1.1% less to 0.2% more; balanced, each draws what it sends within
+  3.4e-5, one Fratar pass, and the feedback still settles in two, the mean drive between blocks
+  falls 0.09%, the trips to the gates rise 0.5% and the busiest hour's vehicle-hours and
+  vehicle-kilometres move less than 0.1% (`--example doubly-constrained-probe`). The drive is fed back, as the corpus has it: the busiest hour's trips are spread on
   the drive on empty streets, assigned, and spread again on the drive averaged over the passes
   so far until a pass would move less than 0.1% of the trips between the blocks, a gameplay
   default, the drive it would move them from kept; on the starter city that takes two passes
