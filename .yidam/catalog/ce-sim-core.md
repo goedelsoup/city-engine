@@ -1214,3 +1214,10 @@ no_stages_price_as_the_build_period_alone holds them equal exactly;
 approval_discounts_the_residual_and_leaves_break_even_where_lease_up_raises_it holds the
 residual scaled by exp(−r·A), break-even unmoved by approval and raised by exp(r·L) by lease-up.
 The crate's 257 tests pass.
+
+At 4bd5fd5b trips gains balance and Balanced: a table's trips scaled to each destination's
+attraction and back to each origin's sending, pass by pass, until the most any destination
+misses by is within a tolerance or a number of passes is reached, returning the passes made and
+that misfit; a_balanced_table_keeps_what_each_origin_sends_and_draws_what_each_destination_attracts
+holds a seed from distribute_near to its rows and columns and a balanced table to no further
+pass. The crate's 258 tests pass.

@@ -1734,3 +1734,10 @@ alone, as the pack's lease-up is apartments'. new_floor_pays_for_its_land_only_o
 also reads the pack's stages, 3.7 and 8.4 months of approval and 3 and 12 of lease-up, three
 sources. At a39d5481 the approval-lease-up-probe example, in the probes' run list after
 levy-probe, prices them beside play. The crate's 147 tests pass in release.
+
+At 851a02b3 city_trips balances the gravity model's table with sim_core::trips::balance when
+the distribution is doubly constrained and the city's deterrence is its gamma friction factor,
+within BALANCING_PASSES, 100, to trip-distribution-feedback's share; play's form is singly
+constrained, so nothing in play moves. At 6bd194d6 the doubly-constrained-probe example, in the
+probes' run list after approval-lease-up-probe, settles both forms. The crate's 147 tests pass
+in release.

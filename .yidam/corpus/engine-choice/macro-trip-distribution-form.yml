@@ -12,6 +12,21 @@ description: |
   So growth anywhere moves every end's arrivals, as [the distribution
   default](macro-trip-distribution.yml) finds over rounds of development, and a block nearer the
   rest draws more than it sends; a doubly constrained model would hold both. [inference]
+  At travel-demand's b4522b0 its gap no longer holds: the gravity node now says NCHRP 365
+  balances the table, most commonly by the Fratar method, so the distribution it describes is
+  doubly constrained, at verified, a sentence its pack's formulation span stops short of; the
+  entry still names the node as open, and play still runs singly constrained. [verified]
+  Source: [travel-demand's binding](../corpus-binding/travel-demand.yml), re-pinned at b4522b0,
+  and the node read at that pin. From 851a02b3 the binding takes doubly-constrained as well,
+  and game::city_trips then balances the gravity model's table to what each end draws.
+  [verified] Source: [the binding crate](../../catalog/ce-binding.md) and [the
+  game](../../catalog/ce-game.md) at 851a02b3. Measured beside play, the singly constrained
+  table has each block drawing 1.8% to 4.1% more than it sends in the busiest hour; balanced,
+  each draws what it sends, and the mean drive between blocks, the trips to the gates and the
+  busiest hour's vehicle-hours and vehicle-kilometres move by 0.52% at most, as the blocks are
+  under a minute apart. [verified] Source: [the doubly constrained
+  probe](../../catalog/ce-doubly-constrained-probe.md) at 6bd194d6. So on a lattice this close the form
+  decides what each end draws and little of what the streets carry. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-trip-distribution-form
