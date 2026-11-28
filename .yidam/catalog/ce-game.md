@@ -1727,3 +1727,10 @@ traveller is the estimation sample's: 55,000 1990 dollars, 1.0 vehicles a worker
 mile and 6.2 a trip, read from the travel-demand pack. The clearance-speed test reads 1.0668 m/s
 from the MUTCD set and refuses a default beside it, and the Lden and heart disease tests read
 the urban-environment-health pack's exposures in place of a pack built in the test.
+
+At fcc32b02 DevelopmentDefaults carries stages, sim_core::proforma::Stages, none as load gives
+it; residuals and growths price floor for living with them and floor for work with approval
+alone, as the pack's lease-up is apartments'. new_floor_pays_for_its_land_only_on_the_blocks_priced_over_break_even
+also reads the pack's stages, 3.7 and 8.4 months of approval and 3 and 12 of lease-up, three
+sources. At a39d5481 the approval-lease-up-probe example, in the probes' run list after
+levy-probe, prices them beside play. The crate's 147 tests pass in release.

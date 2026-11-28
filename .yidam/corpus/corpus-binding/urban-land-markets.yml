@@ -145,6 +145,15 @@ description: |
   values, their gaps saying what the pack now says. [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. The outstanding draft is answered,
   what the record cannot give held open. [verified] Source: the draft, re-read at 5848c00.
+  From fcc32b02 binding::game_pro_forma_stages reads the approval band and both lease-up points
+  from the pack at their tier, with no gameplay default, and play prices neither. [verified]
+  Source: [binding](../../catalog/ce-binding.md) at fcc32b02. Priced beside play by [the approval
+  and lease-up probe](../../catalog/ce-approval-lease-up-probe.md), approval, with the land
+  bought at application, scales each residual and leaves break-even and development where they
+  were; lease-up on floor for living raises its break-even from 1.1406 to 1.1639 at 3 months and
+  1.2367 at 12, and 100 rounds leave 2,805 and 2,655 dwellings against 2,860. [verified] Source:
+  the probe at a39d5481. Whether the pack's lease-up, national figures for apartments, stands for
+  the game's floor for living is the engine's reading, not the corpus's. [inference]
 properties:
   corpus: urban-land-markets
   pack_commit: 5848c0095049b131bebf06236db0e8ca70520662
