@@ -75,6 +75,14 @@ description: |
   pack's existing-use value, 0.88 to 0.96, and the landowner's premium, now 10 to 25 %, go unread,
   as a round adds floor to a standing block and demolishes nothing. [verified] Source:
   crates/binding/src/lib.rs, game_pro_forma's documentation, at c7decf31.
+  At the re-pin at 5848c009 the pack carries a pro forma's approval, 3.7 to 8.4 months, and an
+  apartment building's lease-up, about 3 months to half let and 12 to nine-tenths, with no single
+  value, and its node places the finance rate nearest in kind to the 7.28% speculative loan,
+  holding an apartment building's rate open; the floor-supply entry's span is re-quoted at
+  verified. [verified] Source: [urban-land-markets'
+  pack](../../catalog/pack-urban-land-markets.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. The build period does not yet read
+  approval or lease-up, and no value is changed.
 properties:
   choice_kind: gameplay-default
   key: pro-forma-finance-rate

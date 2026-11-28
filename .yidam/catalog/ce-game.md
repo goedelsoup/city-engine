@@ -1720,3 +1720,10 @@ off the cars' desired speed on the streets beside homes as a limit with a share 
 day beside the corpus's 20-in-30 mph signing, and reads what works that close a lane do to
 desired speed and whether any desired speed reads the grid's lane width. The game narrows no
 street. The crate's 148 tests pass in release.
+
+At afddd516 SampleTravellerDefaults and its test are deleted with the traveller probe
+(crates/game/examples/traveller-probe.rs, out of the probe list), and ModeSplitDefaults'
+traveller is the estimation sample's: 55,000 1990 dollars, 1.0 vehicles a worker, 9.19 cents a
+mile and 6.2 a trip, read from the travel-demand pack. The clearance-speed test reads 1.0668 m/s
+from the MUTCD set and refuses a default beside it, and the Lden and heart disease tests read
+the urban-environment-health pack's exposures in place of a pack built in the test.

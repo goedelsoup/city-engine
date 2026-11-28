@@ -1980,29 +1980,6 @@ impl ModeSplitDefaults {
     }
 }
 
-/// Model 26W's estimation sample's traveller, read around travel-demand's pack: the game's
-/// traveller with the sample's household income, vehicles a worker and drive-alone cost a mile
-/// and a trip from the gameplay defaults `sample-traveller-income`,
-/// `sample-traveller-vehicles-per-worker`, `sample-car-cost-per-mile` and
-/// `sample-car-cost-per-trip`, each with the span it is read from
-/// ([`binding::game_sample_traveller`]). The traveller probe splits the city at it; nothing in
-/// play reads it.
-#[derive(Debug, Clone)]
-pub struct SampleTravellerDefaults {
-    pub sample: binding::SampleTraveller,
-}
-
-impl SampleTravellerDefaults {
-    /// Reads the game's traveller as [`ModeSplitDefaults::load`] does and the sample's values
-    /// from gameplay-defaults.toml, under `root`, refusing each the day the pack carries it.
-    pub fn load(root: &Path) -> Result<Self, String> {
-        let (_, defaults) = traffic_design(root)?;
-        let game = ModeSplitDefaults::load(root)?.traveller;
-        let td = pack::load(&root.join("packs/travel-demand.json")).map_err(|e| e.to_string())?;
-        Ok(SampleTravellerDefaults { sample: binding::game_sample_traveller(&td, &defaults, &game)? })
-    }
-}
-
 /// Whether a crossing beside `phase`'s traffic shows WALK at `t`, s on the lens's clock: for
 /// `walk` s from the start of its phase's green.
 fn shows_walk(signals: &city::Signals, phase: city::Phase, walk: f64, t: f64) -> bool {
@@ -6376,29 +6353,6 @@ mod tests {
     }
 
     #[test]
-    fn the_sample_s_traveller_is_read_around_the_pack_with_its_spans_and_differs_from_the_game_s_in_four_values() {
-        let root = pack::repo_root().unwrap();
-        let game = ModeSplitDefaults::load(&root).unwrap().traveller;
-        let s = SampleTravellerDefaults::load(&root).unwrap().sample;
-        assert_eq!(s.traveller.income, 55_000.0);
-        assert_eq!(s.traveller.vehicles_per_worker, 1.0);
-        assert!((s.traveller.car_cost - 0.0919 / 1609.344).abs() < 1e-12);
-        assert!((s.traveller.car_cost_per_trip - 0.062).abs() < 1e-12);
-        let rest = Traveller {
-            income: game.income,
-            vehicles_per_worker: game.vehicles_per_worker,
-            car_cost: game.car_cost,
-            car_cost_per_trip: game.car_cost_per_trip,
-            ..s.traveller
-        };
-        assert_eq!(rest, game);
-        assert_eq!(game.income, 40_000.0);
-        assert!((game.car_cost - 1e-4).abs() < 1e-12 && game.car_cost_per_trip == 0.0);
-        assert!(s.income.span.contains("median 55.0") && s.income.node.ends_with("sample-workers.yml"));
-        assert!(s.car_cost_per_trip.span.contains("6.2 cents a trip") && s.car_cost_per_mile.span == s.car_cost_per_trip.span);
-    }
-
-    #[test]
     fn the_design_measures_read_the_half_mile_buffer_and_the_pack_s_design_effects_and_apply_them_to_nothing() {
         let root = pack::repo_root().unwrap();
         let d = DesignMeasureDefaults::load(&root).unwrap();
@@ -7849,43 +7803,30 @@ mod tests {
     }
 
     #[test]
-    fn the_clearance_speed_is_read_from_the_pack_in_ft_s_the_day_the_timing_carries_it() {
+    fn the_clearance_speed_is_read_from_the_pack_in_ft_s_and_a_default_beside_it_is_refused() {
         let root = pack::repo_root().expect("repo root");
         let (mut td, mut defaults) = traffic_design(&root).expect("defaults");
         let id = "pedestrian-clearance-speed";
-        let (walk, as_default) = binding::game_walk_signals(&td, &defaults).expect("timing");
-        assert_eq!((walk, as_default), (7.0, 1.07));
-        fn entry<'a>(defaults: &'a mut pack::defaults::ChoicesFile, id: &str) -> &'a mut pack::defaults::Choice {
-            defaults.entries.iter_mut().find(|c| c.id == id).expect("entry")
-        }
+        // From traffic-design's 7df02bda the MUTCD's set carries its 3.5 ft/s, and the default is gone.
+        let (walk, speed) = binding::game_walk_signals(&td, &defaults).expect("timing");
+        assert_eq!(walk, 7.0);
+        assert!((speed - 1.0668).abs() < 1e-12, "{speed}");
+        assert!(defaults.get(id).is_none());
         fn timing(td: &mut pack::Pack) -> &mut pack::model::ParameterSet {
             let m = td.models.iter_mut().find(|m| m.node == binding::MUTCD_PEDESTRIAN_TIMING_NODE).expect("MUTCD");
             m.parameter_sets.first_mut().expect("the 11th edition's set")
         }
-        // A default in no unit, or in one that is not a speed, is refused.
-        entry(&mut defaults, id).unit = None;
-        let e = binding::game_walk_signals(&td, &defaults).expect_err("no unit");
-        assert!(e.contains("with no unit"), "{e}");
-        entry(&mut defaults, id).unit = Some(pack::units::Unit::Foot);
-        let e = binding::game_walk_signals(&td, &defaults).expect_err("a length");
-        assert!(e.contains("is in ft;"), "{e}");
-        entry(&mut defaults, id).unit = Some(pack::units::Unit::MetrePerSecond);
-        // The pack carries the MUTCD's speed as the sibling's generator would name it, in ft/s.
-        let mut p = timing(&mut td).get("walk_minimum").expect("walk_minimum").clone();
-        p.name = "clearance_walking_speed".into();
-        p.value = Some(3.5);
-        p.unit = pack::units::Unit::FootPerSecond;
-        timing(&mut td).parameters.push(p);
-        let e = binding::game_walk_signals(&td, &defaults).expect_err("figure beside the pack's");
+        let mut stale = defaults.entries[0].clone();
+        stale.id = id.into();
+        defaults.entries.push(stale);
+        let e = binding::game_walk_signals(&td, &defaults).expect_err("a figure beside the pack's");
         assert!(e.contains("now carries clearance_walking_speed") && e.contains("delete gameplay default"), "{e}");
         defaults.entries.retain(|c| c.id != id);
-        let (_, from_pack) = binding::game_walk_signals(&td, &defaults).expect("read from the pack");
-        assert!((from_pack - 1.0668).abs() < 1e-12, "{from_pack}");
-        // The node's "about 1.07 m/s" is 0.3% above the exact figure; an 18 m crossing clears 0.05 s later.
-        assert!((18.0 / from_pack - 18.0 / as_default - 0.0505).abs() < 0.001);
         timing(&mut td).parameters.iter_mut().find(|p| p.name == "clearance_walking_speed").unwrap().unit = pack::units::Unit::Foot;
         let e = binding::game_walk_signals(&td, &defaults).expect_err("a length in the pack");
         assert!(e.contains("clearance_walking_speed is in ft;"), "{e}");
+        timing(&mut td).parameters.retain(|p| p.name != "clearance_walking_speed");
+        assert!(binding::game_walk_signals(&td, &defaults).is_err(), "neither the pack nor a default gives the speed");
     }
 
     #[test]
@@ -8578,69 +8519,26 @@ mod tests {
         assert_eq!(by_price_year(&same)[1], (2002, lines[0].a_year + lines[1].a_year, 0.0));
     }
 
-    /// urban-environment-health's pack as it would be once it carries the Lden exposure and the
-    /// IHD effect's threshold in the places city-engine's schema gives them, with the spans its
-    /// generator holds for them; the shape is under test, not the corpus.
-    fn ueh_with_lden(root: &Path) -> Pack {
-        let mut ueh = pack::load(&root.join("packs/urban-environment-health.json")).unwrap();
-        let src = |span: &str| pack::Source { node: binding::LDEN_NODE.into(), span: span.into(), tier_span: None, note: None };
-        let period = |name: &str, start: &str, end: &str| pack::Period {
-            name: name.into(),
-            start: start.into(),
-            end: end.into(),
-            movable: true,
-            tier: pack::Tier::Verified,
-            source: src("by default 07.00 to 19.00, 19.00 to 23.00 and 23.00 to 07.00 local time."),
-        };
-        let template = ueh.source_terms[0].parameter_sets[0].parameters[0].clone();
-        let penalty = |name: &str, value: f64| pack::Parameter {
-            name: name.into(),
-            value: Some(value),
-            unit: pack::Unit::Decibel,
-            tier: pack::Tier::Verified,
-            source: src("with a 5 dB penalty"),
-            ..template.clone()
-        };
-        ueh.exposures.push(pack::Exposure {
-            node: binding::LDEN_NODE.into(),
-            label: "Lden".into(),
-            metric: "Lden".into(),
-            unit: pack::Unit::Decibel,
-            parameters: vec![penalty("evening_penalty", 5.0), penalty("night_penalty", 10.0)],
-            periods: vec![period("day", "07:00", "19:00"), period("evening", "19:00", "23:00"), period("night", "23:00", "07:00")],
-        });
-        let effect = ueh.effects.iter_mut().find(|e| e.id == binding::ROAD_NOISE_IHD_EFFECT).unwrap();
-        effect.magnitude.as_mut().unwrap().threshold = Some(pack::Threshold {
-            value: 54.0,
-            unit: pack::Unit::Decibel,
-            tier: pack::Tier::Verified,
-            source: src("The curve suggests a threshold at 54 dB,"),
-        });
-        ueh
-    }
-
     #[test]
-    fn the_lden_and_its_ihd_threshold_come_from_the_pack_once_it_carries_them_and_its_defaults_must_go() {
+    fn the_lden_and_its_ihd_threshold_come_from_the_pack_and_a_default_beside_them_is_refused() {
         let root = pack::repo_root().unwrap();
         let (_, mut defaults) = traffic_design(&root).unwrap();
-        let ueh = pack::load(&root.join("packs/urban-environment-health.json")).unwrap();
-        let (from_defaults, (_, risk)) =
-            (binding::game_lden(&ueh, &defaults).unwrap(), binding::game_road_noise_ihd(&ueh, &defaults).unwrap());
-        let carried = ueh_with_lden(&root);
-        assert!(binding::game_lden(&carried, &defaults).unwrap_err().contains("delete the gameplay default lden-hours"));
-        assert!(binding::game_road_noise_ihd(&carried, &defaults)
+        let mut ueh = pack::load(&root.join("packs/urban-environment-health.json")).unwrap();
+        // From urban-environment-health's 3443843a the pack carries both, and the defaults are gone.
+        let l = binding::game_lden(&ueh, &defaults).unwrap();
+        assert_eq!((l.day_from, l.evening_from, l.night_from, l.evening_penalty, l.night_penalty), (7, 19, 23, 5.0, 10.0));
+        assert_eq!(binding::game_road_noise_ihd(&ueh, &defaults).unwrap().1.threshold, 54.0);
+        for id in ["lden-hours", "road-noise-ihd-threshold"] {
+            let mut stale = defaults.entries[0].clone();
+            stale.id = id.into();
+            defaults.entries.push(stale);
+        }
+        assert!(binding::game_lden(&ueh, &defaults).unwrap_err().contains("delete the gameplay default lden-hours"));
+        assert!(binding::game_road_noise_ihd(&ueh, &defaults)
             .unwrap_err()
             .contains("delete the gameplay default road-noise-ihd-threshold"));
-        defaults
-            .entries
-            .retain(|c| !["lden-hours", "lden-evening-penalty", "lden-night-penalty", "road-noise-ihd-threshold"].contains(&c.id.as_str()));
-        let l = binding::game_lden(&carried, &defaults).unwrap();
-        let f = &from_defaults;
-        assert_eq!(
-            (l.day_from, l.evening_from, l.night_from, l.evening_penalty, l.night_penalty),
-            (f.day_from, f.evening_from, f.night_from, f.evening_penalty, f.night_penalty)
-        );
-        assert_eq!(binding::game_road_noise_ihd(&carried, &defaults).unwrap().1.threshold, risk.threshold);
+        defaults.entries.retain(|c| !["lden-hours", "road-noise-ihd-threshold"].contains(&c.id.as_str()));
+        ueh.exposures.clear();
         assert!(binding::game_lden(&ueh, &defaults).is_err(), "neither the pack nor a default gives the hours");
     }
 

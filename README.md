@@ -161,9 +161,9 @@ slice of traffic:
   held. The game takes each street's two ways to the buildings beside it, 6.6 and 17.4 m away
   across the level's sidewalk and lanes, as a line source on hard ground, with no ground effect
   or screening, and weights each hour's level into an Lden, a block hearing its loudest side
-  (`--example noise-exposure-probe`). The Lden's 5 and 10 dB penalties and the 54 dB threshold
-  of urban-environment-health's heart disease effect are read from nodes its pack leaves out,
-  and the hours, day from 07:00, evening from 19:00 and night from 23:00, are a gameplay default.
+  (`--example noise-exposure-probe`). The Lden's 5 and 10 dB penalties, its hours, day from
+  07:00, evening from 19:00 and night from 23:00, and the 54 dB threshold of
+  urban-environment-health's heart disease effect are read from its pack's exposures, from afddd516.
   Every façade in the starter city hears 65.6 to 67.2 dB, so every dwelling's relative risk of
   ischaemic heart disease is raised by about 1.064, and 40 rounds of growth add 0.05 dB.
   `Game::noise_health` weights that risk over the dwellings, and the viewer's `N` key shows it
@@ -315,8 +315,8 @@ slice of traffic:
   each such point, or 30 m, a gameplay default, where it gives none; a radius of 0 or less, or
   arcs that do not fit along the stretch between two bends, are refused. Every piece ending at a
   bend has its desired speed capped at traffic-design's fastest-path speed–radius relation at
-  that radius, V = 3.4614 R^0.3673 in mph with R in ft, the exponent exported and the
-  coefficient quoted from the pack's node as a labelled gameplay default; a car reaches a bend
+  that radius, V = 3.4614 R^0.3673 in mph with R in ft, the exponent and, from afddd516, the
+  coefficient both read from the pack's set, its context saying R is in ft; a car reaches a bend
   of 30 m at 30.0 km/h against a cap of 30.1, one of 15 m at 23.3, and the same point on a
   street run straight at 52.1, and meso loads the pieces at the capped speed, so a bent street
   through a home block carries 573 vehicles a day where the straight one carries 3823
@@ -563,25 +563,22 @@ flows plus its distance beyond the gate: the split runs inside the gravity model
 settle on the busiest hour, each pass splitting the spread trips at the car times of the flows
 averaged so far and assigning them, and every hour is then split at the busiest hour's settled
 flows, the gameplay default `macro-mode-split-car-time`. Splitting again at the assignment's
-own flows round after round leaves the busiest hour at 3,729 vehicles an hour, its largest
+own flows round after round leaves the busiest hour at 3,789 vehicles an hour, its largest
 change 0.000, as the split in play is already settled at its own traffic; the streets run 4.3% slower than empty and most of a trip's time is beyond
-the gates (`--example congested-split-probe`). The worker, the car's cost and the
-density are five gameplay defaults, the commute probes' figures; the shared rides' times and the
-bike's speed are Model 26W's estimation sample's, from travel-demand's pack. Over the day the game runs 42,122 of the 49,959 vehicles ITE's rates give, 0.843
+the gates (`--example congested-split-probe`). The density is a gameplay default,
+the commute probes' figure; the worker, the car's cost, the shared rides' times and the bike's
+speed are Model 26W's estimation sample's, from travel-demand's pack. Over the day the game runs 42,773 of the 49,959 vehicles ITE's rates give, 0.856
 (`--example play-split-probe`). `Game::set_cordon` puts the charge into play: over the office
-blocks at 17:00 it cuts vehicles crossing inward from 218 an hour to 199 at 4 dollars, 8.7%.
+blocks at 17:00 it cuts vehicles crossing inward from 223 an hour to 210 at 4 dollars, 5.9%.
 That is less than in the commute probe, because a trip in play also drives its distance beyond
 the gates, so the charge is a smaller part of what it costs.
-The worker is not Model 26W's estimation sample's. The sample's household income, vehicles a
-worker and drive-alone cost, which travel-demand's pack withholds for units the schema has only
-since cb44e0e6, are read around the pack as four labelled gameplay defaults with their spans
-(`SampleTravellerDefaults`), and a probe splits the day at the game's traveller and at the
-sample's (`--example traveller-probe`, at c84b3330). At the sample's the city walks 8.2% fewer trips,
-a share of 0.0903 against 0.0984, and drives 1.54% more vehicles and 1.30% more vehicle-km;
-income from 40,000 to 55,000 1990 dollars carries nearly all of it, the cheaper mile (9.19
-cents against 16.09) and the 6.2 cents a trip nearly cancel, and the vehicles a worker are
-equal. Nothing in play reads the four; whether the game's traveller becomes the sample's is a
-decision the figures inform.
+From afddd516 the worker is Model 26W's estimation sample's: travel-demand's pack, re-pinned at
+`b4522b05`, carries the sample's household income, 55.0 thousand 1990 dollars, vehicles a worker,
+1.00, and drive-alone cost, 9.19 cents a mile and 6.2 a trip, and the game's 40,000 dollars and
+16.09 cents a mile retire. Before then a probe split the day at both travellers
+(`--example traveller-probe`, at c84b3330, since deleted): at the sample's the city walked 8.2%
+fewer trips, a share of 0.0903 against 0.0984, and drove 1.54% more vehicles and 1.30% more
+vehicle-km, income carrying nearly all of it, and that shift is now play's.
 The split also walks and cycles some trips, and the game counts that time
 (`--example active-travel-probe`). A charge of 4 dollars raises the day's walking from 2,445.7 to
 2,493.3 person-hours and its cycling from 485.9 to 492.2. WHO HEAT is stated per person, so the
@@ -1203,13 +1200,12 @@ Run one signalized approach with
   junctions, one crossing square to each leg, 18 m kerb to kerb over a street's five lanes, set
   back along the leg to where its kerbs have drawn clear of the next leg's; the lane and
   sidewalk widths are level content. A crossing lets walkers step off only in the first 7 s of the
-  through green it runs beside, and its clearance is timed at 1.07 m/s, so the game refuses a
+  through green it runs beside, and its clearance is timed at 1.0668 m/s, so the game refuses a
   level whose green, amber and all-red leave a crossing less than its walk and clearance. The walk
   is the MUTCD floor traffic-design's pack exports, picked over its low-volume 4 s by a gameplay
-  default; the clearance speed is the MUTCD's 3.5 ft/s, which the corpus holds as a parameter of
-  the timing and the pack leaves out because the corpus's unit table maps no ft/s, so it is a
-  gameplay default quoting the walking speed node's 1.07 m/s; the schema lists ft/s, and the
-  binding reads the set's speed in place of the default the day the pack carries it. 60 walkers an hour come in at each end of a sidewalk at the city's
+  default; the clearance speed is the MUTCD's 3.5 ft/s, which the pack's MUTCD set carries from
+  traffic-design `7df02bda` and the binding reads, from afddd516, in place of the gameplay
+  default's 1.07 m/s. 60 walkers an hour come in at each end of a sidewalk at the city's
   edge and walk a shortest way to another end drawn at random, keeping only to WALK; no corpus
   holds any of that, so it is gameplay values. They run on the social force kernel at micro's
   step while the lens is on, from a seed of their own, and leave above speed 20. A micro
@@ -2084,7 +2080,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**365 nodes** · 20 open · 345 sources · claims 2874v / 1177i / 40o · edges 888v / 24i / 0o · genesis 2026-10-18
+**365 nodes** · 20 open · 345 sources · claims 2917v / 1178i / 40o · edges 888v / 24i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

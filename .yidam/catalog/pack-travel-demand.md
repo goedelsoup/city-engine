@@ -73,3 +73,11 @@ one set, table-14, gives b and c for three purposes, each verified: home-based w
 in 1 and hbw_c -0.123 per min; home-based other, hbo_b -1.285 and hbo_c -0.094 per min; and
 non-home-based, nhb_b -1.332 and nhb_c -0.1 per min. The two mode choice models, the effects and
 the scenarios are unchanged.
+
+Re-read at afddd516, pinned at travel-demand b4522b05f344. The estimation sample's set
+mtc-1990-estimation-sample gains sample_income 55.0 thousand 1990 dollars and
+sample_vehicles_per_worker 1.0, both verified, and sample_da_cost_per_mile 9.19 cents a mile and
+sample_da_cost_per_trip 6.2 cents a trip, both inference: 43 parameters in 4 sets. MTC's CBD
+rule is withheld for its total acres against the file's net ones, and the charges' days a year
+and England's commutes a week are named as figures the schema cannot carry. The models' forms,
+the effects and the scenarios are unchanged.

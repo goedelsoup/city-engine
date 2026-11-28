@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Lden hours: day from 07:00, evening from 19:00, night from 23:00"
+label: "Lden hours: day from 07:00, evening from 19:00, night from 23:00 (retired)"
 description: |
   A gameplay default, not a corpus claim: the game's Lden takes the day from 07:00, the evening
   from 19:00 and the night from 23:00, so twelve hours carry no penalty, four the evening's and
@@ -22,6 +22,13 @@ description: |
   figures once it carries them and refuses this default while it stands beside them, so the
   entry is deleted when the pack fills its gap. [verified] Source: [the binding
   crate](../../catalog/ce-binding.md) at 52587c9b.
+  Retired at afddd516. urban-environment-health's pack, re-pinned at 3443843, carries the Lden
+  exposure and the 54 dB threshold in its exposures section, so the binding's game_lden reads the
+  periods from 7, 19 and 23 hours from the pack. [verified] Source: [urban-environment-health's
+  pack](../../catalog/pack-urban-environment-health.md) and [the binding
+  crate](../../catalog/ce-binding.md), both read at afddd516. The gameplay defaults no longer hold
+  the entry. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  afddd516. The rest gives the entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: lden-hours

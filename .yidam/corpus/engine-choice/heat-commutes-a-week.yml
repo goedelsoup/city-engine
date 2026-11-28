@@ -64,6 +64,9 @@ description: |
   probe](../../catalog/ce-active-travel-probe.md) at 0340dddb. The worker is still a reading of the
   engine's mean trip, a commute a week now England's 2013/14 rate rather than five weekdays' round
   trips. [inference]
+  At the re-pin at b4522b0 travel-demand declines to export the finding, naming the commutes a
+  week as a figure the engine's schema cannot carry. [verified] Source: [travel-demand's
+  pack](../../catalog/pack-travel-demand.md) at b4522b0. The value is unchanged.
 properties:
   choice_kind: gameplay-default
   key: heat-commutes-a-week

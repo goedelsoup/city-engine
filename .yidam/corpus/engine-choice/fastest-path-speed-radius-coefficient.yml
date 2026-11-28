@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack"
+label: "Fastest-path speed–radius coefficient: 3.4614 mph with R in ft, read around the pack (retired)"
 description: |
   A gameplay default, not a corpus claim: from c868c17c the coefficient A of the fastest-path
   relation's e = −0.02 set is 3.4614 mph with R in ft, and binding's game_bend_speed composes
@@ -34,6 +34,14 @@ description: |
   does not repeat it. [verified] Source:
   [traffic-design's omissions file](../../catalog/td-engine-pack-omissions.md), read at
   5d7dac29, and [the ft/s draft](../../catalog/oq-td-fts-export.md).
+  Retired at afddd516. traffic-design's pack, re-pinned at 7df02bd, maps ft/s and mph, and both
+  fastest-path sets carry their coefficient A in mph with R's unit in ft said in the set's
+  context, so the binding's game_bend_speed reads A from the set the cross slope selects.
+  [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md) and [the
+  binding crate](../../catalog/ce-binding.md), both read at afddd516. The gameplay defaults no
+  longer hold the entry. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. The rest gives the entry while it
+  stood.
 properties:
   choice_kind: gameplay-default
   key: fastest-path-speed-radius-coefficient

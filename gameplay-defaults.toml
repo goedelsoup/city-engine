@@ -343,20 +343,6 @@ rationale = "The game's crossings show WALK for the guidance's floor from the st
 used_by = "binding::game_walk_signals, through game::PedestrianDefaults::load. The game loop opens each crossing for it, and game::PedestrianDefaults::check, which game::Game::set_walkers runs, refuses a level whose phases leave no room for it and the clearance."
 
 [[entry]]
-id = "pedestrian-clearance-speed"
-not_a_corpus_claim = true
-value = 1.07
-unit = "m/s"
-corpus = "traffic-design"
-gap_kind = "unexported"
-omitted_node = "design-standard/mutcd-pedestrian-walking-speed.yml"
-span = "The pedestrian clearance time should let a pedestrian who leaves the curb at the end of WALK reach the far side, or a median wide enough to wait in, at 3.5 ft/s (about 1.07 m/s). Where slower pedestrians or wheelchair users routinely cross, a lower speed should be considered. Up to 4 ft/s may be used where an extended push-button press gives slower pedestrians a longer clearance time. [verified]"
-tier = "verified"
-gap = "traffic-design's pack at 0bd97e7b exports MUTCD pedestrian signal timing with its walk and buffer intervals, and gives its walking speed v_p, 3.5 ft/s, in the timing's formulation; the corpus holds it as a parameter of the timing, mutcd-pedestrian-signal-timing-clearance-walking-speed, 3.5 ft/s, which its generator leaves out of the pack because its unit table maps no ft/s. The engine's schema carries ft/s, and the binding refuses this default the day the set carries clearance_walking_speed. Its MUTCD walking speed node holds the speed in prose, in ft/s with the node's own conversion, 1.07 m/s; 3.5 ft/s is 1.0668."
-rationale = "The game checks that each crossing's walk and its clearance, the crossing's length at this speed, end before the next phase's green, so a walker who leaves the kerb as WALK ends reaches the far side at it before conflicting traffic is released. The figure is the node's, in its own conversion to m/s; reading it around the pack is the engine's doing, and the entry stands until the pack carries it. The timing's buffer interval, at least 2 s, is not yet added to the check."
-used_by = "binding::game_walk_signals, through game::PedestrianDefaults::load; game::PedestrianDefaults::check, which game::Game::set_walkers runs, refuses a level whose phases leave no room for a crossing's walk and clearance."
-
-[[entry]]
 id = "pedestrian-arrivals"
 not_a_corpus_claim = true
 value = 60
@@ -451,26 +437,6 @@ rationale = "The cost occupancy, the divisor of the cost Model 26W's coefficient
 used_by = "binding::game_shared_ride_3plus_occupancy, through game::PersonTripDefaults::load, read by the commute probe. The game loop reads it through game::ModeSplitDefaults::load, for the vehicles a split drives and the share of a vehicle's cost and charge each rider pays."
 
 [[entry]]
-id = "macro-traveller-income"
-not_a_corpus_claim = true
-value = 40000
-corpus = "travel-demand"
-gap_kind = "absent"
-gap = "travel-demand holds Model 26W's estimation sample's household income, a median of 55.0 thousand 1990 dollars, and its pack at 3f879794 withholds it for a unit; the schema holds 1000 USD1990 from the traveller-units phase, and the pack predates it. It holds the sample's values typical of Bay Area workers in 1990 and of nothing else, and no corpus holds the city's workers."
-rationale = "Every trip's maker has a household income of 40,000 1990 dollars a year, in the money of the model's estimate. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
-used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_income, when the pack's is read."
-
-[[entry]]
-id = "macro-traveller-vehicles-per-worker"
-not_a_corpus_claim = true
-value = 1
-corpus = "travel-demand"
-gap_kind = "absent"
-gap = "travel-demand holds Model 26W's estimation sample's vehicles a worker, a median of 1.00, and its pack at 3f879794 withholds it for a unit; the schema holds veh/worker from the traveller-units phase, and the pack predates it. It holds the sample's values typical of Bay Area workers in 1990 and of nothing else, and no corpus holds the city's workers."
-rationale = "One vehicle a worker, so that every trip's maker has a car to drive. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
-used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_vehicles_per_worker, when the pack's is read."
-
-[[entry]]
 id = "macro-work-zone-cbd"
 not_a_corpus_claim = true
 value = false
@@ -490,82 +456,6 @@ open_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-b
 gap = "travel-demand's pack at 0bebf6c4 omits Model 26W's employment density terms, their nodes holding the unit open: the label is not the variable's scale, and the scale is not stated. The terms enter by koppelman-bhat-2006-model-26w-employment-density."
 rationale = "24, the median of the estimation data in the variable's own unit, handed to the binding as if in the printed unit, so that a split sits in the middle of the data the model was fitted to; every work zone takes it. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about any city's jobs."
 used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
-
-[[entry]]
-id = "macro-car-cost-per-km"
-not_a_corpus_claim = true
-value = 0.10
-corpus = "travel-demand"
-gap_kind = "absent"
-gap = "travel-demand holds that outside the CBDs Model 26W's estimation sample drives alone at 9.19 cents a mile plus 6.2 cents a trip, and its pack at 3f879794 withholds it for a unit; the schema holds cents1990/mi and cents1990/trip from the traveller-units phase, and the pack predates them. That cost has a per-trip part, which macro-car-cost-per-trip holds the place for, and no corpus holds what the city's trips cost."
-rationale = "A vehicle costs 10 1990 cents a km to drive, shared among its riders. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about workers."
-used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_da_cost_per_mile, when the pack's is read."
-
-[[entry]]
-id = "macro-car-cost-per-trip"
-not_a_corpus_claim = true
-value = 0
-corpus = "travel-demand"
-gap_kind = "absent"
-gap = "travel-demand holds that outside the CBDs Model 26W's estimation sample drives alone at 9.19 cents a mile plus 6.2 cents a trip, and its pack at 3f879794 withholds the cost for a unit of money over a distance; the schema holds cents1990/mi and cents1990/trip from the traveller-units phase, and the pack predates them. No corpus holds what the city's trips cost."
-rationale = "A vehicle's trip costs nothing beside its distance, so that the game's cost stays the per-km figure it has always been until the pack's per-trip part is read. The place is the engine's, in Model 26W's 1990 dollars, shared among a vehicle's riders as the distance's cost is; it is a gameplay value, not a claim about workers."
-used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split; refused once the pack's sample set carries sample_da_cost_per_trip, when the pack's is read."
-
-[[entry]]
-id = "sample-traveller-income"
-not_a_corpus_claim = true
-value = 55.0
-unit = "1000 USD1990"
-corpus = "travel-demand"
-gap_kind = "unexported"
-omitted_node = "finding/mtc-1990-bay-area-work-sample-workers.yml"
-span = "Household income has median 55.0 and mean 58.5 thousand 1990 dollars, 10th and 90th percentiles 22.5 and 112.5, coded at fifteen bracket midpoints. [verified]"
-tier = "verified"
-gap = "travel-demand's pack at 3f879794 withholds the estimation sample's household income, which its workers node holds as a median of 55.0 thousand 1990 dollars, verified, because the schema had no 1000 USD1990 when the pack was computed; the schema holds it from cb44e0e6 and the pack predates it. The game's traveller has 40,000 (macro-traveller-income)."
-rationale = "The traveller probe splits the founded city's trips at the game's traveller and again at the sample's, this income in place of macro-traveller-income, and prints what moves; nothing in play reads it. Reading it around the pack is the engine's doing, and the entry stands until the pack's estimation-sample set carries sample_income, when binding::game_sample_traveller refuses it and the pack's is read; it is a comparator, not a claim about the city's workers."
-used_by = "binding::game_sample_traveller, through game::SampleTravellerDefaults::load; the traveller probe prints it as the sample's."
-
-[[entry]]
-id = "sample-traveller-vehicles-per-worker"
-not_a_corpus_claim = true
-value = 1.00
-unit = "veh/worker"
-corpus = "travel-demand"
-gap_kind = "unexported"
-omitted_node = "finding/mtc-1990-bay-area-work-sample-workers.yml"
-span = "Vehicles a worker has median 1.00 and mean 1.33, 10th and 90th percentiles 0.50 and 2.00; 3.2% of workers have none and 47.5% exactly one. [verified]"
-tier = "verified"
-gap = "travel-demand's pack at 3f879794 withholds the estimation sample's vehicles a worker, which its workers node holds as a median of 1.00, verified, because the schema had no veh/worker when the pack was computed; the schema holds it from cb44e0e6 and the pack predates it. The game's traveller has 1 (macro-traveller-vehicles-per-worker), the same figure."
-rationale = "The traveller probe splits the founded city's trips at the sample's traveller with this in place of macro-traveller-vehicles-per-worker, which being equal moves nothing, and prints it beside the mean of 1.33 the span also holds; nothing in play reads it. The entry stands until the pack's estimation-sample set carries sample_vehicles_per_worker, when binding::game_sample_traveller refuses it and the pack's is read; it is a comparator, not a claim about the city's workers."
-used_by = "binding::game_sample_traveller, through game::SampleTravellerDefaults::load; the traveller probe prints it as the sample's."
-
-[[entry]]
-id = "sample-car-cost-per-mile"
-not_a_corpus_claim = true
-value = 9.19
-unit = "cents1990/mi"
-corpus = "travel-demand"
-gap_kind = "unexported"
-omitted_node = "finding/mtc-1990-bay-area-work-sample-level-of-service.yml"
-span = "Outside the CBDs drive alone costs 9.19 cents a mile plus 6.2 cents a trip by least squares, and its cost a mile has median 9.79 over all workers. [verified]"
-tier = "verified"
-gap = "travel-demand's pack at 3f879794 withholds the estimation sample's drive-alone cost, which its level-of-service node holds as 9.19 cents a mile plus 6.2 cents a trip outside the CBDs, verified, because the schema had no unit of money over a distance when the pack was computed; the schema holds cents1990/mi from cb44e0e6 and the pack predates it. The game's car costs 0.10 1990 dollars a km (macro-car-cost-per-km), 16.09 cents a mile."
-rationale = "The traveller probe splits the founded city's trips at the sample's traveller with this, with sample-car-cost-per-trip, in place of the game's per-km cost, and prints what moves; nothing in play reads it. The entry stands until the pack's estimation-sample set carries sample_da_cost_per_mile, when binding::game_sample_traveller refuses it and the pack's is read; it is a comparator, not a claim about what the city's trips cost."
-used_by = "binding::game_sample_traveller, through game::SampleTravellerDefaults::load; the traveller probe prints it as the sample's."
-
-[[entry]]
-id = "sample-car-cost-per-trip"
-not_a_corpus_claim = true
-value = 6.2
-unit = "cents1990/trip"
-corpus = "travel-demand"
-gap_kind = "unexported"
-omitted_node = "finding/mtc-1990-bay-area-work-sample-level-of-service.yml"
-span = "Outside the CBDs drive alone costs 9.19 cents a mile plus 6.2 cents a trip by least squares, and its cost a mile has median 9.79 over all workers. [verified]"
-tier = "verified"
-gap = "travel-demand's pack at 3f879794 withholds the estimation sample's drive-alone cost, whose per-trip part its level-of-service node holds as 6.2 cents a trip outside the CBDs, verified, because the schema had no unit of money a trip when the pack was computed; the schema holds cents1990/trip from cb44e0e6 and the pack predates it. The game's car costs nothing a trip (macro-car-cost-per-trip)."
-rationale = "The traveller probe splits the founded city's trips at the sample's traveller with this, with sample-car-cost-per-mile, in place of the game's cost, and prints what moves; nothing in play reads it. The entry stands until the pack's estimation-sample set carries sample_da_cost_per_trip, when binding::game_sample_traveller refuses it and the pack's is read; it is a comparator, not a claim about what the city's trips cost."
-used_by = "binding::game_sample_traveller, through game::SampleTravellerDefaults::load; the traveller probe prints it as the sample's."
 
 [[entry]]
 id = "macro-mode-split-car-time"
@@ -1132,20 +1022,6 @@ gap_kind = "absent"
 gap = "A street may end within a block, and a vehicle that reaches its end turns back in one sweep. traffic-design's U-turn node, at 0bd97e7b, describes the manoeuvre as a vehicle reversing its direction of travel in one forward sweep, crossing the opposing lanes to join them, and holds STATS19's counts of the collisions it is recorded in; no node gives the radius a vehicle turns back with, the time the sweep takes or the width it needs, and the corner radius node's kerb returns of 1.5 to 15 m are a junction's corner, not a turning head."
 rationale = "A cul-de-sac's head is taken as a bend of 6 m radius, with no turning circle laid: a sweep 12 m across, between the 7 m from the centre of the inner lane in to the centre of the inner lane out and the 14 m from outer lane to outer lane across an 18 m street, so it stays within the street's own width. The pack's fastest-path relation at 6 m caps the street's last piece, out and back, at about 4.6 m/s, 17 km/h, so the half circle takes about 4 s. The figure is a gameplay value, labelled as one; the draft question to traffic-design asks what the corpus can say of the manoeuvre's geometry."
 used_by = "binding::game_cul_de_sac_radius, through game::MicroDefaults::load; game::Game::sign_streets caps each link that ends at a cul-de-sac's head at the pack's relation at this radius, and game::StarterCity::bends reports the head as a bend turning π."
-
-[[entry]]
-id = "fastest-path-speed-radius-coefficient"
-not_a_corpus_claim = true
-value = 3.4614
-unit = "mph"
-corpus = "traffic-design"
-gap_kind = "unexported"
-omitted_node = "parameter/fastest-path-speed-radius-coefficient-minus.yml"
-span = "in the cross slope e = −0.02 set: 3.4614 mph, with R in ft. [verified]"
-tier = "verified"
-gap = "traffic-design's pack at 0bd97e7b exports the fastest-path speed–radius relation with the exponent B of each cross-slope set and neither coefficient A; the coefficients are held in their own parameter nodes, in mph with R in ft."
-rationale = "The relation is no use without A, so the −0.02 set's is read from its node, 3.4614 mph with R in ft, and the engine converts: the speed in m/s at a radius of R m is 0.44704 × 3.4614 × (R / 0.3048)^B. Reading it around the pack is the engine's doing, and the entry stands until the pack carries the coefficient, when binding::game_bend_speed refuses it and reads the pack's."
-used_by = "binding::game_bend_speed, through game::MicroDefaults::load."
 
 [[entry]]
 id = "ledger-years-per-game-day"
@@ -1739,7 +1615,7 @@ value = 8.09
 unit = "%/yr"
 corpus = "urban-land-markets"
 gap_kind = "selection"
-gap = "From adfc721 urban-land-markets' pack exports the finance rate as US builders' contract rates in the second quarter of 2026, a band of 7.01 to 8.09 percent a year, pre-sold construction to land development, at inference, with no central value."
+gap = "From adfc721 urban-land-markets' pack exports the finance rate as US builders' contract rates in the second quarter of 2026, a band of 7.01 to 8.09 percent a year, pre-sold construction to land development, at inference, with no central value. From 5848c009 the set's context says the survey's construction loans are single-family, speculative and pre-sold, with none for an apartment building, and reads the speculative loan as nearest in kind, at inference; the band still has no central value."
 rationale = "The band's upper end, 8.09 percent a year, which builds less, as the engine read it around the pack before the pack carried it. Picking a point in the band is the engine's choice; binding::game_pro_forma refuses a pick outside it. The engine discounts continuously, e^(−rt), its choice of how the formulation's discounting is done. The node says the NAHB rates are nominal and go with costs and values that rise over the build; the engine's do not rise, so the rate prices the debt more dearly than the node pairs it, which is the engine's reading."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 
@@ -1750,7 +1626,7 @@ value = 21.7
 unit = "mo"
 corpus = "urban-land-markets"
 gap_kind = "selection"
-gap = "From adfc721 urban-land-markets' pack exports the build period from permit to completion as a band of 7.5 to 21.7 months, a house built for sale to a large apartment building, means of different buildings added, at inference; the time to win permission and the time to let it holds apart."
+gap = "From adfc721 urban-land-markets' pack exports the build period from permit to completion as a band of 7.5 to 21.7 months, a house built for sale to a large apartment building, means of different buildings added, at inference; the time to win permission and the time to let it holds apart. From 5848c009 the pack carries both apart: the approval period in set wharton-2018-approval-delay as an observed range of 3.7 to 8.4 months with no value, and lease-up in set census-soma-via-nahb-q4-2025, 3 months to half let and 12 to nine-tenths, at inference; the engine's build period still leaves both out."
 rationale = "21.7 months, the band's upper end, the large apartment building's, as the starter city's dwellings are flats, land use 221; the same period serves floor for work. Picking a point in the band is the engine's choice; binding::game_pro_forma refuses a pick outside it. The floor is taken as sold at the period's end. The time to win permission and to let is left out."
 used_by = "binding::game_pro_forma, through game::ProFormaDefaults::load, which the viewer's prices, a round of development and the pro forma and development probes read."
 [[entry]]
@@ -1781,9 +1657,9 @@ value = [2000, 2010]
 corpus = "urban-land-markets"
 gap_kind = "unexported"
 omitted_node = "parameter/residual-land-value-pro-forma-floor-supply-elasticity.yml"
-span = "US residential census tracts, floorspace grew over 2000–2010 by 0.42 log points per log point\n  of 2000–2006 price growth, and over 2000–2006 alone by 0.26 (Baum-Snow and Han 2024,\n  ../finding/baum-snow-han-2024-tract-housing-supply-elasticity.yml). Redevelopment's share was\n  near zero, and the response rises with distance from the centre and with undeveloped land.\n  It is a tract's decade response across tracts, applied here to a block whose residual has\n  turned positive, a transfer of scale the paper does not make. [inference]"
-tier = "inference"
-gap = "urban-land-markets exports the floor supply elasticity, 0.42 with standard error 0.16, verified, and its node says it is a tract's decade response, floorspace growth over 2000–2010; the pack carries no field for the years it is measured over."
+span = "US residential census tracts, floorspace grew over 2000–2010 by 0.42 log points per log point\n  of 2000–2006 price growth, and over 2000–2006 alone by 0.26 (Baum-Snow and Han 2024,\n  ../finding/baum-snow-han-2024-tract-housing-supply-elasticity.yml). [verified]"
+tier = "verified"
+gap = "urban-land-markets exports the floor supply elasticity, 0.42 with standard error 0.16, verified, and its node says it is a tract's decade response, floorspace growth over 2000–2010; the pack carries no field for the years it is measured over. From 5848c009 the set's context says so in words, at verified, which the binding does not read."
 rationale = "The elasticity's floorspace growth runs from 2000 to 2010, a decade, over which the engine spreads the elasticity evenly, so a round of development-round-years answers at that share of it: a block's floor grows by its price over break-even to 0.42 over 10 per year of the round, and so adds nothing at break-even. Spreading a decade's log response evenly over its years, and applying a tract's response to a block, are the engine's readings; the node holds the transfer to a block an inference."
 used_by = "binding::game_development_pace, through game::DevelopmentDefaults::load, which the viewer's B key and the development probes run."
 [[entry]]
@@ -1803,7 +1679,7 @@ not_a_corpus_claim = true
 value = "mode-share"
 corpus = "urban-land-markets"
 gap_kind = "selection"
-gap = "urban-land-markets' model node for the quantitative city says its travel time is \"Berlin's fastest connection between two blocks by public transport and walking, weighted with car times by district mode share in 1986 and 2006. The same times discount the spillovers and the commute.\" It says how Berlin's times were reckoned, not how an engine's city should reckon its own."
+gap = "urban-land-markets' model node for the quantitative city says its travel time is \"Berlin's fastest connection between two blocks by public transport and walking, weighted with car times by district mode share in 1986 and 2006. The same times discount the spillovers and the commute.\" It says how Berlin's times were reckoned, not how an engine's city should reckon its own. From 5848c009 each estimated set's context says a city without transit may read tau as driving times by the fastest route, with traffic, in minutes, and that a block's own time is its own, not zero, at inference."
 rationale = "The time from one block to another is the walk between them and the drive between them weighted by the shares of the person trips that walk and that drive in NCHRP 758's baseline, the one the game converts ITE vehicle trips to person trips by, from land-use-activity's pack; it gives walking and biking and transit no share, so the car's time stands alone, and the city has no transit, so a share for it is refused. The drive is the cheapest route by car from any of a block's kerbs to any of the other's at the arc costs of the busiest hour's user equilibrium, signals' control delay included, as the game routes that hour; the walk is along the streets at the mean of the walkers' desired speeds. One hour's times stand for the day's, and the city's other trips set the congestion a commute meets; both are the engine's doing. walking, the walk alone as before this entry, is offered for a trial. A gameplay value, not a claim about commuters."
 used_by = "binding::game_block_by_mode_share, through game::BlockTimes::load, which game::DevelopmentDefaults reads for the viewer's prices and B key and the development probe, and the arsw and pro forma probes read."
 
@@ -1812,9 +1688,8 @@ id = "arsw-own-block-spillover"
 not_a_corpus_claim = true
 value = "out"
 corpus = "urban-land-markets"
-gap_kind = "open"
-open_node = "model/ahlfeldt-redding-sturm-wolf-quantitative-city.yml"
-gap = "From 6fd9d823 urban-land-markets' model node for the quantitative city holds that its estimates leave a block's own density out of the productivity and amenity spillover sums, and infers that counting it at full weight is not the specification estimated; whether the counterfactuals put the own block back it holds open."
+gap_kind = "selection"
+gap = "From 6fd9d823 urban-land-markets' model node for the quantitative city holds that its estimates leave a block's own density out of the productivity and amenity spillover sums, and infers that counting it at full weight is not the specification estimated; whether the counterfactuals put the own block back it holds open. From 5848c009 the replication set's context says the published counterfactuals keep a block's own density at the weight of its travel time to itself while estimation leaves it out, and that which an engine follows is its choice, at inference; the question the gap held open is answered."
 rationale = "out, the specification the node says was estimated: a block's productivity sums the workers of every other block and its amenity the residents of every other block, each discounted by the time to it, and its own count for nothing there, while the pack's own_block_travel_time, Berlin's median 0.916 minutes from a block to itself, still times the commute within it. in, a block's own counted at that time, is offered for a trial. A city whose only blocks to work in have no workers around them is refused. A gameplay value, not a claim about blocks."
 used_by = "binding::game_own_block_in_spillovers, through binding::game_quantitative_city, which game::ArswDefaults reads for the viewer's prices and B key and the development, arsw and pro forma probes."
 
@@ -1871,61 +1746,6 @@ gap_kind = "selection"
 gap = "A levy on building is a share of construction cost. From adfc721 urban-land-markets' pack gives three construction costs per dwelling: NAHB's 428,215 USD2024 for a typical 2024 single-family house, whose scope sets it over neither the Fort Worth roll nor the Dallas–Fort Worth apartment price, and Fort Worth's 2025 permit valuations, 294,051 USD2025 a new single-family dwelling and 166,349 USD2025 a dwelling in buildings of five or more units, whose scope says to set them over the Fort Worth roll rather than divide a value by NAHB's 1.34. The corpus holds open how far permit valuation falls short of full cost."
 rationale = "The levy is a share of what building a dwelling in a building of five or more units costs on Fort Worth's 2025 permits, as the starter city's dwellings are flats, land use 221, entered in 2025 dollars. It replaces the single-family roll value over the pro forma's 1.34, as the pack now carries a local cost per dwelling of the kind built. Taking a permit valuation for the cost is the engine's reading, not a claim that it is full cost."
 used_by = "binding::game_levy_cost, through game::LevyDefaults::load."
-
-[[entry]]
-id = "lden-evening-penalty"
-not_a_corpus_claim = true
-value = 5
-unit = "dB"
-corpus = "urban-environment-health"
-gap_kind = "unexported"
-omitted_node = "exposure/road-traffic-noise-lden.yml"
-span = "with a 5 dB penalty added to the evening and 10 dB to the night, held as a long-term, typically annual, average. It is the indicator of WHO's 2018 guideline level for average road traffic noise. [verified]"
-tier = "verified"
-gap = "urban-environment-health's pack at f370452 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures; its generator curates and span-checks them under awaiting_format for the exposures section city-engine's schema now accepts, and does not yet emit them, the evening's penalty among them."
-rationale = "The evening's hours of a day-evening-night level are taken 5 dB louder than they are. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
-used_by = "binding::game_lden, which refuses it once the pack carries the exposure, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
-
-[[entry]]
-id = "lden-night-penalty"
-not_a_corpus_claim = true
-value = 10
-unit = "dB"
-corpus = "urban-environment-health"
-gap_kind = "unexported"
-omitted_node = "exposure/road-traffic-noise-lden.yml"
-span = "with a 5 dB penalty added to the evening and 10 dB to the night, held as a long-term, typically annual, average. It is the indicator of WHO's 2018 guideline level for average road traffic noise. [verified]"
-tier = "verified"
-gap = "urban-environment-health's pack at f370452 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures; its generator curates and span-checks them under awaiting_format for the exposures section city-engine's schema now accepts, and does not yet emit them, the night's penalty among them."
-rationale = "The night's hours of a day-evening-night level are taken 10 dB louder than they are. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
-used_by = "binding::game_lden, which refuses it once the pack carries the exposure, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
-
-[[entry]]
-id = "lden-hours"
-not_a_corpus_claim = true
-value = [7, 19, 23]
-corpus = "urban-environment-health"
-gap_kind = "unexported"
-omitted_node = "exposure/road-traffic-noise-lden.yml"
-span = "The day is 12 hours, the evening 4 and the night 8, by default 07.00 to 19.00, 19.00 to 23.00 and 23.00 to 07.00 local time. A Member State chooses when the day starts, and may shorten the evening by one or two hours and lengthen the day or night to match, the same for all sources. The façade level is of incident sound, without the reflection from the façade itself. [verified]"
-tier = "verified"
-gap = "urban-environment-health's pack at f370452 names the exposure road-traffic-noise-lden only as the cause of its effect road-noise-raises-ihd-incidence, and exports none of the exposure node's figures; its generator curates and span-checks them under awaiting_format for the exposures section city-engine's schema now accepts, and does not yet emit them, Annex I's default hours among them, which a Member State may move."
-rationale = "The day runs from 07:00, the evening from 19:00 and the night from 23:00, so the day has 12 hours, the evening 4 and the night 8, the node's default hours, the hours the game's assignment gives traffic for falling each in one period. The figures are the node's; reading them around the pack is the engine's doing, and the entry stands until the pack carries them."
-used_by = "binding::game_lden, which refuses it once the pack carries the exposure, through game::NoiseExposureDefaults::load, and game::Game::block_lden."
-
-[[entry]]
-id = "road-noise-ihd-threshold"
-not_a_corpus_claim = true
-value = 54
-unit = "dB"
-corpus = "urban-environment-health"
-gap_kind = "unexported"
-omitted_node = "exposure-pathway/road-noise-ischaemic-heart-disease.yml"
-span = "The curve suggests a threshold at 54 dB, with 1.05 (1.02–1.08) per 10 dB above it. [verified]"
-tier = "verified"
-gap = "urban-environment-health's pack at f370452 exports the effect road-noise-raises-ihd-incidence as 0.05 relative per 10 dB, and gives the threshold it is stated above only in the magnitude's basis, as words, not as a value; its generator curates and span-checks the 54 dB under awaiting_format for the magnitude.threshold city-engine's schema now accepts, and does not yet emit it."
-rationale = "The relative risk of ischaemic heart disease rises by the effect's 5% per 10 dB of a façade's day-evening-night level above 54 dB and not below it, as the cohorts' curve the effect is read from shows. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries it."
-used_by = "binding::game_road_noise_ihd, which refuses it once the effect carries its threshold, through game::NoiseExposureDefaults::load, and the noise exposure probe."
 
 [[entry]]
 id = "road-noise-annoyance-curve"

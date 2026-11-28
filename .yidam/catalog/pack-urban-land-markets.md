@@ -95,3 +95,11 @@ a new flat's value or a sale price, not to be set over the permit valuation for 
 and that the survey counts the city's flats outside Tarrant, so Tarrant's part is higher by an
 amount that is open. The apartment floor-value line's note now points to the new line in place
 of an assumed gross area. The models, effects and costs are unchanged.
+
+Re-read at afddd516, pinned at urban-land-markets 5848c0095049. A set may now carry several
+contexts, held to its model or parameter node, and 8 sets carry them where 4 did. The pro forma
+gains wharton-2018-approval-delay's approval_period, 3.7 to 8.4 months with no single value, and
+census-soma-via-nahb-q4-2025's lease_up_to_half 3 and lease_up_to_nine_tenths 12 months, each
+inference: 51 parameters in 15 sets. The berlin set's contexts say driving times may stand for
+tau and that the counterfactuals keep a block's own time; the floor supply set's says the
+elasticity's span at verified. The effects are unchanged.

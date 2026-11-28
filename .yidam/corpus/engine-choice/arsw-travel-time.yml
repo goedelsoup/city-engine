@@ -50,6 +50,12 @@ description: |
   sums, so the time serves the commute within a block alone. [verified] Source: [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 9ab98070. A Berlin block's time is taken for
   a block of the starter grid, which is the engine's reading. [inference]
+  At the re-pin at 5848c009 the berlin set's contexts say that driving times may stand for the
+  model's tau and that the counterfactuals keep a block's own time, and the gaps of this entry and
+  of arsw-own-block-spillover say so; the own block's entry becomes a selection, since which way
+  an engine follows is held to be its own choice. [verified] Source: [urban-land-markets'
+  pack](../../catalog/pack-urban-land-markets.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. Both values are unchanged.
 properties:
   choice_kind: gameplay-default
   key: arsw-travel-time

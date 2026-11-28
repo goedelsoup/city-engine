@@ -1,6 +1,7 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: the foot a second, the MUTCD's clearance speed and the HCM's gap walking speed
 
@@ -12,7 +13,9 @@ never writes to a corpus.
 `parameter/mutcd-pedestrian-signal-timing-clearance-walking-speed.yml`,
 `model/hcm-pedestrian-critical-gap.yml` and `parameter/hcm-pedestrian-critical-gap-walking-speed.yml`,
 and `parameter/fastest-path-speed-radius-coefficient-minus.yml` and `-plus.yml`.
-**Status:** drafted in city-engine's fts-unit Extraction, from main at `abadc273`. The engine's
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`). The pack maps ft/s and mph: the MUTCD set carries `clearance_walking_speed`, 3.5 ft/s, which the engine now reads (1.0668 m/s), and the gameplay default `pedestrian-clearance-speed` is retired. The HCM gap's 4 ft/s is declined as a third set, since the gap's two TCQSM sets already carry a walking speed in m/s (decision `engine-pack-units-and-positions`).
+
+**Status before this pin:** drafted in city-engine's fts-unit Extraction, from main at `abadc273`. The engine's
 half is done: the schema holds `ft/s` from city-engine `dabc23f0` and `mph` from `6b1e52df`; the
 binding reads the clearance speed from the pack from `67ef622e` and the fastest-path coefficient
 from `dc75586c`, each the day its set carries the parameter. Ready to carry over. Not yet carried

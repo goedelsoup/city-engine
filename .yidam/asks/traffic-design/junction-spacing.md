@@ -1,13 +1,16 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: how far apart junctions along a street may be
 
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `0bd97e7b`, the engine's pin.
-**Status:** open. The engine refuses a street the player builds by points that would make two
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`): open. The corpus holds no minimum spacing between city junctions, since the Green Book is not obtained and the Manual for Streets sections read give none (`design-parameter/intersection-sight-distance.yml`). The engine's default stands.
+
+**Status before this pin:** open. The engine refuses a street the player builds by points that would make two
 junctions nearer than 40 m, the gameplay default `least-junction-spacing`, gap kind absent.
 
 **Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its

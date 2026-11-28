@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Macro car cost a trip: 0"
+label: "Macro car cost a trip: 0 (retired)"
 description: |
   A gameplay default, not a corpus claim: a vehicle's trip costs nothing beside its distance, in
   Model 26W's 1990 dollars, so that the game's cost stays the per-km figure of
@@ -22,6 +22,13 @@ description: |
   [sample-car-cost-per-trip](sample-car-cost-per-trip.yml), and the traveller probe splits the city at it: at the sample's 6.2 cents the city drives 0.08% fewer vehicles, which the sample's cheaper mile more than cancels. Nothing in play
   reads the comparator; this default stands. [verified] Source: [the traveller
   probe](../../catalog/ce-traveller-probe.md) at c84b3330.
+  Retired at afddd516. travel-demand's pack, re-pinned at b4522b0, exports the MTC 1990 estimation
+  sample's income, vehicles a worker and drive-alone costs in the schema's 1990 units, so the
+  binding's game_traveller reads the sample's cost a trip in play and refuses the entry beside it.
+  [verified] Source: [travel-demand's pack](../../catalog/pack-travel-demand.md) and [the binding
+  crate](../../catalog/ce-binding.md), both read at afddd516. The gameplay defaults no longer hold
+  the entry. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  afddd516. The rest gives the entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: macro-car-cost-per-trip

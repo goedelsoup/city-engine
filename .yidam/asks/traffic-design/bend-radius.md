@@ -1,13 +1,16 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: the radius a city street bends with, and the fastest-path coefficient
 
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `0bd97e7b`, the engine's pin.
-**Status:** open. The engine takes 30 m for a bend its street gives no radius for, the
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`). Question 1: the fastest-path sets carry A in mph with R's unit in ft said in the set's context, and the engine reads it; `fastest-path-speed-radius-coefficient` is retired. Question 2 is declined: fidelity follows the model family, and where the relation may not be used stays in the model node's prose. Question 3: `design-parameter/horizontal-curve-radius.yml` now says the fits rest on radii of 200 m and more, so a city-street bend's speed below 200 m is open; `bend-radius` stays a default, gap absent.
+
+**Status before this pin:** open. The engine takes 30 m for a bend its street gives no radius for, the
 gameplay default `bend-radius`, gap kind absent; reads the fastest-path relation's coefficient
 A around the pack from its parameter node, the gameplay default
 `fastest-path-speed-radius-coefficient`, gap kind unexported; and takes the e = −0.02 set for

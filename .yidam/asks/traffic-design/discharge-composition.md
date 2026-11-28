@@ -1,6 +1,7 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: how long Lankershim's queues ran, and the gap at the line beside the set's equilibrium
 
@@ -10,7 +11,9 @@ never writes to a corpus.
 `finding/lankershim-queue-discharge.yml`, `finding/idm-urban-arterial-fit.yml` and
 `model/intelligent-driver-model.yml`; city-engine at `4f5ee000` for the
 `discharge-composition` example.
-**Status:** draft. Nothing has been written to traffic-design.
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`). The Lankershim finding gains the sixth to eighth positions (1.96, 1.85, 2.07 s over 45, 32, 21 queues) and the pack exports a fixture for each; past the eighth none, for want of an interval. Speed and gap by position stay open, and the IDM fit's error breakdown is said to be pooled and by segment only, so where it misses most is open. The engine's conformance now runs positions 7 and 8 (`497d522b`): 7 passes, 6 and 8 fail.
+
+**Status before this pin:** draft. Nothing has been written to traffic-design.
 
 **Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its
 pack is byte for byte the one the engine pins at `ee5badb4`, and no node this draft names changed

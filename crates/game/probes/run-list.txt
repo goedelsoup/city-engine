@@ -160,7 +160,6 @@ loudest-block-probe
 through-traffic-probe
 density-vkt-probe
 design-measures-probe
-traveller-probe
 miss-probe
 pet-probe
 speed-limit-probe

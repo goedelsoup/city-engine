@@ -1,13 +1,16 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: the delay to a permissive left turn below its capacity
 
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `b06775a9`, the engine's pin.
-**Status:** answered in the corpus at traffic-design `b3f596a7`, the engine's re-pin, but not
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`): declined. The model's worked delays are the corpus's own arithmetic from Troutbeck and Brilon's equations at inference, not a figure a source prints, so no delay fixture is exported (decision `engine-pack-units-and-positions`). The engine's default stands.
+
+**Status before this pin:** answered in the corpus at traffic-design `b3f596a7`, the engine's re-pin, but not
 in the pack. `model/gap-acceptance-queue-delay.yml` holds Troutbeck and Brilon's three forms,
 Adams' delay, the steady-state queue delay and the time-dependent delay, with their bounds:
 stated for unsignalized intersections, a random priority stream, one critical gap and one
