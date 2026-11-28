@@ -327,9 +327,10 @@ pub fn game_speed_limit(defaults: &ChoicesFile, km_h: f64) -> Result<SpeedLimit,
 
 /// The speed a bend in a street is taken at, by its radius: the pack's fastest-path speed–radius
 /// relation in the cross-slope set named by the gameplay default `bend-speed-cross-slope`, its
-/// exponent B from the pack and its coefficient A from `fastest-path-speed-radius-coefficient`,
-/// which the pack does not export, in mph with R in ft as its node holds it; the relation comes
-/// back in SI. The pick, reading A around the pack, and taking a roundabout design relation for
+/// exponent B and its coefficient A from the pack, A in mph with R in ft as its node and the set's
+/// context hold it; the relation comes back in SI. Until traffic-design's 7df02bda the pack did
+/// not export A and the gameplay default `fastest-path-speed-radius-coefficient` held it, which
+/// is refused while it stands beside the pack's. The pick and taking a roundabout design relation for
 /// a street's bend at all are the engine's; the corpus itself says the relation overpredicts on a
 /// curve drivers are slowing into.
 pub fn game_bend_speed(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, CurveSpeed), String> {
@@ -341,12 +342,29 @@ pub fn game_bend_speed(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, C
     let exponent =
         set.parameters.iter().find(|p| p.symbol.as_deref() == Some("B")).ok_or_else(|| format!("{set_id} carries no exponent B"))?;
     let b = exponent.si().ok_or_else(|| format!("{set_id}/{} has no point value", exponent.name))?;
+    // The coefficient A is in mph with R in ft, as the corpus holds it. From traffic-design's
+    // 7df02bda the set carries it, and its context says so; until then the gameplay default
+    // quoted it around the pack, and it is refused while it stands beside the pack's.
     let id = "fastest-path-speed-radius-coefficient";
-    let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-    if c.gap_kind != pack::defaults::GapKind::Unexported || c.unit != Some(Unit::MilePerHour) {
-        return Err(format!("{id} must be a gap of kind Unexported, in mph with R in ft as its node holds it"));
-    }
-    let a = unexported(defaults, id, set, &exponent.name.replace("exponent", "coefficient"))?;
+    let name = exponent.name.replace("exponent", "coefficient");
+    let a = match set.get(&name) {
+        Some(p) => {
+            if defaults.get(id).is_some() {
+                return Err(format!("the pack's set {} now carries {name}; delete gameplay default {id} and read the pack's", set.id));
+            }
+            if p.symbol.as_deref() != Some("A") || p.unit != Unit::MilePerHour {
+                return Err(format!("{}'s {name} must be A in mph, with R in ft as its node holds it", set.id));
+            }
+            si(set, &name)?
+        }
+        None => {
+            let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+            if c.gap_kind != pack::defaults::GapKind::Unexported || c.unit != Some(Unit::MilePerHour) {
+                return Err(format!("{id} must be a gap of kind Unexported, in mph with R in ft as its node holds it"));
+            }
+            unexported(defaults, id, set, &name)?
+        }
+    };
     if !(a > 0.0 && a.is_finite() && b > 0.0 && b < 1.0) {
         return Err(format!("the fastest-path relation needs a coefficient above 0 and an exponent between 0 and 1, not {a} m/s and {b}"));
     }
@@ -730,9 +748,9 @@ pub fn game_social_force(pack: &Pack, defaults: &ChoicesFile) -> Result<(String,
 /// When the game's crossings let walkers start, and how fast a crossing's clearance is timed
 /// at: the walk, s, the MUTCD timing's parameter the gameplay default `pedestrian-walk-interval`
 /// names, and the clearance speed, m/s: the set's `clearance_walking_speed`, in ft/s or another
-/// speed, the day the pack carries it, and until then the gameplay default
-/// `pedestrian-clearance-speed`, the walking speed node's figure, refused once the set carries
-/// the parameter. That walkers step off only on WALK is `pedestrian-signal-compliance`, read by
+/// speed, which the pack carries from traffic-design's 7df02bda; until then the gameplay default
+/// `pedestrian-clearance-speed` held the walking speed node's figure, and it is refused while it
+/// stands beside the pack's. That walkers step off only on WALK is `pedestrian-signal-compliance`, read by
 /// [`game_walker_arrivals`].
 pub fn game_walk_signals(pack: &Pack, defaults: &ChoicesFile) -> Result<(f64, f64), String> {
     let model = pack.models.iter().find(|m| m.node == MUTCD_PEDESTRIAN_TIMING_NODE).ok_or("pack has no MUTCD pedestrian signal timing")?;
@@ -1298,9 +1316,9 @@ pub fn game_asphalt_albedo(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
 
 /// The day–evening–night level's periods and penalties: the hours its day, evening and night
 /// begin, and the evening's and the night's penalties. They are the pack's exposure
-/// `road-traffic-noise-lden` when it carries one, and until then the gameplay defaults
-/// `lden-hours`, `lden-evening-penalty` and `lden-night-penalty`, the exposure node's figures
-/// read around the pack. A pack that carries them while a default still stands is refused, so
+/// `road-traffic-noise-lden`, which the pack carries from urban-environment-health's 3443843a;
+/// until then the gameplay defaults `lden-hours`, `lden-evening-penalty` and
+/// `lden-night-penalty` held the exposure node's figures, read around the pack. A pack that carries them while a default still stands is refused, so
 /// the default is deleted as the pack fills its gap.
 pub fn game_lden(pack: &Pack, defaults: &ChoicesFile) -> Result<Lden, String> {
     const IDS: [&str; 3] = ["lden-hours", "lden-evening-penalty", "lden-night-penalty"];
@@ -1361,9 +1379,9 @@ pub fn game_lden(pack: &Pack, defaults: &ChoicesFile) -> Result<Lden, String> {
 
 /// How road traffic noise at a dwelling's façade raises its risk of ischaemic heart disease: the
 /// pack's effect `road-noise-raises-ihd-incidence`, a relative rise per 10 dB of Lden, above the
-/// effect's threshold when the pack carries one, and until then the gameplay default
-/// `road-noise-ihd-threshold`, the pathway node's threshold, which the pack gives only in words;
-/// with the effect's id. A pack that carries the threshold while the default stands is refused.
+/// effect's threshold, which the pack carries from urban-environment-health's 3443843a; until
+/// then the gameplay default `road-noise-ihd-threshold` held the pathway node's threshold; with
+/// the effect's id. A pack that carries the threshold while the default stands is refused.
 pub fn game_road_noise_ihd(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, NoiseRisk), String> {
     let effect =
         pack.effects.iter().find(|e| e.id == ROAD_NOISE_IHD_EFFECT).ok_or_else(|| format!("pack has no effect {ROAD_NOISE_IHD_EFFECT}"))?;
@@ -1699,26 +1717,22 @@ pub fn game_hers_thickness(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
     Ok((set.id.clone(), rule))
 }
 
-/// Who makes the game's trips when its work mode choice splits them. The minutes out of the
-/// vehicle driving alone and in either shared ride, the minutes each shared ride adds, and the
-/// bike's speed over a trip's whole time are Model 26W's estimation sample's, from the pack,
+/// Who makes the game's trips when its work mode choice splits them. The household income, the
+/// vehicles a worker, drive alone's cost outside the CBDs a mile and a trip, the minutes out of
+/// the vehicle driving alone and in either shared ride, the minutes each shared ride adds, and
+/// the bike's speed over a trip's whole time are Model 26W's estimation sample's, from the pack,
 /// typical of the data its coefficients were fitted to; that the game's workers share them is
-/// the engine's reading. The rest are gameplay defaults, as no corpus exports the city's
-/// workers or their trips' costs: household income
-/// (`macro-traveller-income`, 1990 dollars), vehicles a worker
-/// (`macro-traveller-vehicles-per-worker`), whether the work zone is a CBD
-/// (`macro-work-zone-cbd`), work-zone employment density (`macro-work-zone-employment-density`,
-/// handed on as if in the pack's printed employees a square mile, whose scale travel-demand
-/// holds open) and a car's cost, over its distance (`macro-car-cost-per-km`, 1990 dollars) and
-/// each trip (`macro-car-cost-per-trip`, 1990 dollars); with shared rides of three or more at
-/// `occupancy_3plus` and walking at `walk_speed`, m/s.
-///
-/// Four of those defaults stand in for values of the sample the pack withholds until it has
-/// their units, which the schema holds: the sample's income, `sample_income` in 1000 USD1990;
-/// its vehicles a worker, `sample_vehicles_per_worker` in veh/worker; and drive alone's cost
-/// outside the CBDs, `sample_da_cost_per_mile` in cents1990/mi and `sample_da_cost_per_trip` in
-/// cents1990/trip. The day the set carries one, its default is to be deleted and the pack's
-/// read, in that unit alone, since Model 26W's coefficients are in 1990 money.
+/// the engine's reading. The income, vehicles and costs are read in their 1990 units alone
+/// (`sample_income` in 1000 USD1990, `sample_vehicles_per_worker` in veh/worker,
+/// `sample_da_cost_per_mile` in cents1990/mi, `sample_da_cost_per_trip` in cents1990/trip), since
+/// Model 26W's coefficients are in 1990 money; until travel-demand's pack carried them, from
+/// b4522b05, they were gameplay defaults (`macro-traveller-income`,
+/// `macro-traveller-vehicles-per-worker`, `macro-car-cost-per-km`, `macro-car-cost-per-trip`),
+/// and each is refused while it stands beside the pack's. The rest are gameplay defaults, as no
+/// corpus exports the city's work zones: whether the work zone is a CBD (`macro-work-zone-cbd`)
+/// and work-zone employment density (`macro-work-zone-employment-density`, handed on as if in
+/// the pack's printed employees a square mile, whose scale travel-demand holds open); with shared
+/// rides of three or more at `occupancy_3plus` and walking at `walk_speed`, m/s.
 pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: f64) -> Result<Traveller, String> {
     const SQUARE_MILE: f64 = 1609.344 * 1609.344;
     let number = |id: &str| -> Result<f64, String> {
@@ -1766,80 +1780,6 @@ pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64,
         bike_speed: bike,
         walk_speed,
     })
-}
-
-/// A value of Model 26W's estimation sample read around travel-demand's pack as a gameplay
-/// default: the entry's id, the value in SI (1990 dollars, vehicles a worker, 1990 dollars a
-/// metre or a trip), the unit it is stated in, the node it is read from, the verbatim span the
-/// entry cites, with its tier. A comparator the traveller probe splits at; nothing in play reads
-/// it, and it is refused the day the pack's set carries the parameter.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SampleValue {
-    pub id: String,
-    pub value: f64,
-    pub unit: Unit,
-    pub tier: Tier,
-    pub node: String,
-    pub span: String,
-}
-
-/// Model 26W's estimation sample's traveller, read around the pack: `game`'s traveller with the
-/// sample's household income, vehicles a worker and drive-alone cost a mile and a trip in place
-/// of the gameplay defaults, each from the four `sample-*` entries, with what each was read from.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SampleTraveller {
-    pub traveller: Traveller,
-    pub income: SampleValue,
-    pub vehicles_per_worker: SampleValue,
-    pub car_cost_per_mile: SampleValue,
-    pub car_cost_per_trip: SampleValue,
-}
-
-/// The estimation sample's values the pack withholds, read around it as gameplay defaults and set
-/// into `game`'s traveller: `sample-traveller-income` in 1000 USD1990,
-/// `sample-traveller-vehicles-per-worker` in veh/worker, `sample-car-cost-per-mile` in cents1990/mi
-/// and `sample-car-cost-per-trip` in cents1990/trip, each a gap of kind unexported on the sample's
-/// workers or level-of-service node with its span and tier for check-spans to hold, in its 1990
-/// unit alone. Each is refused the day the pack's set carries its parameter (`sample_income`,
-/// `sample_vehicles_per_worker`, `sample_da_cost_per_mile`, `sample_da_cost_per_trip`), when the
-/// entry is to be deleted and the pack's read by [`game_traveller`].
-pub fn game_sample_traveller(pack: &Pack, defaults: &ChoicesFile, game: &Traveller) -> Result<SampleTraveller, String> {
-    let sample = estimation_sample(pack)?;
-    let read = |id: &str, name: &str, unit: Unit, node: &str| -> Result<SampleValue, String> {
-        if sample.get(name).is_some() {
-            return Err(format!("the pack's set {} now carries {name}; delete gameplay default {id} and read the pack's", sample.id));
-        }
-        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
-        if c.gap_kind != pack::defaults::GapKind::Unexported || c.omitted_node.as_deref() != Some(node) {
-            return Err(format!("{id} must be a gap of kind Unexported on {node}"));
-        }
-        let (Some(span), Some(tier)) = (c.span.clone(), c.tier) else {
-            return Err(format!("{id} must quote the span it is read from, with its tier"));
-        };
-        if c.unit != Some(unit) {
-            return Err(format!("{id} must be in {}, as the node states it and Model 26W's money is 1990's", unit.symbol()));
-        }
-        let stated = c.as_f64().ok_or_else(|| format!("{id} must give a number"))?;
-        if !stated.is_finite() || stated <= 0.0 {
-            return Err(format!("{id} is {stated}; the sample's value is positive"));
-        }
-        Ok(SampleValue { id: id.to_string(), value: unit.to_si(stated), unit, tier, node: node.to_string(), span })
-    };
-    let income = read("sample-traveller-income", "sample_income", Unit::ThousandUsd1990, MTC_1990_SAMPLE_WORKERS_NODE)?;
-    let vehicles_per_worker =
-        read("sample-traveller-vehicles-per-worker", "sample_vehicles_per_worker", Unit::VehiclePerWorker, MTC_1990_SAMPLE_WORKERS_NODE)?;
-    let car_cost_per_mile =
-        read("sample-car-cost-per-mile", "sample_da_cost_per_mile", Unit::Cents1990PerMile, MTC_1990_SAMPLE_LEVEL_OF_SERVICE_NODE)?;
-    let car_cost_per_trip =
-        read("sample-car-cost-per-trip", "sample_da_cost_per_trip", Unit::Cents1990PerTrip, MTC_1990_SAMPLE_LEVEL_OF_SERVICE_NODE)?;
-    let traveller = Traveller {
-        income: income.value,
-        vehicles_per_worker: vehicles_per_worker.value,
-        car_cost: car_cost_per_mile.value,
-        car_cost_per_trip: car_cost_per_trip.value,
-        ..*game
-    };
-    Ok(SampleTraveller { traveller, income, vehicles_per_worker, car_cost_per_mile, car_cost_per_trip })
 }
 
 /// The car time the game's mode choice reads, by the gameplay default
