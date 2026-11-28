@@ -1,6 +1,7 @@
 ---
-pin: ccd4949f15f5840f70f3bcb7ccdfb96b516a87f4
-status: open
+pin: 5848c0095049b131bebf06236db0e8ca70520662
+status: answered
+answered_at: 5848c0095049b131bebf06236db0e8ca70520662
 ---
 # Prompt for urban-land-markets: what the engine still runs on its own defaults
 
@@ -8,7 +9,9 @@ status: open
 city-engine never writes to a corpus.
 **Read against:** urban-land-markets' pack at `eb5da7a`, the engine's pin, which matches the
 corpus's computed pack today. Its main is at `ccd4949`.
-**Status:** gathers what is still open, refreshed at city-engine `46a043e0`. Answered items are
+**Status:** answered at urban-land-markets `5848c009`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`). Approval (3.7–8.4 months) and lease-up (about 3 months to half let, 12 to nine-tenths) join the pack with no single value; set contexts now say that driving times may stand for the ARSW's tau, that the counterfactuals keep a block's own time, the city's bound and the elasticity's span. Open: an apartment building's finance rate (nearest in kind the 7.28% speculative loan) and cost timing, a block's pace, and a permit valuation's shortfall, which is not in the public record; which way an engine follows on the own block is the engine's choice, out of the corpus's scope.
+
+**Status before this pin:** gathers what is still open, refreshed at city-engine `46a043e0`. Answered items are
 dropped, and the earlier prompts hold their history.
 
 **Re-read** at urban-land-markets `ccd4949`, its main, in city-engine's asks-refresh Assessment:

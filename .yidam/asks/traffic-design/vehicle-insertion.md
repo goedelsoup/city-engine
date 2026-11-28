@@ -1,6 +1,7 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: what test puts a vehicle onto a lane ahead of a follower
 
@@ -9,7 +10,9 @@ never writes to a corpus.
 **Read against:** traffic-design at `0bd97e7b`, the engine's pin: `model/intelligent-driver-model.yml`,
 `model/mobil-lane-changing.yml` and its b_safe parameter, and
 `finding/mobil-onramp-lane-changing-rate.yml`.
-**Status:** drafted in city-engine's one-step-braking-peak Assessment, from main at
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`): open. `model/mobil-lane-changing.yml` states MOBIL's safety criterion for the target-lane follower and nothing else, so whether an insertion should meet it is open, and `model/intelligent-driver-model.yml` says no held source gives an inflow rule. The engine keeps refusing an insert by even braking.
+
+**Status before this pin:** drafted in city-engine's one-step-braking-peak Assessment, from main at
 `d3e466cb`. Not yet carried over.
 
 **Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its

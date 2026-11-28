@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s"
+label: "Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s (retired)"
 description: |
   A gameplay default, not a corpus claim: the game refuses a level unless each crossing's walk,
   and its length at 1.07 m/s, end by the end of the amber and all-red that follow the green it
@@ -35,6 +35,13 @@ description: |
   traffic-design is [the ft/s export](../../../.yidam/asks/traffic-design/fts-export.md),
   catalogued as [the ft/s draft](../../catalog/oq-td-fts-export.md), and item 10 of
   [the outstanding list](../../../.yidam/asks/traffic-design/outstanding.md).
+  Retired at afddd516. traffic-design's pack, re-pinned at 7df02bd, maps ft/s and mph, and its
+  MUTCD set carries clearance_walking_speed, 3.5 ft/s, so the binding's game_walk_signals reads
+  it, 1.0668 m/s, where the entry gave 1.07. [verified] Source: [traffic-design's
+  pack](../../catalog/pack-traffic-design.md) and [the binding
+  crate](../../catalog/ce-binding.md), both read at afddd516. The gameplay defaults no longer hold
+  the entry. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  afddd516. The rest gives the entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: pedestrian-clearance-speed

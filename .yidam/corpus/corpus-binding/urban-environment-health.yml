@@ -125,9 +125,20 @@ description: |
   node it reads needs. [verified] Source: [the omissions
   file](../../catalog/ueh-engine-pack-omissions.md) at 19fac922. By [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml) it enters the schema the
   day a node the engine reads needs it. [verified] Source: the decision.
+  **Re-pinned at 0bed7112, at 3443843.** The pack gains an exposures section with the Lden's 5 and
+  10 dB penalties and its periods from 7, 19 and 23 hours, and the heart disease effect a 54 dB
+  threshold, so the binding's game_lden and game_road_noise_ihd read them and the four defaults
+  lden-evening-penalty, lden-night-penalty, lden-hours and road-noise-ihd-threshold retire at
+  afddd516, their values unchanged. [verified] Source: [urban-environment-health's
+  pack](../../catalog/pack-urban-environment-health.md), [the binding
+  crate](../../catalog/ce-binding.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. Guski 2017's annoyance relation is
+  proposed as two effects held under awaiting_format outside the pack, so the engine still reads
+  the curve around it. Both drafts are answered. [verified] Source: the drafts, re-read at
+  3443843.
 properties:
   corpus: urban-environment-health
-  pack_commit: f3704525b2684c6695c83866812aab35d016a16f
+  pack_commit: 3443843a876ea9eb837c144b90f6c5de53b44aaa
 links:
   - target: ../component/pack.yml
     relationship: read-by

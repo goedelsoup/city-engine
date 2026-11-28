@@ -1,6 +1,7 @@
 ---
-pin: 20a13c3234363ae856fc2d3bbdd06c49a47a4635
-status: open
+pin: b4522b05f3443982e0f03eb75dff9fb0db951abf
+status: answered
+answered_at: b4522b05f3443982e0f03eb75dff9fb0db951abf
 ---
 # Prompt for travel-demand: what the engine still runs on its own defaults
 
@@ -8,7 +9,9 @@ status: open
 never writes to a corpus.
 **Read against:** travel-demand's pack at `3f879794`, the engine's pin, and the corpus's main
 at `37b56ab`.
-**Status:** this prompt gathers what is still open against travel-demand, refreshed at
+**Status:** answered at travel-demand `b4522b05`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`). Item 4: the sample's income, vehicles a worker and drive-alone costs are exported, the engine reads them, and the sample and macro traveller defaults retire. Item 1: Model 26W's employment density is per net commercial/industrial acre; MTC's CBD rule is withheld for its gross acres. Item 2: McFadden's survey is dated 1972 at inference and its price year stays open. Item 3: neither work model is held to transfer. Item 5 asked nothing further. Item 6: NCHRP 365's distribution is doubly constrained, by Fratar balancing, where the engine's is singly constrained. Items 7 and 8: the charges' days a year and England's commutes a week are declined as figures the schema cannot carry.
+
+**Status before this pin:** this prompt gathers what is still open against travel-demand, refreshed at
 city-engine `c84b3330`, the schema holding the units of item 4 and the engine reading the sample's values around the pack. Items answered are dropped; the earlier prompts and this file's history
 hold what was answered and when.
 

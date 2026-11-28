@@ -1154,3 +1154,14 @@ around the pack, each labelled not a corpus claim and read by nothing in play: t
 4.5 mph fall and the kerbed chokers' 1 and 4 mph, at inference, and Ewing's 2.6 mph average over
 seven narrowings, at verified. Each names its node, a verbatim span and its tier; the pack at
 ee5badb4 exports nothing from the node, which was revised after the pin.
+
+At afddd516 the file drops fourteen entries the re-pinned packs now carry, from 176 to 162:
+pedestrian-clearance-speed and fastest-path-speed-radius-coefficient (traffic-design 7df02bd);
+lden-evening-penalty, lden-night-penalty, lden-hours and road-noise-ihd-threshold
+(urban-environment-health 3443843); and macro-traveller-income,
+macro-traveller-vehicles-per-worker, macro-car-cost-per-km, macro-car-cost-per-trip,
+sample-traveller-income, sample-traveller-vehicles-per-worker, sample-car-cost-per-mile and
+sample-car-cost-per-trip (travel-demand b4522b0). floor-supply-years re-quotes its span where
+urban-land-markets 5848c00 moved it, the ULM build period, finance rate and travel time keep
+their values with gaps naming the pack's new contexts, and arsw-own-block-spillover becomes a
+selection.

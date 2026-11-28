@@ -1,6 +1,7 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: what a narrowing a driver feels does to speed, and whether works are one
 
@@ -10,7 +11,9 @@ never writes to a corpus.
 revised at `dda71cf9`, `behavior/speed-choice.yml`, `context/active-work-zone.yml` and
 `design-element/choker.yml`. The engine's pack pin is `ee5badb4`, which predates the revision;
 city-engine at `b5cfdb6f` for the `narrowing-speed-probe` example.
-**Status:** draft, not carried over.
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`): declined and held open. `mechanism/lane-narrowing-speed-reduction.yml` says the only narrowing with both a mean and an 85th-percentile fall is rumble strips on rural approaches, so no fall is held for a city lane narrowed by kerbs, cones or parked cars, and none is exported as an effect; `behavior/speed-choice.yml` says the limit cuts report falls in the mean, so the fall as a share of a driver's excess is open. The engine narrows no street.
+
+**Status before this pin:** draft, not carried over.
 
 **Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: since
 `0460b914` the corpus revised the road surface, dust storm, footway gradient and walking distance

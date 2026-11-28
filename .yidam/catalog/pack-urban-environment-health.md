@@ -73,3 +73,12 @@ inference. The pack has no exposures section and no magnitude threshold; the sib
 holds the Lden penalties of 5 and 10 dB, Annex I's default hours and the 54 dB threshold in its
 omissions file under awaiting_format, outside the pack. Nothing is removed, and no value already
 pinned changes.
+
+Re-read at afddd516, pinned at urban-environment-health 3443843a876e. The pack gains an
+exposures section: exposure/road-traffic-noise-lden.yml, Lden in dB, with evening_penalty 5 and
+night_penalty 10 dB and the day, evening and night periods from 7, 19 and 23 hours, each
+verified, and the ischaemic heart disease effect gains a threshold, 54 dB, whose span reads "The
+curve suggests a threshold at 54 dB,". Guski 2017's annoyance relation is proposed as two
+effects, an odds ratio at GRADE high and the full-dataset curve over 40 to 80 dB at GRADE low,
+held under awaiting_format outside the pack. The models and their 18 parameters in 2 sets are
+unchanged.

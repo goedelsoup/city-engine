@@ -1,6 +1,7 @@
 ---
-pin: b2725ff506d6328122a55a470d2a65c29355595c
-status: open
+pin: 3443843a876ea9eb837c144b90f6c5de53b44aaa
+status: answered
+answered_at: 3443843a876ea9eb837c144b90f6c5de53b44aaa
 ---
 # Prompt for urban-environment-health: what the engine still runs on its own defaults
 
@@ -8,7 +9,9 @@ status: open
 city-engine never writes to a corpus.
 **Read against:** urban-environment-health's pack at `f370452`, the engine's pin, and the
 corpus's main at `2ac6ee3`.
-**Status:** gathers what is still open, refreshed at city-engine `8a40ba37`. Items answered at
+**Status:** answered at urban-environment-health `3443843a`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`). The pack carries the Lden exposure (7, 19, 23 h; +5 and +10 dB) and the 54 dB threshold, which the engine now reads, retiring four defaults. Guski 2017's annoyance relation is exported in principle as two effects held under `awaiting_format`, over 40–80 dB only. Reconstruction albedo, a multi-site albedo course and walks or commutes a week stay open: HEAT's trip and frequency defaults are conversions, not counts.
+
+**Status before this pin:** gathers what is still open, refreshed at city-engine `8a40ba37`. Items answered at
 the pin are dropped; earlier prompts hold their history.
 
 **Re-read** at urban-environment-health `b2725ff`, its main, in city-engine's asks-refresh

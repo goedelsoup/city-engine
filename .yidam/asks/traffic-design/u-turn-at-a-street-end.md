@@ -1,13 +1,16 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: the turn a vehicle makes at a street's end, and the room it needs
 
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `0bd97e7b`, the engine's pin.
-**Status:** open. The engine turns a vehicle back at a cul-de-sac's head on a radius of 6 m,
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`): open. `maneuver/u-turn.yml` says the U-turn held crosses an opposing stream, and a turn at a street's end is a different manoeuvre no held source observes, so the room it needs is open and no maneuver kind is added. The engine's default stands.
+
+**Status before this pin:** open. The engine turns a vehicle back at a cul-de-sac's head on a radius of 6 m,
 the gameplay default `cul-de-sac-radius`, gap kind absent, and caps the street's last piece
 out and back at the fastest-path relation's speed at that radius, 4.62 m/s; a walker turns
 round on the sidewalk.

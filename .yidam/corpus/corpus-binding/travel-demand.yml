@@ -150,9 +150,21 @@ description: |
   3f879794 and corpora.toml names that commit, while this binding's pack_commit still named
   0bebf6c4, the pin before it; the property now names 3f879794. [verified] Source: [travel-demand's
   pack](../../catalog/pack-travel-demand.md) and corpora.toml at 459d0f05.
+  **Re-pinned at 0bed7112, at b4522b0.** The estimation sample's set carries its household income
+  and vehicles a worker at verified and its drive-alone cost a mile and a trip at inference, so
+  the binding's game_traveller reads all four in play and the eight sample- and macro- traveller
+  defaults retire at afddd516; the traveller probe, which split the day at both travellers, is
+  deleted with them. [verified] Source: [travel-demand's
+  pack](../../catalog/pack-travel-demand.md), [the binding crate](../../catalog/ce-binding.md) and
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. Play now runs at the
+  sample's traveller, which the probe found walks 8.2% fewer trips and drives 1.54% more vehicles
+  than the game's did. [inference] The corpus also settles Model 26W's density unit and NCHRP
+  365's doubly constrained distribution, where the engine's is singly constrained, holds
+  McFadden's price year open and declines the CBD rule, the charges' days and the commutes a week;
+  the outstanding draft is answered. [verified] Source: the draft, re-read at b4522b0.
 properties:
   corpus: travel-demand
-  pack_commit: 3f879794af9d2b57f09c2a2fcf11d71fa5268b5e
+  pack_commit: b4522b05f3443982e0f03eb75dff9fb0db951abf
 links:
   - target: ../component/pack.yml
     relationship: read-by

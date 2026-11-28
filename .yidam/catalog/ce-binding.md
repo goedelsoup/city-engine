@@ -737,3 +737,16 @@ four. It refuses a pair of chokers whose smallest fall is not below their larges
 each fall through refuse_carried_parameter the day a set of any model carries a parameter from
 the default's node with its value in its unit; LANE_NARROWING_NODE names traffic-design's
 lane-narrowing mechanism, which the pack at ee5badb4 exports nothing from. Clippy is clean.
+
+At afddd516 the binding reads from the re-pinned packs what it read around them. game_bend_speed
+reads each fastest-path set's coefficient, the exponent's name with coefficient for exponent,
+when the set carries it, required to be A in mph, and refuses
+fastest-path-speed-radius-coefficient beside it; game_walk_signals reads the MUTCD set's
+clearance_walking_speed, 3.5 ft/s or 1.0668 m/s, and refuses pedestrian-clearance-speed beside
+it, and errs when neither gives the speed. game_lden reads the Lden's penalties and periods from
+the pack's exposures, and game_road_noise_ihd the heart disease effect's 54 dB threshold,
+refusing lden-evening-penalty, lden-night-penalty, lden-hours and road-noise-ihd-threshold.
+game_traveller reads the estimation-sample set's sample_income, sample_vehicles_per_worker,
+sample_da_cost_per_mile and sample_da_cost_per_trip in their 1990 units into the game's
+traveller and refuses the macro- and sample- traveller defaults beside them; SampleValue,
+SampleTraveller and game_sample_traveller are deleted with the traveller probe.

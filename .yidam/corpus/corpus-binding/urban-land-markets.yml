@@ -135,9 +135,19 @@ description: |
   engine's base until then, is no longer read, and the apartment floor line stays read only by
   the probe. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
   [the game crate](../../catalog/ce-game.md) at 23b9022e.
+  **Re-pinned at 0bed7112, at 5848c00.** The pack lets a set carry several contexts and adds a pro
+  forma's approval, 3.7 to 8.4 months, and an apartment building's lease-up, 3 and 12 months, at
+  inference with no single value; contexts say that driving times may stand for tau, that the
+  counterfactuals keep a block's own time, the city's bound and the floor supply elasticity's
+  span. [verified] Source: [urban-land-markets's pack](../../catalog/pack-urban-land-markets.md),
+  re-read at afddd516. No default retires: the floor-supply span is re-quoted at verified, the own
+  block's entry becomes a selection, and the build period, finance rate and travel time keep their
+  values, their gaps saying what the pack now says. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. The outstanding draft is answered,
+  what the record cannot give held open. [verified] Source: the draft, re-read at 5848c00.
 properties:
   corpus: urban-land-markets
-  pack_commit: eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047
+  pack_commit: 5848c0095049b131bebf06236db0e8ca70520662
 links:
   - target: ../component/pack.yml
     relationship: read-by

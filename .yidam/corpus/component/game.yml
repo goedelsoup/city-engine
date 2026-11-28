@@ -439,6 +439,10 @@ description: |
   Fort Worth's renewal and U01's capital as their nodes hold them, and reads the same renewal and
   build cost as with none; then each the other way and reads the binding's refusal naming the
   default to re-point. [verified] Source: [the game crate](../../catalog/ce-game.md) at fe7a9850.
+  From afddd516 SampleTravellerDefaults is deleted with [the traveller
+  probe](../../catalog/ce-traveller-probe.md), and the traveller in play is the estimation
+  sample's, read from the pack. [verified] Source: [the game crate](../../catalog/ce-game.md) at
+  afddd516.
 properties:
   crate: game
   source_path: crates/game

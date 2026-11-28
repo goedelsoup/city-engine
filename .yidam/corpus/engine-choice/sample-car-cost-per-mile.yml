@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Sample car cost a mile: 9.19 1990 cents, read around the pack as a comparator"
+label: "Sample car cost a mile: 9.19 1990 cents, read around the pack as a comparator (retired)"
 description: |
   A gameplay default, not a corpus claim, read by nothing in play: from c84b3330 the traveller probe
   splits the starter city's day at Model 26W's estimation sample's traveller, with a car costing 9.19 1990 cents a mile, 0.057 dollars a km, against the game's 0.10
@@ -18,6 +18,14 @@ description: |
   crate](../../catalog/ce-binding.md) at c84b3330. Set alone into the game's traveller the cheaper mile walks 0.7% fewer trips and drives 0.18% more vehicles and vehicle-km; with the sample's cost a trip the two move 0.4% fewer walked and 0.10% more vehicles, nearly cancelling. [verified] Source: [the traveller
   probe](../../catalog/ce-traveller-probe.md) at c84b3330. The span's 9.19 is the least-squares slope outside the CBDs, and its median over all workers 9.79; the engine reads the slope because the game's traveller is outside the CBD, as the sample's cost structure outside them is. [inference] Whether the game's
   traveller becomes the sample's is a decision the figures inform and the probe does not take.
+  Retired at afddd516. travel-demand's pack, re-pinned at b4522b0, exports the MTC 1990 estimation
+  sample's income, vehicles a worker and drive-alone costs in the schema's 1990 units, so the
+  binding's game_traveller reads the cost a mile from the pack and no comparator stands beside it;
+  the traveller probe that read it is deleted. [verified] Source: [travel-demand's
+  pack](../../catalog/pack-travel-demand.md) and [the binding crate](../../catalog/ce-binding.md),
+  both read at afddd516. The gameplay defaults no longer hold the entry. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. The rest gives the entry
+  while it stood.
 properties:
   choice_kind: gameplay-default
   key: sample-car-cost-per-mile

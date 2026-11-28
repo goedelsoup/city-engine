@@ -1,5 +1,5 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
+pin: 5e715720e1d2f27b1090909515286c2ce66a5a9f
 status: open
 ---
 # Prompt for traffic-design: what the engine still runs on its own defaults
@@ -22,6 +22,8 @@ verified, and it holds open which study separates the sign from the reason for i
 fractions of the cut, not of a driver's excess over the limit, which is what item 22 asks. Item 4 is
 answered in part by the queue-delay model now in the pack, as
 [giving-way-delay](giving-way-delay.md) records.
+
+**Re-read** at traffic-design `5e715720`, its main, in city-engine's repin-asks-answers Extraction, which re-pins the pack at `7df02bda`. Item 10 is answered (the clearance walking speed exports in ft/s and the engine reads it) and item 11 declined (Sp stays the TCQSM sets'). Item 15's coefficient exports; its bend speeds below 200 m are open. Item 16 is declined for a vehicle type and pc/HV and open for a truck's city driving. Item 22's fall as a share of a driver's excess is open. Items 24 and 25 are answered as open: the IDM sets no braking bound and no held source gives an inflow rule. The rest stand.
 
 ---
 

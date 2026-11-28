@@ -1,6 +1,7 @@
 ---
-pin: b2725ff506d6328122a55a470d2a65c29355595c
-status: open
+pin: 3443843a876ea9eb837c144b90f6c5de53b44aaa
+status: answered
+answered_at: 3443843a876ea9eb837c144b90f6c5de53b44aaa
 ---
 # Prompt for urban-environment-health: a place in the pack for Guski 2017's annoyance curve
 
@@ -8,7 +9,9 @@ status: open
 city-engine never writes to a corpus.
 **Read against:** urban-environment-health's pack at `f370452`, the engine's pin, and the
 corpus's main at `2ac6ee3`.
-**Status:** open. The engine reads the curve, the range it was fitted over and the pooled odds
+**Status:** answered at urban-environment-health `3443843a`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`). Question 1: yes in principle, as the pathway `road-noise-high-annoyance` and two effects held under `awaiting_format` until the schema has their shape. Question 2: the odds ratio (GRADE high) and the curve (GRADE low), each tied to the sentence that governs it. Question 3: the full-dataset curve, over 40–80 dB only; below 40 dB is open. The engine reads the curve around the pack until the effects leave `awaiting_format`.
+
+**Status before this pin:** open. The engine reads the curve, the range it was fitted over and the pooled odds
 ratio around the pack as the gameplay defaults `road-noise-annoyance-curve`,
 `road-noise-annoyance-curve-range` and `road-noise-annoyance-odds-ratio`, gap kind unexported
 on `dose-response/guski-2017-road-noise-annoyance.yml`, each with its verbatim span at

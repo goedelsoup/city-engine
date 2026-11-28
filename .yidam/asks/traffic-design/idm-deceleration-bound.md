@@ -1,6 +1,7 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: does the IDM bound its deceleration, and what does a stand short of s0 ask
 
@@ -9,7 +10,9 @@ never writes to a corpus.
 **Read against:** traffic-design at `0bd97e7b`, the engine's pin: `model/intelligent-driver-model.yml`,
 its formulation and the paragraph on the desired gap's floor and the authors' simulator, and
 `parameter/intelligent-driver-model-s0.yml`.
-**Status:** drafted in city-engine's junction-merge-braking Investigation, from main at
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`). `model/intelligent-driver-model.yml` holds that the IDM as published sets no lower bound on braking, so the −18 m/s² clip is the simulator's; a car inside s0 is asked to brake without bound as published and to wait under the simulator's floor. Whether the papers' runs floored the gap is open. The engine keeps logging braking asked and applied and bounds nothing.
+
+**Status before this pin:** drafted in city-engine's junction-merge-braking Investigation, from main at
 `8ce4c0cd`. Not yet carried over.
 
 **Re-read** at traffic-design `615c32e`, its main, in city-engine's asks-refresh Assessment: its

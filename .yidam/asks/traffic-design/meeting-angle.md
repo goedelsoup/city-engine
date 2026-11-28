@@ -1,13 +1,16 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
-status: open
+pin: 7df02bdad0414150cc0df77eea7a03c457bb75dc
+status: answered
+answered_at: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 ---
 # Prompt for traffic-design: at what angle two streets may meet
 
 **For:** a session working in traffic-design. Its maintainer carries this over; city-engine
 never writes to a corpus.
 **Read against:** traffic-design at `0bd97e7b`, the engine's pin.
-**Status:** open. The engine refuses a street the player builds by points that would meet
+**Status:** answered at traffic-design `7df02bda`, re-pinned in city-engine's repin-asks-answers Extraction (`0bed7112`): open. The corpus holds no least meeting angle; the skew's effect on a crossing is held as geometry in the pedestrian change interval. The engine's default stands.
+
+**Status before this pin:** open. The engine refuses a street the player builds by points that would meet
 another street, or bend, at less than 45°, the gameplay default `least-meeting-angle`, gap kind
 absent.
 

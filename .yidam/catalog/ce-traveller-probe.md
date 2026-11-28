@@ -1,11 +1,17 @@
 ---
 name: city-engine traveller probe
-description: An example that splits the starter city's day by mode at the game's traveller and at Model 26W's estimation sample's, whose household income, vehicles a worker and drive-alone cost a mile and a trip are read around travel-demand's pack as four labelled gameplay defaults with their spans, each of the four set alone, the two parts of the cost together, and all four; nothing in play reads them.
+description: An example that splits the starter city's day by mode at the game's traveller and at Model 26W's estimation sample's, whose household income, vehicles a worker and drive-alone cost a mile and a trip are read around travel-demand's pack as four labelled gameplay defaults with their spans, each of the four set alone, the two parts of the cost together, and all four; nothing in play reads them. Deleted at afddd516, when travel-demand's pack came to carry the four and play read them; the readings below stand at c84b3330.
 type: report
 location:
   - kind: file
     value: crates/game/examples/traveller-probe.rs
 ---
+
+**Deleted at afddd516.** travel-demand's pack, re-pinned at b4522b0, carries the sample's income,
+vehicles a worker and drive-alone costs, so the game's traveller is the sample's and the four
+`sample-*` entries and SampleTravellerDefaults are gone; there is no second traveller left to
+split the city at. The file is in history at c84b3330, where the output below was read. What the
+probe measured, the sample's traveller beside the game's, is now the change play makes.
 
 Run with `cargo run --release -p game --example traveller-probe`, read at commit c84b3330. The
 game's traveller is ModeSplitDefaults::load's, the gameplay defaults'; the sample's is

@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Lden evening penalty: 5 dB, the node's"
+label: "Lden evening penalty: 5 dB, the node's (retired)"
 description: |
   A gameplay default, not a corpus claim: the game adds 5 dB to each evening hour before it
   averages a façade's day into an Lden. [verified] Source: [gameplay
@@ -18,6 +18,13 @@ description: |
   figures once it carries them and refuses this default while it stands beside them, so the
   entry is deleted when the pack fills its gap. [verified] Source: [the binding
   crate](../../catalog/ce-binding.md) at 52587c9b.
+  Retired at afddd516. urban-environment-health's pack, re-pinned at 3443843, carries the Lden
+  exposure and the 54 dB threshold in its exposures section, so the binding's game_lden reads the
+  evening's 5 dB from the pack. [verified] Source: [urban-environment-health's
+  pack](../../catalog/pack-urban-environment-health.md) and [the binding
+  crate](../../catalog/ce-binding.md), both read at afddd516. The gameplay defaults no longer hold
+  the entry. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  afddd516. The rest gives the entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: lden-evening-penalty

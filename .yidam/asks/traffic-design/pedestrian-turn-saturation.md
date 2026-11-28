@@ -1,5 +1,5 @@
 ---
-pin: 615c32efe12771544465d993347f851968d11c1f
+pin: 5e715720e1d2f27b1090909515286c2ce66a5a9f
 status: open
 ---
 # Prompt for traffic-design: what pedestrians on a crosswalk cost a turn
@@ -34,6 +34,8 @@ behind a held turner in a shared kerb lane; the HCM 2000 lane-group capacity add
 does not reach them. Where the status above says signalised yielding rates are not addressed, the
 driver-yielding node already held Tel Aviv's rates at signals with concurrent phasing at the pin,
 and those are the only ones it holds. Not yet carried over.
+
+**Re-read** at traffic-design `5e715720`, its main, in city-engine's repin-asks-answers Extraction, which re-pins the pack at `7df02bda`. No node this draft names changed; `behavior/driver-yielding.yml` gained midblock yielding evidence from Michigan and Minnesota, not a signalled crosswalk with concurrent phasing, so its three questions stand.
 
 ---
 

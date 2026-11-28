@@ -113,3 +113,14 @@ timing's formulation and in a parameter node the sibling's omissions file leaves
 pedestrian critical gap's two TCQSM sets carry walking_speed 1.0 and 1.2 m/s, and its 4 ft/s
 node is out for the same reason. The fastest-path relation's two sets carry exponent_minus
 0.3673 and exponent_plus 0.3861 and no coefficient.
+
+Re-read at afddd516, pinned at traffic-design 7df02bdad041. The unit map adds ft/s and mph. The
+MUTCD set mutcd-11th-edition gains clearance_walking_speed, 3.5 ft/s at verified, its span the
+node's own text. The fastest-path relation's two sets gain coefficient_minus A 3.4614 and
+coefficient_plus A 3.4415, in mph at verified, each set's context saying "A is in mph with the
+radius R in ft, as the source states it; the corpus does not restate it in SI." The fidelity
+stays macro. The Lankershim queue discharge gains fixtures at the sixth, seventh and eighth
+positions, 1.96, 1.85 and 2.07 s, over 45, 32 and 21 queues; none past the eighth. The HCM gap's
+4 ft/s stays out, since the gap's TCQSM sets already carry a walking speed. The decision
+engine-pack-units-and-positions declines lane-narrowing effects, a truck vehicle type, pc/HV and
+a giving-way delay fixture. The effects and scenarios are unchanged.

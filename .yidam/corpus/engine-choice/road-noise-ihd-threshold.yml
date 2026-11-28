@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Road noise IHD threshold: 54 dB, the node's"
+label: "Road noise IHD threshold: 54 dB, the node's (retired)"
 description: |
   A gameplay default, not a corpus claim: the game raises a dwelling's relative risk of
   ischaemic heart disease only for the Lden its façade hears above 54 dB. [verified] Source:
@@ -25,6 +25,13 @@ description: |
   readouts share each block's level at its most exposed façade. [verified] Source: [the game
   crate](../../catalog/ce-game.md) at 8a40ba37.
 
+  Retired at afddd516. urban-environment-health's pack, re-pinned at 3443843, carries the Lden
+  exposure and the 54 dB threshold in its exposures section, so the binding's game_road_noise_ihd
+  reads the 54 dB threshold from the pack. [verified] Source: [urban-environment-health's
+  pack](../../catalog/pack-urban-environment-health.md) and [the binding
+  crate](../../catalog/ce-binding.md), both read at afddd516. The gameplay defaults no longer hold
+  the entry. [verified] Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at
+  afddd516. The rest gives the entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: road-noise-ihd-threshold

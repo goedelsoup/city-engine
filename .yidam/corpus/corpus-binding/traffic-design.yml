@@ -221,9 +221,24 @@ description: |
   lane on a city street is a narrowing a driver feels is what [the lane narrowing
   draft](../../catalog/oq-td-lane-narrowing.md) asks, with the falls as an effect by form.
   [verified] Source: the draft.
+  **Re-pinned at 0bed7112, at 7df02bd.** traffic-design read the engine's thirteen drafts at
+  615c32e and answered, declined or held open each, in its decision
+  engine-pack-units-and-positions and in the nodes they name. The pack maps ft/s and mph: the
+  MUTCD set carries the clearance walking speed and both fastest-path sets their coefficient A, in
+  mph with R in ft said in the set's context, so the binding reads both and the gameplay defaults
+  pedestrian-clearance-speed and fastest-path-speed-radius-coefficient retire at afddd516.
+  [verified] Source: [traffic-design's pack](../../catalog/pack-traffic-design.md), [the binding
+  crate](../../catalog/ce-binding.md) and [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at afddd516. The Lankershim discharge gains
+  fixtures at the sixth to eighth positions, and from 497d522b conformance runs them: the seventh
+  passes and the sixth and eighth fail, 21 of 42 outcomes passing. [verified] Source: [the
+  conformance report](../../catalog/ce-conformance-report.md) at 497d522b. A city-street bend
+  below 200 m, a truck's city driving, a narrowing's fall, an insertion rule and the IDM's braking
+  bound are held open there, so their defaults stand; the outstanding and
+  pedestrian-turn-saturation drafts stay open. [verified] Source: the drafts, re-read at 5e715720.
 properties:
   corpus: traffic-design
-  pack_commit: ee5badb4f2cb584d173190507a5a613a25092ed5
+  pack_commit: 7df02bdad0414150cc0df77eea7a03c457bb75dc
 links:
   - target: ../component/pack.yml
     relationship: read-by
