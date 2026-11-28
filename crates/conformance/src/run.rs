@@ -158,12 +158,14 @@ pub fn run(pack: &Pack, model: &Model, set: &ParameterSet, s: &Scenario, rules: 
             m.insert("discharge_headways", n as f64);
             m.insert("discharge_queues", obs.headways().len() as f64);
             // Each position's mean headway, from 2 at the car behind the head.
-            const POSITIONS: [&str; 5] = [
+            const POSITIONS: [&str; 7] = [
                 "mean_headway_position_2",
                 "mean_headway_position_3",
                 "mean_headway_position_4",
                 "mean_headway_position_5",
                 "mean_headway_position_6",
+                "mean_headway_position_7",
+                "mean_headway_position_8",
             ];
             for (name, &(h, _)) in POSITIONS.iter().zip(&obs.headways_by_position()) {
                 m.insert(name, h);

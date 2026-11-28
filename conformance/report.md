@@ -41,7 +41,7 @@ From: `model/handy-2013-re-estimated-pm-adjustment.yml`, `model/handy-2013-smart
 
 ## `packs/traffic-design.json`
 
-Corpus `traffic-design` at `ee5badb4f2cb`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **13 of 32 outcomes pass.**
+Corpus `traffic-design` at `7df02bdad041`, produced by traffic-design/.yidam/capabilities/engine-pack.py (`Capability`). **14 of 35 outcomes pass.**
 
 Game micro tier runs IDM set `lankershim-2005-pooled-fit` and decides to stop at a signal by Gazis–Herman–Maradudin's x_c on set `nchrp-731-first-to-stop` (δ 1 s, a 3.07 m/s²) (gameplay defaults `micro-idm-parameter-set` and `micro-stop-decision-set`, not corpus claims; the values are the pack's).
 
@@ -92,6 +92,9 @@ Game walkers on the micro tier run the social force model on set `1995-simulatio
 | `lankershim-discharge-headway-position-3` | `lankershim-2005-pooled-fit` | mean_headway_position_3 | 2.08 to 2.93 s | 1.923 | -0.467 (-19.5%) | band stated in finding/lankershim-queue-discharge.yml | **FAIL** | run rules: signal-discharge-green, signal-discharge-arrival-headway, signal-discharge-approach-length, signal-discharge-exit-length, signal-discharge-duration, signal-discharge-time-step, signal-discharge-stop-decision-set, signal-discharge-free-start-clear-distance |
 | `lankershim-discharge-headway-position-4` | `lankershim-2005-pooled-fit` | mean_headway_position_4 | 2.05 to 2.4 s | 1.801 | -0.409 (-18.5%) | band stated in finding/lankershim-queue-discharge.yml | **FAIL** | run rules: signal-discharge-green, signal-discharge-arrival-headway, signal-discharge-approach-length, signal-discharge-exit-length, signal-discharge-duration, signal-discharge-time-step, signal-discharge-stop-decision-set, signal-discharge-free-start-clear-distance |
 | `lankershim-discharge-headway-position-5` | `lankershim-2005-pooled-fit` | mean_headway_position_5 | 1.94 to 2.26 s | 1.741 | -0.349 (-16.7%) | band stated in finding/lankershim-queue-discharge.yml | **FAIL** | run rules: signal-discharge-green, signal-discharge-arrival-headway, signal-discharge-approach-length, signal-discharge-exit-length, signal-discharge-duration, signal-discharge-time-step, signal-discharge-stop-decision-set, signal-discharge-free-start-clear-distance |
+| `lankershim-discharge-headway-position-6` | `lankershim-2005-pooled-fit` | mean_headway_position_6 | 1.82 to 2.12 s | 1.716 | -0.244 (-12.4%) | band stated in finding/lankershim-queue-discharge.yml | **FAIL** | run rules: signal-discharge-green, signal-discharge-arrival-headway, signal-discharge-approach-length, signal-discharge-exit-length, signal-discharge-duration, signal-discharge-time-step, signal-discharge-stop-decision-set, signal-discharge-free-start-clear-distance |
+| `lankershim-discharge-headway-position-7` | `lankershim-2005-pooled-fit` | mean_headway_position_7 | 1.69 to 2.03 s | 1.710 | -0.140 (-7.6%) | band stated in finding/lankershim-queue-discharge.yml | **pass** | run rules: signal-discharge-green, signal-discharge-arrival-headway, signal-discharge-approach-length, signal-discharge-exit-length, signal-discharge-duration, signal-discharge-time-step, signal-discharge-stop-decision-set, signal-discharge-free-start-clear-distance |
+| `lankershim-discharge-headway-position-8` | `lankershim-2005-pooled-fit` | mean_headway_position_8 | 1.83 to 2.33 s | 1.714 | -0.356 (-17.2%) | band stated in finding/lankershim-queue-discharge.yml | **FAIL** | run rules: signal-discharge-green, signal-discharge-arrival-headway, signal-discharge-approach-length, signal-discharge-exit-length, signal-discharge-duration, signal-discharge-time-step, signal-discharge-stop-decision-set, signal-discharge-free-start-clear-distance |
 | `lankershim-discharge-line-speed` | `lankershim-2005-pooled-fit` | median_line_speed | 9.31 to 9.77 m/s | 12.378 | +2.848 (+29.9%) | band stated in finding/lankershim-queue-discharge.yml | **FAIL** | run rules: signal-discharge-green, signal-discharge-arrival-headway, signal-discharge-approach-length, signal-discharge-exit-length, signal-discharge-duration, signal-discharge-time-step, signal-discharge-stop-decision-set, signal-discharge-free-start-clear-distance |
 
 From: `finding/bottleneck-specific-flow-experiments.yml`, `finding/lankershim-queue-discharge.yml`, `finding/sugiyama-2008-jam-without-bottleneck.yml`
@@ -123,7 +126,7 @@ From: `model/weidmann-speed-density-function.yml`
 
 ## `packs/travel-demand.json`
 
-Corpus `travel-demand` at `3f879794af9d`, produced by travel-demand/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
+Corpus `travel-demand` at `b4522b05f344`, produced by travel-demand/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
 
 Game trips spread from each end of the city over the others by NCHRP 365's gamma gravity model, singly constrained, its friction factor `table-14/hbw` (b -0.02, c -0.002050 per s) read on the drive between the blocks fed back from assignment until it settles (gameplay defaults `macro-trip-distribution`, `macro-trip-distribution-form` and `trip-distribution-feedback`, not corpus claims; the corpus gives each purpose its own curve and holds the form open). Trips to the edge gates keep their shares.
 
@@ -132,7 +135,7 @@ Game workers would choose among drive alone, two shared rides, transit, bike and
 
 ## `packs/urban-environment-health.json`
 
-Corpus `urban-environment-health` at `f3704525b268`, produced by urban-environment-health/.yidam/capabilities/engine-pack.py (`Capability`). **1 of 1 outcomes pass.**
+Corpus `urban-environment-health` at `3443843a876e`, produced by urban-environment-health/.yidam/capabilities/engine-pack.py (`Capability`). **1 of 1 outcomes pass.**
 
 Game vehicles emit non-exhaust PM2.5 by set `tier-2`, 0.0040 g a vehicle-kilometre from road wear, and 0.0045 from tyre and 0.0048 from brake wear scaled by their corrections for the trip's mean speed, from 1.39 and 1.67 below 40 km/h; a micro vehicle's metres take its own mean speed on micro, and meso's take its mean speed over all its vehicles. The set is the one tier-1's context names for the engine's vehicle-km, each with a mean speed: "its decision tree sends vehicle-km disaggregated by speed to Tier 2". The factors are the pack's.
 
@@ -147,5 +150,5 @@ From: `model/who-heat.yml`
 
 ## `packs/urban-land-markets.json`
 
-Corpus `urban-land-markets` at `eb5da7a7f5a8`, produced by urban-land-markets/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
+Corpus `urban-land-markets` at `5848c0095049`, produced by urban-land-markets/.yidam/capabilities/engine-pack.py (`Capability`). **No fixtures.**
 
