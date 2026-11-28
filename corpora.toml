@@ -16,7 +16,7 @@ status   = "bootstrapped"
 # re-copy that file to the path below, then set pack_commit to its corpus_commit.
 pack        = "packs/traffic-design.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "ee5badb4f2cb584d173190507a5a613a25092ed5"
+pack_commit = "7df02bdad0414150cc0df77eea7a03c457bb75dc"
 
 [corpus.land-use-activity]
 path     = "../land-use-activity"
@@ -40,7 +40,7 @@ status   = "bootstrapped"
 # corpus_commit.
 pack        = "packs/travel-demand.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "3f879794af9d2b57f09c2a2fcf11d71fa5268b5e"
+pack_commit = "b4522b05f3443982e0f03eb75dff9fb0db951abf"
 
 [corpus.urban-land-markets]
 path     = "../urban-land-markets"
@@ -52,7 +52,7 @@ status   = "bootstrapped"
 # corpus_commit.
 pack        = "packs/urban-land-markets.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "eb5da7a7f5a88cf002a6f4e3c9b027aea4d2a047"
+pack_commit = "5848c0095049b131bebf06236db0e8ca70520662"
 
 [corpus.civic-infrastructure]
 path     = "../civic-infrastructure"
@@ -76,4 +76,4 @@ status   = "bootstrapped"
 # its corpus_commit.
 pack        = "packs/urban-environment-health.json"
 pack_kind   = "generated, capability engine-pack"
-pack_commit = "f3704525b2684c6695c83866812aab35d016a16f"
+pack_commit = "3443843a876ea9eb837c144b90f6c5de53b44aaa"
