@@ -48,7 +48,7 @@ Sorted by: kind, then alphabetically.
 | [sim-core-water.yml](component/sim-core-water.yml) | component | sim-core::water — Shamir and Howard's break rate as a main ages | 1 | 4v / 1i / 0o | — | 29 |
 | [sim-core-webster.yml](component/sim-core-webster.yml) | component | sim-core::webster — Webster's optimum cycle and a proportional split | 1 | 6v / 2i / 0o | — | 44 |
 | [sim-core-yielding.yml](component/sim-core-yielding.yml) | component | sim-core::yielding — giving way by gap acceptance, for drivers and for walkers | 1 | 5v / 1i / 0o | — | 37 |
-| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 23v / 0i / 0o | 3v / 0i / 0o | 113 |
+| [sim-core.yml](component/sim-core.yml) | component | sim-core — the simulation core | 4 | 25v / 0i / 0o | 3v / 0i / 0o | 122 |
 | [viewer.yml](component/viewer.yml) | component | viewer — the Bevy front end | 5 | 32v / 2i / 0o | 4v / 0i / 0o | 157 |
 | [distribution-kinds.yml](contract-term/distribution-kinds.yml) | contract-term | Distribution kinds | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 19 |
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
@@ -57,7 +57,7 @@ Sorted by: kind, then alphabetically.
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 76v / 9i / 0o | 2v / 0i / 0o | 403 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 53v / 7i / 1o | 3v / 0i / 0o | 244 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 54v / 2i / 0o | 2v / 0i / 0o | 252 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 37v / 9i / 0o | 1v / 0i / 0o | 174 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 38v / 9i / 0o | 1v / 0i / 0o | 184 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 30v / 4i / 0o | 2v / 0i / 0o | 152 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 36v / 4i / 0o | 1v / 0i / 0o | 166 |
 | [a-flat-is-taxed-on-the-rolls-value-a-flat.yml](design-decision/a-flat-is-taxed-on-the-rolls-value-a-flat.yml) | design-decision | A flat is taxed on the roll's appraised value of an apartment a flat, and a build may leave the city owing six budget years | 9 | 7v / 3i / 0o | 7v / 1i / 0o | 86 |
@@ -234,7 +234,7 @@ Sorted by: kind, then alphabetically.
 | [macro-shared-ride-3plus-out-of-vehicle.yml](engine-choice/macro-shared-ride-3plus-out-of-vehicle.yml) | engine-choice | Macro shared ride of three or more, out of vehicle: 6 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [macro-traveller-income.yml](engine-choice/macro-traveller-income.yml) | engine-choice | Macro traveller income: 40000 a year (retired) | 5 | 8v / 1i / 0o | 3v / 0i / 0o | 54 |
 | [macro-traveller-vehicles-per-worker.yml](engine-choice/macro-traveller-vehicles-per-worker.yml) | engine-choice | Macro traveller vehicles a worker: 1 (retired) | 5 | 8v / 1i / 0o | 3v / 0i / 0o | 54 |
-| [macro-trip-distribution-form.yml](engine-choice/macro-trip-distribution-form.yml) | engine-choice | Macro trip distribution form: singly constrained, what each end sends kept and what it draws free | 3 | 2v / 1i / 0o | 2v / 0i / 0o | 28 |
+| [macro-trip-distribution-form.yml](engine-choice/macro-trip-distribution-form.yml) | engine-choice | Macro trip distribution form: singly constrained, what each end sends kept and what it draws free | 3 | 5v / 2i / 0o | 2v / 0i / 0o | 43 |
 | [macro-trip-distribution.yml](engine-choice/macro-trip-distribution.yml) | engine-choice | Macro trip distribution: NCHRP 365's gamma gravity model, home-based work's curve for every trip | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 45 |
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 16v / 5i / 0o | 3v / 0i / 0o | 78 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 46 |
