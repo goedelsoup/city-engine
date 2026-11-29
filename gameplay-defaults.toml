@@ -412,16 +412,74 @@ rationale = "Model 26W is the only one the pack carries whole, all but one coeff
 used_by = "binding::game_work_mode_choice, named in conformance/report.md, and game::ModeChoiceDefaults::load, which the mode-split example runs. The game loop splits its trips with it through game::ModeSplitDefaults::load and game::Game::set_mode_split."
 
 [[entry]]
-id = "koppelman-bhat-2006-model-26w-employment-density"
+id = "koppelman-bhat-2006-model-26w-employment-density-shared-ride-2"
 not_a_corpus_claim = true
-value = [0.0014, 0.0014, 0.0023, 0.0015, 0.0023]
-unit = "1/(employees/mi^2)"
+value = 0.0014
+unit = "1/(employees/commercial-industrial acre)"
 corpus = "travel-demand"
-gap_kind = "open"
-open_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-bike.yml"
-gap = "travel-demand's pack at 0bebf6c4 omits Model 26W's five employment density coefficients, each because \"its node holds the unit open: the variable's median is 24 and maximum 1,068, so not employees per square mile, and per acre or per 1,000 a square mile is not stated\". The coefficients themselves, 0.0014 for both shared rides, 0.0023 for transit and walk and 0.0015 for bike, are held verified in their nodes, Table 9-3."
-rationale = "The values are the nodes', in the order shared ride 2, shared ride 3+, transit, bike and walk, against drive alone, kept in the unit the pack gave them before it held that unit open, so the game's split runs as it did. They multiply macro-work-zone-employment-density, 24, the estimation data's median handed over as if in this unit; reading them so is the engine's choice. binding::game_work_mode_choice refuses to run while the pack's set carries density terms and this entry remains."
-used_by = "binding::game_work_mode_choice, as WorkModeChoice::employment_density."
+gap_kind = "unexported"
+omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-shared-ride-2.yml"
+span = "The coefficient on employment density in the work zone, on shared ride 2, with drive alone the base, in the [Bay Area work-trip nested logit](../model/koppelman-bhat-2006-bay-area-work-nested-logit.yml): 0.0014, t = 4.4. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at b4522b0 omits Model 26W's employment density coefficient on shared ride 2, as the engine schema had no unit for it. Its node holds, verified, that the coefficient is per employees per commercial/industrial acre, the estimation file's dictionaries stating the variable so and the course's printed per square mile a mislabel, and that the acre is net, the zone's land in that use, with no factor to a gross density."
+rationale = "The node's value, against drive alone, in the node's unit, read around the pack until the pack carries it; reading it so is the engine's doing. It multiplies macro-work-zone-employment-density, in the same unit. binding::game_work_mode_choice reads the pack's density terms instead the day its set carries them, and refuses to run while any of these five entries remains then."
+used_by = "binding::game_work_mode_choice, as WorkModeChoice::employment_density, by binding::EMPLOYMENT_DENSITY_DEFAULTS."
+
+[[entry]]
+id = "koppelman-bhat-2006-model-26w-employment-density-shared-ride-3plus"
+not_a_corpus_claim = true
+value = 0.0014
+unit = "1/(employees/commercial-industrial acre)"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-shared-ride-3plus.yml"
+span = "The coefficient on employment density in the work zone, on shared ride 3+, with drive alone the base, in the [Bay Area work-trip nested logit](../model/koppelman-bhat-2006-bay-area-work-nested-logit.yml): 0.0014, t = 4.4. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at b4522b0 omits Model 26W's employment density coefficient on shared ride 3+, as the engine schema had no unit for it. Its node holds, verified, that the coefficient is per employees per commercial/industrial acre, the estimation file's dictionaries stating the variable so and the course's printed per square mile a mislabel, and that the acre is net, the zone's land in that use, with no factor to a gross density."
+rationale = "The node's value, against drive alone, in the node's unit, read around the pack until the pack carries it; reading it so is the engine's doing. It multiplies macro-work-zone-employment-density, in the same unit. binding::game_work_mode_choice reads the pack's density terms instead the day its set carries them, and refuses to run while any of these five entries remains then."
+used_by = "binding::game_work_mode_choice, as WorkModeChoice::employment_density, by binding::EMPLOYMENT_DENSITY_DEFAULTS."
+
+[[entry]]
+id = "koppelman-bhat-2006-model-26w-employment-density-transit"
+not_a_corpus_claim = true
+value = 0.0023
+unit = "1/(employees/commercial-industrial acre)"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-transit.yml"
+span = "The coefficient on employment density in the work zone, on transit, with drive alone the base, in the [Bay Area work-trip nested logit](../model/koppelman-bhat-2006-bay-area-work-nested-logit.yml): 0.0023, t = 4.9. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at b4522b0 omits Model 26W's employment density coefficient on transit, as the engine schema had no unit for it. Its node holds, verified, that the coefficient is per employees per commercial/industrial acre, the estimation file's dictionaries stating the variable so and the course's printed per square mile a mislabel, and that the acre is net, the zone's land in that use, with no factor to a gross density."
+rationale = "The node's value, against drive alone, in the node's unit, read around the pack until the pack carries it; reading it so is the engine's doing. It multiplies macro-work-zone-employment-density, in the same unit. binding::game_work_mode_choice reads the pack's density terms instead the day its set carries them, and refuses to run while any of these five entries remains then."
+used_by = "binding::game_work_mode_choice, as WorkModeChoice::employment_density, by binding::EMPLOYMENT_DENSITY_DEFAULTS."
+
+[[entry]]
+id = "koppelman-bhat-2006-model-26w-employment-density-bike"
+not_a_corpus_claim = true
+value = 0.0015
+unit = "1/(employees/commercial-industrial acre)"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-bike.yml"
+span = "The coefficient on employment density in the work zone, on bike, with drive alone the base, in the [Bay Area work-trip nested logit](../model/koppelman-bhat-2006-bay-area-work-nested-logit.yml): 0.0015, t = 1.2. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at b4522b0 omits Model 26W's employment density coefficient on bike, as the engine schema had no unit for it. Its node holds, verified, that the coefficient is per employees per commercial/industrial acre, the estimation file's dictionaries stating the variable so and the course's printed per square mile a mislabel, and that the acre is net, the zone's land in that use, with no factor to a gross density."
+rationale = "The node's value, against drive alone, in the node's unit, read around the pack until the pack carries it; reading it so is the engine's doing. It multiplies macro-work-zone-employment-density, in the same unit. binding::game_work_mode_choice reads the pack's density terms instead the day its set carries them, and refuses to run while any of these five entries remains then."
+used_by = "binding::game_work_mode_choice, as WorkModeChoice::employment_density, by binding::EMPLOYMENT_DENSITY_DEFAULTS."
+
+[[entry]]
+id = "koppelman-bhat-2006-model-26w-employment-density-walk"
+not_a_corpus_claim = true
+value = 0.0023
+unit = "1/(employees/commercial-industrial acre)"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-walk.yml"
+span = "The coefficient on employment density in the work zone, on walk, with drive alone the base, in the [Bay Area work-trip nested logit](../model/koppelman-bhat-2006-bay-area-work-nested-logit.yml): 0.0023, t = 3.0. [verified]"
+tier = "verified"
+gap = "travel-demand's pack at b4522b0 omits Model 26W's employment density coefficient on walk, as the engine schema had no unit for it. Its node holds, verified, that the coefficient is per employees per commercial/industrial acre, the estimation file's dictionaries stating the variable so and the course's printed per square mile a mislabel, and that the acre is net, the zone's land in that use, with no factor to a gross density."
+rationale = "The node's value, against drive alone, in the node's unit, read around the pack until the pack carries it; reading it so is the engine's doing. It multiplies macro-work-zone-employment-density, in the same unit. binding::game_work_mode_choice reads the pack's density terms instead the day its set carries them, and refuses to run while any of these five entries remains then."
+used_by = "binding::game_work_mode_choice, as WorkModeChoice::employment_density, by binding::EMPLOYMENT_DENSITY_DEFAULTS."
 
 [[entry]]
 id = "macro-person-trip-baseline-occupancy"
@@ -457,11 +515,14 @@ used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for g
 id = "macro-work-zone-employment-density"
 not_a_corpus_claim = true
 value = 24
+unit = "employees/commercial-industrial acre"
 corpus = "travel-demand"
-gap_kind = "open"
-open_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-bike.yml"
-gap = "travel-demand's pack at 0bebf6c4 omits Model 26W's employment density terms, their nodes holding the unit open: the label is not the variable's scale, and the scale is not stated. The terms enter by koppelman-bhat-2006-model-26w-employment-density."
-rationale = "24, the median of the estimation data in the variable's own unit, handed to the binding as if in the printed unit, so that a split sits in the middle of the data the model was fitted to; every work zone takes it. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about any city's jobs."
+gap_kind = "unexported"
+omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-bike.yml"
+span = "The label is not the variable's scale, whose median is 24 and maximum 1,068 in the estimation data. [inference]"
+tier = "inference"
+gap = "Model 26W's employment density terms multiply a work zone's employees per commercial/industrial acre, net, and no corpus gives a city's blocks one. travel-demand's nodes give the estimation data's median, 24, and maximum, 1,068, and its pack at b4522b0 exports neither. The coefficients enter by the five koppelman-bhat-2006-model-26w-employment-density entries."
+rationale = "24, the estimation data's median, so that a split sits in the middle of the data the model was fitted to; every work zone takes it. The game holds no employees, only floor, so the city's own density would rest on a floor area per worker no corpus gives; the work-density probe reads that against this figure. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about any city's jobs."
 used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
 
 [[entry]]

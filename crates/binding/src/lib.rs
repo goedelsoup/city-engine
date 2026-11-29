@@ -855,10 +855,11 @@ pub fn game_meso_walker_holds(defaults: &ChoicesFile) -> Result<bool, String> {
     }
 }
 
-/// Model 26W's coefficients from `set`, in SI, with the employment density terms, which the pack
-/// omits, given by mode, drive alone first. Each mode's terms are read by its suffix:
-/// `shared_ride_2`, `shared_ride_3plus`, `transit`, `bike` and `walk`; vehicles per worker is
-/// one term for both shared rides, and the shared rides have no income term.
+/// Model 26W's coefficients from `set`, in SI, with the employment density terms given by mode,
+/// drive alone first, from the set or, while the pack omits them, from gameplay defaults. Each
+/// mode's terms are read by its suffix: `shared_ride_2`, `shared_ride_3plus`, `transit`, `bike`
+/// and `walk`; vehicles per worker is one term for both shared rides, and the shared rides have
+/// no income term.
 pub fn work_mode_choice(set: &ParameterSet, employment_density: [f64; 6]) -> Result<WorkModeChoice, String> {
     const MODES: [&str; 5] = ["shared_ride_2", "shared_ride_3plus", "transit", "bike", "walk"];
     let by_mode = |term: &str| -> Result<[f64; 6], String> {
@@ -891,11 +892,23 @@ pub fn work_mode_choice(set: &ParameterSet, employment_density: [f64; 6]) -> Res
     })
 }
 
+/// The game's density terms' gameplay defaults, one a mode in [`work_mode_choice`]'s order.
+pub const EMPLOYMENT_DENSITY_DEFAULTS: [&str; 5] = [
+    "koppelman-bhat-2006-model-26w-employment-density-shared-ride-2",
+    "koppelman-bhat-2006-model-26w-employment-density-shared-ride-3plus",
+    "koppelman-bhat-2006-model-26w-employment-density-transit",
+    "koppelman-bhat-2006-model-26w-employment-density-bike",
+    "koppelman-bhat-2006-model-26w-employment-density-walk",
+];
+
 /// How the game's workers would choose a mode: Koppelman and Bhat's Model 26W on the set the
-/// gameplay default `macro-work-mode-choice` names, with the employment density terms from
-/// `koppelman-bhat-2006-model-26w-employment-density`, the nodes' values, which the pack omits
-/// while their unit is held open. The pick is the engine's; every other coefficient comes from
-/// the pack.
+/// gameplay default `macro-work-mode-choice` names. The pick is the engine's; every coefficient
+/// comes from the pack but the employment density terms, which travel-demand's pack omits for
+/// want of their unit, employees per acre of a work zone's commercial and industrial land, in
+/// the engine's schema: until it carries them they are read from their nodes by the five
+/// [`EMPLOYMENT_DENSITY_DEFAULTS`], each in that unit and no other. The day the set carries
+/// them, in that unit, they are read from it, and a default still standing beside them is
+/// refused.
 pub fn game_work_mode_choice(pack: &Pack, defaults: &ChoicesFile) -> Result<(String, WorkModeChoice), String> {
     let id = "macro-work-mode-choice";
     let choice = defaults.get(id).and_then(|c| c.as_str()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
@@ -904,19 +917,33 @@ pub fn game_work_mode_choice(pack: &Pack, defaults: &ChoicesFile) -> Result<(Str
         .ok_or_else(|| format!("{id} is {choice}; sim-core runs only Koppelman and Bhat's Model 26W"))?;
     let model = pack.models.iter().find(|m| m.node == KOPPELMAN_BHAT_NODE).ok_or("pack has no Koppelman and Bhat nested logit")?;
     let set = model.parameter_set(set_id).ok_or_else(|| format!("Koppelman and Bhat's nested logit has no parameter set {set_id}"))?;
-    let density = "koppelman-bhat-2006-model-26w-employment-density";
+    const MODES: [&str; 5] = ["shared_ride_2", "shared_ride_3plus", "transit", "bike", "walk"];
+    const UNIT: Unit = Unit::PerEmployeePerCommercialAcre;
+    let mut employment_density = [0.0; 6];
     if set.parameters.iter().any(|p| p.name.starts_with("nl_employment_density_")) {
-        return Err(format!(
-            "the pack's set {set_id} now carries employment density terms; delete gameplay default {density} and read the pack's"
-        ));
+        if let Some(d) = EMPLOYMENT_DENSITY_DEFAULTS.iter().find(|d| defaults.get(d).is_some()) {
+            return Err(format!(
+                "the pack's set {set_id} now carries employment density terms; delete gameplay default {d} and read the pack's"
+            ));
+        }
+        for (k, m) in MODES.iter().enumerate() {
+            let name = format!("nl_employment_density_{m}");
+            let p = set.get(&name).ok_or_else(|| format!("the pack's set {set_id} carries density terms but not {name}"))?;
+            if p.unit != UNIT {
+                return Err(format!("{set_id}/{name} is in {}; Model 26W's density is read only in {}", p.unit.symbol(), UNIT.symbol()));
+            }
+            employment_density[k + 1] = si(set, &name)?;
+        }
+    } else {
+        for (k, d) in EMPLOYMENT_DENSITY_DEFAULTS.iter().enumerate() {
+            let c = defaults.get(d).ok_or_else(|| format!("gameplay-defaults.toml has no {d}"))?;
+            let (v, unit) = c.as_f64().zip(c.unit).ok_or_else(|| format!("{d} must give a number and its unit"))?;
+            if unit != UNIT {
+                return Err(format!("{d} is in {}; Model 26W's density is read only in {}", unit.symbol(), UNIT.symbol()));
+            }
+            employment_density[k + 1] = unit.to_si(v);
+        }
     }
-    let c = defaults.get(density).ok_or_else(|| format!("gameplay-defaults.toml has no {density}"))?;
-    let unit = c.unit.ok_or_else(|| format!("{density} must give its unit"))?;
-    let values: Vec<f64> = c.value.as_array().into_iter().flatten().filter_map(|v| v.as_float()).collect();
-    let [sr2, sr3p, transit, bike, walk] = values[..] else {
-        return Err(format!("{density} must give five numbers, for shared ride 2, shared ride 3+, transit, bike and walk"));
-    };
-    let employment_density = [0.0, sr2, sr3p, transit, bike, walk].map(|v| unit.to_si(v));
     Ok((set_id.to_owned(), work_mode_choice(set, employment_density)?))
 }
 
@@ -1730,11 +1757,11 @@ pub fn game_hers_thickness(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
 /// `macro-traveller-vehicles-per-worker`, `macro-car-cost-per-km`, `macro-car-cost-per-trip`),
 /// and each is refused while it stands beside the pack's. The rest are gameplay defaults, as no
 /// corpus exports the city's work zones: whether the work zone is a CBD (`macro-work-zone-cbd`)
-/// and work-zone employment density (`macro-work-zone-employment-density`, handed on as if in
-/// the pack's printed employees a square mile, whose scale travel-demand holds open); with shared
-/// rides of three or more at `occupancy_3plus` and walking at `walk_speed`, m/s.
+/// and work-zone employment density (`macro-work-zone-employment-density`, the estimation data's
+/// median, which travel-demand's node gives in the variable's unit, employees per acre of a work
+/// zone's commercial and industrial land, and which is read in that unit and no other); with
+/// shared rides of three or more at `occupancy_3plus` and walking at `walk_speed`, m/s.
 pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: f64) -> Result<Traveller, String> {
-    const SQUARE_MILE: f64 = 1609.344 * 1609.344;
     let number = |id: &str| -> Result<f64, String> {
         let n = defaults.get(id).and_then(|c| c.as_f64()).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
         if n < 0.0 {
@@ -1771,7 +1798,20 @@ pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64,
         income: sample_or("sample_income", Unit::ThousandUsd1990, "macro-traveller-income", |v| v)?,
         vehicles_per_worker: sample_or("sample_vehicles_per_worker", Unit::VehiclePerWorker, "macro-traveller-vehicles-per-worker", |v| v)?,
         cbd,
-        employment_density: number("macro-work-zone-employment-density")? / SQUARE_MILE,
+        employment_density: {
+            let id = "macro-work-zone-employment-density";
+            let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+            match c.unit {
+                Some(u @ Unit::EmployeePerCommercialAcre) => u.to_si(number(id)?),
+                Some(u) => {
+                    return Err(format!(
+                        "{id} is in {}; Model 26W's density is read only in employees/commercial-industrial acre",
+                        u.symbol()
+                    ))
+                }
+                None => return Err(format!("{id} must give its unit, employees/commercial-industrial acre")),
+            }
+        },
         car_cost: sample_or("sample_da_cost_per_mile", Unit::Cents1990PerMile, "macro-car-cost-per-km", |v| v / 1000.0)?,
         car_cost_per_trip: sample_or("sample_da_cost_per_trip", Unit::Cents1990PerTrip, "macro-car-cost-per-trip", |v| v)?,
         out_of_vehicle: [si(sample, "sample_da_ovt")?, si(sample, "sample_sr_ovt")?, si(sample, "sample_sr_ovt")?],

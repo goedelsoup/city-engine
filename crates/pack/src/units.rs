@@ -109,9 +109,12 @@ pub enum Unit {
     /// A coefficient per vehicle per worker, held as stated.
     #[serde(rename = "1/(veh/worker)")]
     PerVehiclePerWorker,
-    /// A coefficient per employee per square mile, as on employment density; SI per (1/m²).
-    #[serde(rename = "1/(employees/mi^2)")]
-    PerEmployeePerSquareMile,
+    /// A coefficient per employee per acre of the zone's commercial and industrial land, as Model
+    /// 26W's on work-zone employment density; SI per (employees per m² of that land). The acre is
+    /// net, the land in that use and not the zone's whole area, so the unit is kept apart from any
+    /// density over a whole area: no factor turns one into the other.
+    #[serde(rename = "1/(employees/commercial-industrial acre)")]
+    PerEmployeePerCommercialAcre,
     /// A coefficient on a cost over an income, in cents per 1,000 dollars of the same year's
     /// money, so no price year is carried; SI per unit ratio. A ratio of two years' money is not
     /// this unit.
@@ -188,6 +191,11 @@ pub enum Unit {
     /// A speed in feet a second, as the MUTCD states a pedestrian clearance walking speed; SI m/s.
     #[serde(rename = "ft/s")]
     FootPerSecond,
+    /// Employees per acre of a zone's commercial and industrial land, net, the measure
+    /// [`PerEmployeePerCommercialAcre`](Self::PerEmployeePerCommercialAcre) multiplies; SI
+    /// employees per m² of that land.
+    #[serde(rename = "employees/commercial-industrial acre")]
+    EmployeePerCommercialAcre,
 }
 
 /// What a cost is per, in the pack's spelling.
@@ -391,7 +399,8 @@ impl Unit {
             Unit::HourPerDay => 1.0 / 24.0,
             Unit::PerMinute => 1.0 / 60.0,
             Unit::PerMinutePerMile => 1609.344 / 60.0,
-            Unit::PerEmployeePerSquareMile => 1609.344 * 1609.344,
+            Unit::PerEmployeePerCommercialAcre => 43_560.0 * SQUARE_FOOT,
+            Unit::EmployeePerCommercialAcre => 1.0 / (43_560.0 * SQUARE_FOOT),
             Unit::PerCentsPerThousandDollars => 1e5,
             Unit::PerKilometrePerHour => 3.6,
             Unit::PerThousandUsd1990 => 1e-3,
@@ -465,7 +474,7 @@ impl Unit {
             Unit::PerMinute => "1/min",
             Unit::PerMinutePerMile => "1/(min/mi)",
             Unit::PerVehiclePerWorker => "1/(veh/worker)",
-            Unit::PerEmployeePerSquareMile => "1/(employees/mi²)",
+            Unit::PerEmployeePerCommercialAcre => "1/(employees/commercial-industrial acre)",
             Unit::PerCentsPerThousandDollars => "1/(¢/1000 $)",
             Unit::PerKilometrePerHour => "1/(km/h)",
             Unit::PerThousandUsd1990 => "1/(1000 1990 US$)",
@@ -487,6 +496,7 @@ impl Unit {
             Unit::Inch => "in",
             Unit::Psi => "psi",
             Unit::FootPerSecond => "ft/s",
+            Unit::EmployeePerCommercialAcre => "employees/commercial-industrial acre",
         }
     }
 }
@@ -601,7 +611,10 @@ mod tests {
         assert!(close(Unit::PerMinute.to_si(-0.0149) * Unit::Minute.to_si(20.0), -0.0149 * 20.0));
         let min_per_mi_si = 60.0 / 1609.344;
         assert!(close(Unit::PerMinutePerMile.to_si(-0.113) * 4.0 * min_per_mi_si, -0.113 * 4.0));
-        assert!(close(Unit::PerEmployeePerSquareMile.to_si(0.0023) * 10_000.0 / (1609.344 * 1609.344), 0.0023 * 10_000.0));
+        // Model 26W's transit term at the estimation data's median, 24 employees an acre of
+        // commercial and industrial land, is the same utility in either unit system.
+        assert!(close(Unit::PerEmployeePerCommercialAcre.to_si(0.0023) * Unit::EmployeePerCommercialAcre.to_si(24.0), 0.0023 * 24.0));
+        assert!(close(Unit::EmployeePerCommercialAcre.to_si(1.0) * Unit::Acre.to_si(1.0), 1.0));
         assert!(close(Unit::PerCentsPerThousandDollars.to_si(-0.0336) * 50.0 * 1e-5, -0.0336 * 50.0));
         assert!(close(Unit::PerKilometrePerHour.to_si(-0.027) * Unit::KilometrePerHour.to_si(72.0), -0.027 * 72.0));
         assert!(close(Unit::PerVehiclePerWorker.to_si(-0.7), -0.7));
@@ -639,7 +652,8 @@ mod tests {
             Unit::PerMinute,
             Unit::PerMinutePerMile,
             Unit::Degree,
-            Unit::PerEmployeePerSquareMile,
+            Unit::PerEmployeePerCommercialAcre,
+            Unit::EmployeePerCommercialAcre,
             Unit::PerCentsPerThousandDollars,
             Unit::PerKilometrePerHour,
             Unit::PerThousandUsd1990,

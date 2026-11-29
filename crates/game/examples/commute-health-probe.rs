@@ -14,8 +14,7 @@
 //! 40,000 1990 dollars and one vehicle a worker, outside the CBD, a car costing 10 1990 cents a
 //! km with 2 min out of the vehicle, shared rides 5 and 10 min slower with 4 and 6 min out and
 //! half and a third the cost, and a bike at 15 km/h. Work-zone employment density is swept at 0,
-//! 24 and 1,068 in the variable's own unit, handed to the binding as if in the printed unit, as
-//! the commute probe does. A ride lasts the bike leg's time, at the probe's 15 km/h, not HEAT's
+//! 24 and 1,068 employees per commercial/industrial acre, net, as the commute probe does. A ride lasts the bike leg's time, at the probe's 15 km/h, not HEAT's
 //! own cycling speed, which it uses only to turn a distance into a time. Walking and cycling are
 //! printed apart and not added, as the pack gives no rule for combining them, and only commutes
 //! count. Output is evidence about the engine, never about cities.
@@ -25,7 +24,7 @@
 use game::{block_commutes, block_values, DevelopmentDefaults, HeatDefaults, ModeChoiceDefaults, StarterCity};
 use sim_core::mode_choice::{Commute, Leg};
 
-const SQUARE_MILE: f64 = 1609.344 * 1609.344;
+use pack::units::Unit;
 const WEEK_MIN: f64 = 7.0 * 24.0 * 60.0;
 /// The probe's bike, 15 km/h.
 const BIKE: f64 = 15.0 / 3.6;
@@ -90,7 +89,7 @@ fn main() -> Result<(), String> {
                     income: 40_000.0,
                     vehicles_per_worker: 1.0,
                     cbd: false,
-                    employment_density: density / SQUARE_MILE,
+                    employment_density: Unit::EmployeePerCommercialAcre.to_si(density),
                     distance: m,
                     legs: [
                         leg(car + 2.0, 2.0, 0.10 * km),
@@ -105,7 +104,7 @@ fn main() -> Result<(), String> {
                 (*s, *b) = (shares[5], shares[4]);
             }
         }
-        let label = format!("Model 26W at employment density {density} in the variable's own unit");
+        let label = format!("Model 26W at employment density {density} employees per commercial/industrial acre");
         print(&label, &heat.commute_activity(&commutes, &share, &walk), &heat.commute_activity(&commutes, &bike, &ride));
     }
     Ok(())
