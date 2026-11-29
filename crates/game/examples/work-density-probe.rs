@@ -1,29 +1,34 @@
-//! The work zone's employment density Model 26W is handed in play, beside the city's own. Play
-//! gives every work zone 24 employees per commercial/industrial acre, net, the estimation data's
-//! median (gameplay default `macro-work-zone-employment-density`), in the unit travel-demand's
-//! nodes verify. The game holds no employees, only floor: offices' gross floor area and retail's
-//! leasable area. So the probe turns each block's commercial floor into jobs at a floor area a
-//! worker, its own swept argument (25, 50 and 100 m² by default) and no corpus value, and divides
-//! them by the block's land, the grid's block between street centrelines squared. A block mixing
+//! The work zone's employment density Model 26W is handed in play, beside other readings of it.
+//! Play hands a trip ending on a city block that block's own density: its offices' gross floor at
+//! ITE 710's 3.3 employees per 1,000 sq ft GFA and its retail's leasable floor at the same figure
+//! (`binding::game_work_floor`), over the block's land, at most the estimation data's 1,068; a
+//! trip ending at a gate takes 24 employees per commercial/industrial acre, net, the estimation
+//! data's median (gameplay default `macro-work-zone-employment-density`), which every work zone
+//! took before. The game holds no employees, only floor. So the probe also turns each block's
+//! commercial floor into jobs at a floor area a worker, its own swept argument (25, 50 and 100 m²
+//! by default) and no corpus value, and divides them by the block's land, the grid's block between
+//! street centrelines squared. A block mixing
 //! homes and work counts all its land as commercial, so its density is a lower bound, and land
 //! between centrelines is more than the net land of a lot, a second lower bound.
 //!
 //! It then splits the city's commutes between blocks, by the quantitative city's equilibrium, with
 //! the cordon charge probe's commutes (its speeds, waits, costs and 15 km/h bike, a probe's and not
-//! level content), once at 24 for every work zone and once at each work block's own density, and
+//! level content), once at 24 for every work zone, once at each block's density as played and once
+//! at each work block's own density at each swept floor area, and
 //! prints the shares of the work trips and the vehicles a worker, for the starting city and after
 //! development as played. The city has no transit, so none is open.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example work-density-probe -- [m² of floor a worker ...]
 
-use game::{block_commutes, block_values, DevelopmentDefaults, ModeChoiceDefaults, PersonTripDefaults, StarterCity};
+use game::{block_commutes, block_values, DevelopmentDefaults, ModeChoiceDefaults, ModeSplitDefaults, PersonTripDefaults, StarterCity};
 use pack::units::Unit;
 use sim_core::mode_choice::{vehicles_per_person, Commute, Leg, WorkModeChoice};
 
 /// The probe's bike, 15 km/h.
 const BIKE: f64 = 15.0 / 3.6;
-/// The density play hands every work zone, employees per commercial/industrial acre.
+/// The density play hands a gate's work zone, and handed every work zone before, employees per
+/// commercial/industrial acre.
 const PLAYED: f64 = 24.0;
 /// The estimation data's maximum, employees per commercial/industrial acre.
 const MAXIMUM: f64 = 1_068.0;
@@ -43,10 +48,14 @@ fn main() -> Result<(), String> {
     let d = DevelopmentDefaults::load(&root)?;
     let (set, model) = ModeChoiceDefaults::load(&root)?.work;
     let occupancy = PersonTripDefaults::load(&root)?.occupancy_3plus;
+    let floor = ModeSplitDefaults::load(&root)?.work_floor;
     println!(
-        "Model 26W set {set}; play hands every work zone {PLAYED} employees per commercial/industrial acre; the estimation data's maximum is {MAXIMUM}"
+        "Model 26W set {set}; play hands a gate's work zone {PLAYED} employees per commercial/industrial acre and a block its own, at {:.2} m² of office floor and {:.2} m² of retail floor a worker, at most {:.0}; the estimation data's maximum is {MAXIMUM}",
+        1.0 / floor.per_floor_area,
+        1.0 / floor.per_leasable_area,
+        floor.most * ACRE
     );
-    read("starting city", &start, &d, &model, occupancy, &per_worker)?;
+    read("starting city", &start, &d, &model, occupancy, &floor, &per_worker)?;
     let mut grown = start.clone();
     let mut rounds = 0;
     while rounds < ROUNDS {
@@ -57,7 +66,7 @@ fn main() -> Result<(), String> {
         grown.demand = demand;
         rounds += 1;
     }
-    read(&format!("after {rounds} rounds of development as played"), &grown, &d, &model, occupancy, &per_worker)
+    read(&format!("after {rounds} rounds of development as played"), &grown, &d, &model, occupancy, &floor, &per_worker)
 }
 
 fn read(
@@ -66,6 +75,7 @@ fn read(
     d: &DevelopmentDefaults,
     model: &WorkModeChoice,
     occupancy: f64,
+    work: &binding::WorkFloor,
     per_worker: &[f64],
 ) -> Result<(), String> {
     println!("== {label}");
@@ -85,6 +95,19 @@ fn read(
                 .sum()
         })
         .collect();
+    let played: Vec<f64> = cells
+        .iter()
+        .map(|&cell| {
+            let workers: f64 = city
+                .demand
+                .blocks
+                .iter()
+                .filter(|b| (b.column, b.row) == cell)
+                .map(|b| b.floor_area.unwrap_or(0.0) * work.per_floor_area + b.leasable_area.unwrap_or(0.0) * work.per_leasable_area)
+                .sum();
+            (workers / land).min(work.most) * ACRE
+        })
+        .collect();
     let mixed: Vec<bool> = cells
         .iter()
         .map(|&cell| city.demand.blocks.iter().any(|b| (b.column, b.row) == cell && b.dwellings.unwrap_or(0.0) > 0.0))
@@ -96,18 +119,19 @@ fn read(
         land / ACRE,
         drawn.iter().sum::<f64>()
     );
-    print!("{:>9} {:>10} {:>6} {:>9}", "block", "floor m²", "homes", "workers");
+    print!("{:>9} {:>10} {:>6} {:>9} {:>10}", "block", "floor m²", "homes", "workers", "as played");
     for w in per_worker {
         print!(" {:>13}", format!("jobs/ac @{w}"));
     }
     println!();
     for j in (0..n).filter(|&j| floor[j] > 0.0) {
         print!(
-            "{:>9} {:>10.0} {:>6} {:>9.4}",
+            "{:>9} {:>10.0} {:>6} {:>9.4} {:>10.1}",
             format!("({}, {})", cells[j].0, cells[j].1),
             floor[j],
             if mixed[j] { "yes" } else { "no" },
-            drawn[j]
+            drawn[j],
+            played[j]
         );
         for w in per_worker {
             print!(" {:>13.1}", floor[j] / w / (land / ACRE));
@@ -157,8 +181,8 @@ fn read(
     for m in MODES {
         print!(" {m:>7}");
     }
-    println!(" {:>9} {:>10}", "veh/wkr", "vs played");
-    let (played, played_vehicles) = split(&|_| PLAYED)?;
+    println!(" {:>9} {:>10}", "veh/wkr", "vs 24");
+    let (everywhere, played_vehicles) = split(&|_| PLAYED)?;
     let row = |name: &str, (s, v): ([f64; 6], f64)| {
         print!("{name:>26}");
         for x in s {
@@ -166,7 +190,8 @@ fn read(
         }
         println!(" {v:>9.4} {:>+9.2}%", 100.0 * (v / played_vehicles - 1.0));
     };
-    row(&format!("{PLAYED} everywhere, as played"), (played, played_vehicles));
+    row(&format!("{PLAYED} everywhere, as before"), (everywhere, played_vehicles));
+    row("own, as played", split(&|j| played[j])?);
     for w in per_worker {
         let own = |j: usize| floor[j] / w / (land / ACRE);
         let (s, v) = split(&own)?;
