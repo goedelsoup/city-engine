@@ -57,7 +57,7 @@ Sorted by: kind, then alphabetically.
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 76v / 9i / 0o | 2v / 0i / 0o | 403 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 53v / 7i / 1o | 3v / 0i / 0o | 244 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 54v / 2i / 0o | 2v / 0i / 0o | 252 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 38v / 9i / 0o | 1v / 0i / 0o | 185 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 40v / 9i / 0o | 1v / 0i / 0o | 192 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 30v / 4i / 0o | 2v / 0i / 0o | 152 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 36v / 4i / 0o | 1v / 0i / 0o | 166 |
 | [a-flat-is-taxed-on-the-rolls-value-a-flat.yml](design-decision/a-flat-is-taxed-on-the-rolls-value-a-flat.yml) | design-decision | A flat is taxed on the roll's appraised value of an apartment a flat, and a build may leave the city owing six budget years | 9 | 7v / 3i / 0o | 7v / 1i / 0o | 86 |
@@ -202,7 +202,7 @@ Sorted by: kind, then alphabetically.
 | [ite-710-pm-entering-share.yml](engine-choice/ite-710-pm-entering-share.yml) | engine-choice | ITE 710 PM entering share: the node's 17% (retired) | 4 | 6v / 0i / 0o | 3v / 0i / 0o | 37 |
 | [ite-820-pm-entering-share.yml](engine-choice/ite-820-pm-entering-share.yml) | engine-choice | ITE 820 PM entering share: an even split (retired) | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [kerb-split.yml](engine-choice/kerb-split.yml) | engine-choice | Kerb split: a block's trips split over its kerbs by frontage, equal kept for comparison | 5 | 4v / 0i / 0o | 3v / 0i / 0o | 60 |
-| [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, their unit held open | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
+| [koppelman-bhat-2006-model-26w-employment-density.yml](engine-choice/koppelman-bhat-2006-model-26w-employment-density.yml) | engine-choice | Model 26W employment density terms: the nodes' values, per commercial acre | 3 | 7v / 2i / 0o | 2v / 0i / 0o | 40 |
 | [land-use-derivation-precision.yml](engine-choice/land-use-derivation-precision.yml) | engine-choice | Land-use derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 21 |
 | [lden-evening-penalty.yml](engine-choice/lden-evening-penalty.yml) | engine-choice | Lden evening penalty: 5 dB, the node's (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 45 |
 | [lden-hours.yml](engine-choice/lden-hours.yml) | engine-choice | Lden hours: day from 07:00, evening from 19:00, night from 23:00 (retired) | 4 | 6v / 2i / 0o | 3v / 0i / 0o | 49 |
@@ -239,7 +239,7 @@ Sorted by: kind, then alphabetically.
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 16v / 5i / 0o | 3v / 0i / 0o | 78 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 46 |
 | [macro-work-zone-cbd.yml](engine-choice/macro-work-zone-cbd.yml) | engine-choice | Macro work zone CBD: false | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 34 |
-| [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 in the variable's own unit | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 40 |
+| [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 employees per commercial/industrial acre | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 49 |
 | [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 14v / 8i / 0o | 2v / 0i / 0o | 85 |
 | [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same | 6 | 9v / 5i / 1o | 5v / 0i / 0o | 81 |
 | [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 10v / 6i / 0o | 3v / 0i / 0o | 93 |
