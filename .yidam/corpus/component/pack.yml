@@ -44,6 +44,15 @@ description: |
   the field on no line, so it fills at a re-pin and never by hand (see [costs carry their year
   and scope](../design-decision/costs-carry-their-year-and-scope.yml)). [verified] Source: [the
   schema](../../catalog/ce-engine-pack-schema.md) at 10ed2314 and crates/pack/tests/load.rs.
+  From 07a9e43d a gameplay default may be of the declined kind: a value its corpus holds at
+  verified or inference that the engine runs without by choice. It names the declined_node,
+  quotes the span it declines with its tier, and check-spans holds that span to the node as it
+  holds an unexported default's; the value is the engine's own and need not appear in the span,
+  and omitted_node and declined_node each belong to their own kind alone. The loader test
+  holds each refusal. [verified] Source: crates/pack/src/defaults.rs,
+  crates/pack/src/bin/check-spans.rs and crates/pack/tests/load.rs at 07a9e43d. Its first entry
+  is [the distribution form](../engine-choice/macro-trip-distribution-form.yml). [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at becc642e.
 properties:
   crate: pack
   source_path: crates/pack

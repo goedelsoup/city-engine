@@ -1165,3 +1165,8 @@ sample-car-cost-per-trip (travel-demand b4522b0). floor-supply-years re-quotes i
 urban-land-markets 5848c00 moved it, the ULM build period, finance rate and travel time keep
 their values with gaps naming the pack's new contexts, and arsw-own-block-spillover becomes a
 selection.
+
+At becc642e the file gains a fifth kind, declined, for a value a corpus holds that the engine
+runs without by choice, and macro-trip-distribution-form moves to it from open: it names
+travel-demand's NCHRP 365 gravity node and quotes its verified balancing sentence, which
+check-spans holds, 52 unexported spans and 1 declined, and play keeps singly-constrained.
