@@ -53,9 +53,12 @@ states it.
 `_transit`, `_bike` and `_walk`, the names the generator gives the nodes by their stems past the
 model's, from the set `table-9-3-model-26w` the day the set carries them. It requires them in the
 new unit. Until then it reads five gameplay defaults, one per node, each quoting its node's value
-span, and it refuses them once the pack carries the terms. The game's work zones take 24, the
-estimation data's median, in the new unit. Play is unchanged, since a coefficient times a density
-is the same product in either unit.
+span, and it refuses them once the pack carries the terms. The game's work zones took 24, the
+estimation data's median, in the new unit, which left play unchanged, since a coefficient times a
+density is the same product in either unit. From city-engine `6aa8af8f` only a trip ending at a
+gate, a work zone beyond the map, takes the median; a trip ending on a city block takes that
+block's own density, its work floor at ITE 710's 3.3 employees per 1,000 sq ft over its land, at
+most the maximum, 1,068, read from the bike node's span at `[inference]`.
 
 ## What the engine asks
 
@@ -66,7 +69,8 @@ is the same product in either unit.
    printed the course's label would be omitted rather than mapped to a unit the engine no longer
    lists?
 3. The estimation data's median, 24, and maximum, 1,068, sit in the nodes at `[inference]`, and
-   the engine hands the median to every work zone as a gameplay default. Is either a figure the
+   the engine hands the median to a work zone beyond the map and caps a city block's density at
+   the maximum, both as gameplay defaults. Is either a figure the
    corpus would export, for example as a property of the sample's set beside its income and
    vehicles a worker, or is the corpus content to leave a work zone's density to the engine?
 
@@ -81,3 +85,9 @@ jobs an acre, and after development 62 to 319, against the 24 handed over. Split
 block's own density instead of 24 carries 2.8% to 20.3% fewer vehicles a worker on the starter
 city and 6.6% to 33.1% fewer on the grown one. Those figures are evidence about the engine and
 the probe's assumptions, not about any city.
+
+Play's own densities, from city-engine `ccf905a3`'s `work-density-probe`, come out at 99.8 to 224.6
+employees per commercial/industrial acre on the starter city's work blocks and 220.6 to 283.3 after
+development, splitting 17.9% and 29.5% fewer vehicles a worker than 24 on the commutes between
+blocks. Over play's whole day, where most trips end at a gate, the split moves from 0.856 to 0.853
+of ITE's vehicles. Those figures, too, are about the engine.

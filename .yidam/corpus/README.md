@@ -55,9 +55,9 @@ Sorted by: kind, then alphabetically.
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
 | [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 76v / 9i / 0o | 2v / 0i / 0o | 403 |
-| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 53v / 7i / 1o | 3v / 0i / 0o | 244 |
+| [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 55v / 7i / 1o | 3v / 0i / 0o | 256 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 54v / 2i / 0o | 2v / 0i / 0o | 252 |
-| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 40v / 9i / 0o | 1v / 0i / 0o | 192 |
+| [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 42v / 9i / 0o | 1v / 0i / 0o | 199 |
 | [urban-environment-health.yml](corpus-binding/urban-environment-health.yml) | corpus-binding | urban-environment-health binding | 3 | 30v / 4i / 0o | 2v / 0i / 0o | 152 |
 | [urban-land-markets.yml](corpus-binding/urban-land-markets.yml) | corpus-binding | urban-land-markets binding | 2 | 36v / 4i / 0o | 1v / 0i / 0o | 166 |
 | [a-flat-is-taxed-on-the-rolls-value-a-flat.yml](design-decision/a-flat-is-taxed-on-the-rolls-value-a-flat.yml) | design-decision | A flat is taxed on the roll's appraised value of an apartment a flat, and a build may leave the city owing six budget years | 9 | 7v / 3i / 0o | 7v / 1i / 0o | 86 |
@@ -110,7 +110,7 @@ Sorted by: kind, then alphabetically.
 | [mobil-follower-across-the-junction.yml](design-decision/mobil-follower-across-the-junction.yml) | design-decision | A lane change counts a vehicle about to cross into the new lane as its follower | 2 | 7v / 2i / 0o | 1v / 0i / 0o | 47 |
 | [mobil-follower-gain-counts-its-stop-line.yml](design-decision/mobil-follower-gain-counts-its-stop-line.yml) | design-decision | MOBIL's follower gain counts the stop line the follower brakes for | 2 | 2v / 1i / 0o | 1v / 0i / 0o | 28 |
 | [mode-choice-does-not-split-vehicle-trips.yml](design-decision/mode-choice-does-not-split-vehicle-trips.yml) | design-decision | The game's work mode choice does not split its ITE vehicle trips | 4 | 9v / 5i / 0o | 2v / 1i / 0o | 61 |
-| [mode-choice-splits-play-trips.yml](design-decision/mode-choice-splits-play-trips.yml) | design-decision | The game splits its trips by mode in play, from ITE's vehicles through NCHRP 758's baseline | 6 | 7v / 4i / 0o | 4v / 1i / 0o | 60 |
+| [mode-choice-splits-play-trips.yml](design-decision/mode-choice-splits-play-trips.yml) | design-decision | The game splits its trips by mode in play, from ITE's vehicles through NCHRP 758's baseline | 6 | 9v / 5i / 0o | 4v / 1i / 0o | 69 |
 | [money-carries-its-price-year.yml](design-decision/money-carries-its-price-year.yml) | design-decision | A coefficient on money carries its price year in its unit | 4 | 7v / 2i / 1o | 3v / 0i / 0o | 53 |
 | [multi-rate-clocks.yml](design-decision/multi-rate-clocks.yml) | design-decision | Multi-rate clocks, sized for a city of about 250k | 3 | 30v / 22i / 0o | 2v / 0i / 0o | 194 |
 | [near-trips-fall-off-by-arsw-commuting-decay.yml](design-decision/near-trips-fall-off-by-arsw-commuting-decay.yml) | design-decision | Near trips spread what an end sends to the blocks by ARSW's commuting decay, its gates untouched, as a trial | 3 | 6v / 4i / 0o | 2v / 0i / 0o | 51 |
@@ -224,9 +224,11 @@ Sorted by: kind, then alphabetically.
 | [macro-drive-alone-out-of-vehicle.yml](engine-choice/macro-drive-alone-out-of-vehicle.yml) | engine-choice | Macro drive alone out of vehicle: 2 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 37 |
 | [macro-mode-split-car-time.yml](engine-choice/macro-mode-split-car-time.yml) | engine-choice | Macro mode split car time: settled congested, split inside the gravity model's settle | 5 | 11v / 3i / 0o | 4v / 0i / 0o | 67 |
 | [macro-movement-capacity.yml](engine-choice/macro-movement-capacity.yml) | engine-choice | Macro movement capacity: the meso curve's, for the time the movement's line is open | 3 | 6v / 5i / 0o | 2v / 0i / 0o | 52 |
+| [macro-office-workers-per-floor-area.yml](engine-choice/macro-office-workers-per-floor-area.yml) | engine-choice | Macro office workers per floor area: 3.3 employees per 1,000 sq ft GFA, ITE 710's, read around land-use-activity's pack | 5 | 5v / 1i / 1o | 3v / 0i / 0o | 43 |
 | [macro-pedestrian-turns.yml](engine-choice/macro-pedestrian-turns.yml) | engine-choice | Macro pedestrian turns: a movement across a walked crossing scaled by the HCM 2000 pedestrian adjustment | 10 | 4v / 3i / 0o | 7v / 0i / 0o | 76 |
 | [macro-person-trip-baseline-occupancy.yml](engine-choice/macro-person-trip-baseline-occupancy.yml) | engine-choice | Macro person-trip baseline occupancy: 1.035 persons a vehicle | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 40 |
 | [macro-red-wait.yml](engine-choice/macro-red-wait.yml) | engine-choice | Macro red wait: each movement with a line charged the HCM control delay at its flow | 7 | 13v / 11i / 0o | 3v / 0i / 0o | 124 |
+| [macro-retail-workers-per-leasable-area.yml](engine-choice/macro-retail-workers-per-leasable-area.yml) | engine-choice | Macro retail workers per leasable area: 3.3 employees per 1,000 sq ft GLA, the office figure taken for retail, of the absent kind | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 38 |
 | [macro-shared-ride-2-extra-time.yml](engine-choice/macro-shared-ride-2-extra-time.yml) | engine-choice | Macro shared ride of two, extra time: 5 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
 | [macro-shared-ride-2-out-of-vehicle.yml](engine-choice/macro-shared-ride-2-out-of-vehicle.yml) | engine-choice | Macro shared ride of two, out of vehicle: 4 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 37 |
 | [macro-shared-ride-3plus-extra-time.yml](engine-choice/macro-shared-ride-3plus-extra-time.yml) | engine-choice | Macro shared ride of three or more, extra time: 10 min (retired) | 4 | 5v / 2i / 0o | 3v / 0i / 0o | 38 |
@@ -239,7 +241,8 @@ Sorted by: kind, then alphabetically.
 | [macro-trip-generation-rates.yml](engine-choice/macro-trip-generation-rates.yml) | engine-choice | Macro trip generation: ITE weekday-daily rates for seven land uses | 4 | 16v / 5i / 0o | 3v / 0i / 0o | 78 |
 | [macro-work-mode-choice.yml](engine-choice/macro-work-mode-choice.yml) | engine-choice | Macro work mode choice: Koppelman and Bhat's Model 26W | 5 | 5v / 1i / 0o | 4v / 0i / 0o | 46 |
 | [macro-work-zone-cbd.yml](engine-choice/macro-work-zone-cbd.yml) | engine-choice | Macro work zone CBD: false | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 34 |
-| [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 employees per commercial/industrial acre | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 49 |
+| [macro-work-zone-employment-density-most.yml](engine-choice/macro-work-zone-employment-density-most.yml) | engine-choice | Macro work zone employment density, most: 1,068 employees per commercial/industrial acre, the estimation data's maximum, read around travel-demand's pack | 5 | 3v / 2i / 0o | 3v / 0i / 0o | 38 |
+| [macro-work-zone-employment-density.yml](engine-choice/macro-work-zone-employment-density.yml) | engine-choice | Macro work zone employment density: 24 employees per commercial/industrial acre, for a work zone beyond the city's blocks | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 63 |
 | [meso-amber.yml](engine-choice/meso-amber.yml) | engine-choice | Meso amber: used as micro's vehicles use it, by the micro stop decision | 3 | 14v / 8i / 0o | 2v / 0i / 0o | 85 |
 | [meso-giving-way-delay.yml](engine-choice/meso-giving-way-delay.yml) | engine-choice | Meso giving-way delay: a vehicle below capacity charged a lone driver's wait for its gap, and the assignment the same | 6 | 9v / 5i / 1o | 5v / 0i / 0o | 81 |
 | [meso-head-lag.yml](engine-choice/meso-head-lag.yml) | engine-choice | Meso head lag: a queue at a red line held back as micro's falls behind its slower head | 4 | 10v / 6i / 0o | 3v / 0i / 0o | 93 |

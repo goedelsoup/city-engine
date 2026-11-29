@@ -718,14 +718,19 @@ mod tests {
         game.set_speed(10.0);
         let grid = game.city().grid.clone();
         let (half, width) = (grid.street_width() / 2.0, grid.lane_width);
+        // The first miss comes at 1,029 s with each city block's own work density, so the test runs
+        // up to twenty minutes and stops once the first mark has aged out.
         let mut marked = 0;
-        while game.lens().time() < 600.0 {
+        while game.lens().time() < 1200.0 {
             game.frame(1.0 / 60.0);
             let marks = miss_marks(&game, half, width);
             assert!(marks.iter().all(|&(_, age)| (0.0..=MISS_SHOWN as f32).contains(&age)));
             let recent = game.lens().misses().filter(|m| game.lens().time() - m.t <= MISS_SHOWN).count();
             assert_eq!(marks.len(), recent);
             marked = marked.max(marks.len());
+            if marked > 0 && marks.is_empty() {
+                break;
+            }
         }
         assert!(marked > 0);
     }

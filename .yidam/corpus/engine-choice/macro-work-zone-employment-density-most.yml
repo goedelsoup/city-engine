@@ -1,0 +1,38 @@
+class: engine-choice
+label: "Macro work zone employment density, most: 1,068 employees per commercial/industrial acre, the estimation data's maximum, read around travel-demand's pack"
+description: |
+  A gameplay default, not a corpus claim: from 6aa8af8f the engine caps the density a city block
+  hands Model 26W at 1,068 employees per commercial/industrial acre, the maximum in the
+  estimation data that travel-demand's bike density node gives at [inference]. The pack omits
+  the density terms and every figure of the variable's scale, so the entry is of the unexported
+  kind, naming the node, a verbatim span and its tier. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 6aa8af8f, and [travel-demand's
+  pack](../../catalog/pack-travel-demand.md) at b4522b05, read and not written. The span writes
+  the figure "1,068", which the value check reads whole from 3155c546. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 3155c546, its loader.
+  **What it does.** Nothing yet in play: the city's densest block, after a hundred rounds of
+  development, hands the model 283.3, a quarter of the cap. [verified] Source: [the work density
+  probe](../../catalog/ce-work-density-probe.md) at ccf905a3. It keeps a block the player packs
+  with floor from being handed a density past the data the model was fitted to, a gameplay
+  bound and not a claim about any city. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: macro-work-zone-employment-density-most
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/travel-demand.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: macro-work-zone-employment-density.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

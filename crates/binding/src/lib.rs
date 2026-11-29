@@ -1757,9 +1757,11 @@ pub fn game_hers_thickness(pack: &Pack, defaults: &ChoicesFile) -> Result<(Strin
 /// `macro-traveller-vehicles-per-worker`, `macro-car-cost-per-km`, `macro-car-cost-per-trip`),
 /// and each is refused while it stands beside the pack's. The rest are gameplay defaults, as no
 /// corpus exports the city's work zones: whether the work zone is a CBD (`macro-work-zone-cbd`)
-/// and work-zone employment density (`macro-work-zone-employment-density`, the estimation data's
-/// median, which travel-demand's node gives in the variable's unit, employees per acre of a work
-/// zone's commercial and industrial land, and which is read in that unit and no other); with
+/// and the employment density of a work zone beyond the city's blocks
+/// (`macro-work-zone-employment-density`, the estimation data's median, which travel-demand's
+/// node gives in the variable's unit, employees per acre of a work zone's commercial and
+/// industrial land, and which is read in that unit and no other; the game's own blocks take
+/// their own, by [`game_work_floor`]); with
 /// shared rides of three or more at `occupancy_3plus` and walking at `walk_speed`, m/s.
 pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64, walk_speed: f64) -> Result<Traveller, String> {
     let number = |id: &str| -> Result<f64, String> {
@@ -1819,6 +1821,48 @@ pub fn game_traveller(pack: &Pack, defaults: &ChoicesFile, occupancy_3plus: f64,
         occupancy_3plus,
         bike_speed: bike,
         walk_speed,
+    })
+}
+
+/// How a block's floor for work counts its workers, for the employment density each of the
+/// city's blocks hands Model 26W as its work zone's. Each is per m² of floor, or per worker per
+/// m² of land for `most`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WorkFloor {
+    /// Workers a m² of gross floor area.
+    pub per_floor_area: f64,
+    /// Workers a m² of gross leasable area.
+    pub per_leasable_area: f64,
+    /// The most employees a m² of a work zone's land the model is handed, the estimation data's
+    /// maximum.
+    pub most: f64,
+}
+
+/// The game's [`WorkFloor`], by three gameplay defaults, each read in its own unit and no other:
+/// `macro-office-workers-per-floor-area`, ITE 710's employees per 1,000 sq ft of gross floor
+/// area, which land-use-activity's office node holds and its pack does not export, in
+/// `1/(1000 ft^2 GFA)`; `macro-retail-workers-per-leasable-area`, in `1/(1000 ft^2 GLA)`, for
+/// which no corpus the engine reads gives a figure; and `macro-work-zone-employment-density-most`,
+/// the estimation data's maximum density that travel-demand's nodes give, in
+/// `employees/commercial-industrial acre`.
+pub fn game_work_floor(defaults: &ChoicesFile) -> Result<WorkFloor, String> {
+    let read = |id: &str, want: Unit| -> Result<f64, String> {
+        let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
+        let v = c.as_f64().ok_or_else(|| format!("{id} must be a number"))?;
+        match c.unit {
+            Some(u) if u == want => {}
+            Some(u) => return Err(format!("{id} is in {}; it is read only in {}", u.symbol(), want.symbol())),
+            None => return Err(format!("{id} must give its unit, {}", want.symbol())),
+        }
+        if !(v > 0.0 && v.is_finite()) {
+            return Err(format!("{id} is {v}; it must be above zero"));
+        }
+        Ok(want.to_si(v))
+    };
+    Ok(WorkFloor {
+        per_floor_area: read("macro-office-workers-per-floor-area", Unit::PerThousandSquareFeetGfa)?,
+        per_leasable_area: read("macro-retail-workers-per-leasable-area", Unit::PerThousandSquareFeetGla)?,
+        most: read("macro-work-zone-employment-density-most", Unit::EmployeePerCommercialAcre)?,
     })
 }
 

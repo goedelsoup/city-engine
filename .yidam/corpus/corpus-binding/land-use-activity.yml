@@ -224,6 +224,18 @@ description: |
   Source: [the omissions file](../../catalog/lua-trip-rate-omissions.md) at 19fac922. By [the unit-series decision](../design-decision/units-are-listed-the-day-a-node-needs-them.yml)
   none enters the schema until a node the engine reads needs it; [the area-units
   draft](../../catalog/oq-lua-area-units.md) holds the question. [verified] Source: the decision.
+  **Employees a floor area, at 6aa8af8f.** The general office building node holds ITE 710's 3.3
+  employees per 1,000 sq ft GFA at verified, and the pack at 3a58d626 exports the office's trip
+  rates and not the density. From 6aa8af8f the engine reads it around the pack as [an unexported
+  default](../engine-choice/macro-office-workers-per-floor-area.yml) in the schema's
+  `1/(1000 ft^2 GFA)`, and takes it for retail's leasable floor as [an absent
+  one](../engine-choice/macro-retail-workers-per-leasable-area.yml), since the shopping center
+  node gives no employee count; game::work_densities turns a block's work floor into the
+  employment density travel-demand's Model 26W is handed. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the game](../../catalog/ce-game.md) at
+  6aa8af8f, and the corpus at 3a58d626, read and not written. [The office density
+  draft](../../catalog/oq-lua-office-employee-density.md) asks for the export. [verified] Source:
+  the draft at a54f79f4.
 properties:
   corpus: land-use-activity
   pack_commit: 3a58d626e2d09e0172118f5bc2e079462921fc47

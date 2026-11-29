@@ -1,0 +1,43 @@
+class: engine-choice
+label: "Macro office workers per floor area: 3.3 employees per 1,000 sq ft GFA, ITE 710's, read around land-use-activity's pack"
+description: |
+  A gameplay default, not a corpus claim: from 6aa8af8f the engine reads 3.3 employees per
+  1,000 sq ft of gross floor area, the average land-use-activity's general office building node
+  gives for ITE 710's sites that reported both area and employees, at [verified] in the node.
+  Its pack exports the office's trip rates and not the density, so the entry is of the
+  unexported kind, naming the node, a verbatim span and its tier. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding
+  crate](../../catalog/ce-binding.md) at 6aa8af8f, and [land-use-activity's
+  pack](../../catalog/pack-land-use-activity.md) at 3a58d626, read and not written. The same
+  node holds at [open] whether office space a worker has changed since the 2000s, since no site
+  counted in the 2010s reported both; the entry quotes the verified average and takes nothing
+  from the open question. [verified] Source: the node at 3a58d626.
+  **What it does.** binding::game_work_floor reads it in `1/(1000 ft^2 GFA)`, about 28.15 m² of
+  floor a worker, and game::work_densities turns each city block's offices into workers at it,
+  for the employment density [Model 26W](../design-decision/mode-choice-splits-play-trips.yml)
+  is handed for a trip ending on that block. [verified] Source: [the game](../../catalog/ce-game.md)
+  at 6aa8af8f. With it the starter city's work blocks hand the model 99.8 to 224.6 employees a
+  commercial/industrial acre and the grown city's 220.6 to 283.3, against the 24 every block
+  took before. [verified] Source: [the work density probe](../../catalog/ce-work-density-probe.md)
+  at ccf905a3. A figure averaged over office sites is a gameplay pick for every work floor the
+  game builds, not a claim about any city's offices. [inference]
+properties:
+  choice_kind: gameplay-default
+  key: macro-office-workers-per-floor-area
+links:
+  - target: ../component/binding.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-binding
+  - target: ../component/game.yml
+    relationship: constrains
+    claim_tag: verified
+    source: ce-game
+  - target: ../corpus-binding/land-use-activity.yml
+    relationship: stands-in-for
+    claim_tag: verified
+    source: ce-gameplay-defaults
+  - target: macro-work-zone-employment-density.yml
+    relationship: related-to
+  - target: ../engine-choice.ont.yml
+    relationship: instance-of

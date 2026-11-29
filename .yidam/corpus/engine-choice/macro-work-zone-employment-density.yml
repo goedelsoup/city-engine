@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Macro work zone employment density: 24 employees per commercial/industrial acre"
+label: "Macro work zone employment density: 24 employees per commercial/industrial acre, for a work zone beyond the city's blocks"
 description: |
   A gameplay default, not a corpus claim: every work zone takes an employment density of 24, the
   estimation data's median in the variable's own unit, handed to the binding as if in the printed
@@ -29,6 +29,20 @@ description: |
   [verified] Source: [the work density probe](../../catalog/ce-work-density-probe.md) at e13833be.
   The floor area a worker is the probe's, not a corpus value, so the reading says how far the
   median sits from the city the engine builds, not which density is right. [inference]
+  **Taken up for the city's blocks, at 6aa8af8f.** From 6aa8af8f only a trip ending at a gate takes
+  the 24; a trip ending on a city block takes that block's own density, its offices' floor at
+  [ITE 710's figure](macro-office-workers-per-floor-area.yml) and its retail's at [the same
+  taken for retail](macro-retail-workers-per-leasable-area.yml), over its land, at most [the
+  estimation data's maximum](macro-work-zone-employment-density-most.yml). [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and [the
+  game](../../catalog/ce-game.md) at 6aa8af8f. The work blocks hand the model 99.8 to 224.6 on the
+  starter city and 220.6 to 283.3 on the grown one. [verified] Source: [the work density
+  probe](../../catalog/ce-work-density-probe.md) at ccf905a3. Over play's day the split runs
+  0.853 of ITE's vehicles against 0.856 at 24 everywhere, since most trips end at a gate, and the
+  vehicles crossing into the work blocks at 17:00 fall from 223 to 207. [verified] Source: [the
+  play split probe](../../catalog/ce-play-split-probe.md) at 2e89ee50 and 6aa8af8f. The gates'
+  work zones are beyond the map and have no floor to read, so the median stands for them as a
+  gameplay pick. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-work-zone-employment-density

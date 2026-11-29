@@ -522,8 +522,47 @@ omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-densit
 span = "The label is not the variable's scale, whose median is 24 and maximum 1,068 in the estimation data. [inference]"
 tier = "inference"
 gap = "Model 26W's employment density terms multiply a work zone's employees per commercial/industrial acre, net, and no corpus gives a city's blocks one. travel-demand's nodes give the estimation data's median, 24, and maximum, 1,068, and its pack at b4522b0 exports neither. The coefficients enter by the five koppelman-bhat-2006-model-26w-employment-density entries."
-rationale = "24, the estimation data's median, so that a split sits in the middle of the data the model was fitted to; every work zone takes it. The game holds no employees, only floor, so the city's own density would rest on a floor area per worker no corpus gives; the work-density probe reads that against this figure. It is the commute probes' figure, carried into play, and a gameplay value, not a claim about any city's jobs."
-used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split."
+rationale = "24, the estimation data's median, so that a split sits in the middle of the data the model was fitted to. From the own-work-density Extraction a trip ending on one of the city's blocks takes that block's own density instead (macro-office-workers-per-floor-area, macro-retail-workers-per-leasable-area, macro-work-zone-employment-density-most), and only a trip ending at a gate takes this one, since the sites beyond a gate hold floor and no land. It is the commute probes' figure, and a gameplay value, not a claim about any city's jobs."
+used_by = "binding::game_traveller, through game::ModeSplitDefaults::load, for game::Game::set_mode_split, which hands it to trips ending at a gate (game::work_densities)."
+
+[[entry]]
+id = "macro-work-zone-employment-density-most"
+not_a_corpus_claim = true
+value = 1068
+unit = "employees/commercial-industrial acre"
+corpus = "travel-demand"
+gap_kind = "unexported"
+omitted_node = "parameter/koppelman-bhat-2006-bay-area-work-nl-employment-density-bike.yml"
+span = "The label is not the variable's scale, whose median is 24 and maximum 1,068 in the estimation data. [inference]"
+tier = "inference"
+gap = "travel-demand's nodes give the estimation data's maximum employment density, 1,068 employees per commercial/industrial acre, and its pack at b4522b0 exports it nowhere."
+rationale = "The most a block's own density is taken at, so that Model 26W is not run on a work zone denser than any it was fitted to. Holding a density at the data's edge, rather than refusing the block or running past it, is the engine's choice. At the starter city and its growth as played no block reaches it."
+used_by = "binding::game_work_floor, through game::ModeSplitDefaults::load, read by game::work_densities."
+
+[[entry]]
+id = "macro-office-workers-per-floor-area"
+not_a_corpus_claim = true
+value = 3.3
+unit = "1/(1000 ft^2 GFA)"
+corpus = "land-use-activity"
+gap_kind = "unexported"
+omitted_node = "land-use/general-office-building.yml"
+span = 'Where sites reported both area and employees, the average was 3.3 employees per 1,000 sq ft GFA, about 300 sq ft each, "consistent through the 1980s, 1990s, and 2000s". No site counted in the 2010s reported both. The sites were surveyed from the 1980s to the 2020s in Alberta, Ontario and 22 U.S. states. [verified]'
+tier = "verified"
+gap = "land-use-activity's office node gives ITE 710's employees per 1,000 sq ft of gross floor area, and its pack at 3a58d62 exports no employees for any land use. The node holds whether office space per worker has changed since the 2000s as [open]."
+rationale = "The workers a block's gross floor area holds, for its own employment density in the work mode choice. The game's blocks carry gross floor area for offices, LU 710, and the figure is ITE 710's own; any other use whose floor is gross floor area takes it too, which is the engine's reading. That ITE's office sites stand for the player's blocks, and that the 2000s figure holds now, are the engine's assumptions."
+used_by = "binding::game_work_floor, through game::ModeSplitDefaults::load, read by game::work_densities."
+
+[[entry]]
+id = "macro-retail-workers-per-leasable-area"
+not_a_corpus_claim = true
+value = 3.3
+unit = "1/(1000 ft^2 GLA)"
+corpus = "land-use-activity"
+gap_kind = "absent"
+gap = "No corpus the engine reads gives the workers a shopping centre's leasable floor holds. land-use-activity's shopping-centre node gives ITE 820's trips per 1,000 sq ft GLA and no employees, and the only employees per floor area any corpus holds are ITE 710's office figure and the light-industrial node's."
+rationale = "The workers a block's gross leasable area holds, for its own employment density in the work mode choice. It takes the office figure, 3.3 per 1,000 sq ft, the one the game already reads, so that a shop counts its workers at the same rate as the office beside it; that a shop holds an office's workers a square foot is a gameplay value, not a claim about any shop. When a corpus holds a figure for retail floor, this entry is deleted."
+used_by = "binding::game_work_floor, through game::ModeSplitDefaults::load, read by game::work_densities."
 
 [[entry]]
 id = "macro-mode-split-car-time"
