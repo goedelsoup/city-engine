@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Model 26W employment density terms: the nodes' values, their unit held open"
+label: "Model 26W employment density terms: the nodes' values, per commercial acre"
 description: |
   A gameplay default, not a corpus claim: the game's work mode choice takes Model 26W's five
   employment density terms, 0.0014 for both shared rides, 0.0023 for transit and walk and 0.0015
@@ -15,6 +15,15 @@ description: |
   Re-pinned at 5d50eabf, at 0bebf6c, the pack still omits the five terms for the same reason, and
   the gap names the new pin. [verified] Source: [the pack](../../catalog/pack-travel-demand.md)
   and [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 5d50eabf.
+  **Taken up.** From 690435b4 the schema lists `1/(employees/commercial-industrial acre)`, the
+  unit the five nodes verify, and the entry is split into five unexported entries, one a node,
+  each quoting its node's value span at verified, in that unit. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) and [the binding crate](../../catalog/ce-binding.md)
+  at 690435b4. The binding reads the five terms from the pack the day Model 26W's set carries them
+  and refuses the entries then. [verified] Source: the binding crate at 690435b4. The values are
+  the same and play is unchanged, since a coefficient times a density is the same product in
+  either unit. [inference] A draft asks travel-demand to map the unit and export the terms.
+  [verified] Source: [the draft](../../catalog/oq-tdem-employment-density-unit-export.md).
 properties:
   choice_kind: gameplay-default
   key: koppelman-bhat-2006-model-26w-employment-density

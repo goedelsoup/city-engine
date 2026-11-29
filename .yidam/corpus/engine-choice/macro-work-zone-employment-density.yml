@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Macro work zone employment density: 24 in the variable's own unit"
+label: "Macro work zone employment density: 24 employees per commercial/industrial acre"
 description: |
   A gameplay default, not a corpus claim: every work zone takes an employment density of 24, the
   estimation data's median in the variable's own unit, handed to the binding as if in the printed
@@ -20,6 +20,15 @@ description: |
   Re-pinned at 5d50eabf, at 0bebf6c, the pack still omits the density terms, and the gap names the
   new pin. [verified] Source: [the pack](../../catalog/pack-travel-demand.md) and [gameplay
   defaults](../../catalog/ce-gameplay-defaults.md) at 5d50eabf.
+  From 690435b4 the entry is 24 employees per commercial/industrial acre, net, in the schema's own
+  unit, unexported, quoting the bike node's span that the median is 24 at inference. [verified]
+  Source: [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 690435b4. Beside the city's
+  own floor, every work block is above it: at a probe's swept 25 to 100 m² of floor a worker, the
+  starter city's work blocks hold 28 to 253 jobs an acre and the grown city's 62 to 319, and
+  splitting at each block's own density carries 2.8% to 33.1% fewer vehicles a worker than at 24.
+  [verified] Source: [the work density probe](../../catalog/ce-work-density-probe.md) at e13833be.
+  The floor area a worker is the probe's, not a corpus value, so the reading says how far the
+  median sits from the city the engine builds, not which density is right. [inference]
 properties:
   choice_kind: gameplay-default
   key: macro-work-zone-employment-density
