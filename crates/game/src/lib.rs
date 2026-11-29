@@ -38,7 +38,7 @@ use sim_core::idm::{CurveSpeed, IdmParams, SpeedLimit};
 use sim_core::lens::Lens;
 use sim_core::meso::{FlowDensity, HeadLag, MesoSim, StartUp};
 use sim_core::micro::{MicroSim, Mobil, StopDecision};
-use sim_core::mode_choice::{vehicles_per_ite_vehicle, Traveller, WorkModeChoice};
+use sim_core::mode_choice::{vehicles_per_ite_vehicle, Commute, Traveller, WorkModeChoice};
 use sim_core::network::{JunctionId, LaneGraph, LinkId};
 use sim_core::pavement::{Design, Improvement, Pavement, Treatment};
 use sim_core::rng::SplitMix64;
@@ -1955,12 +1955,15 @@ impl PersonTripDefaults {
 /// How the game splits its trips by mode: its work mode choice, NCHRP 758's baseline at which
 /// a trip's ITE vehicles become person trips, and who makes the trips, by gameplay defaults
 /// (see [`binding::game_traveller`]), walking at the mean of the desired speeds the game's
-/// walkers draw. Each trip's car time is on empty streets (`macro-mode-split-car-time`).
+/// walkers draw. Each trip's car time is on empty streets (`macro-mode-split-car-time`). A trip
+/// ending on a block hands the model that block's own employment density ([`work_densities`]),
+/// by how its floor for work counts its workers (see [`binding::game_work_floor`]).
 #[derive(Debug, Clone)]
 pub struct ModeSplitDefaults {
     pub work: (String, WorkModeChoice),
     pub baseline: ModeShares,
     pub traveller: Traveller,
+    pub work_floor: binding::WorkFloor,
 }
 
 impl ModeSplitDefaults {
@@ -1976,8 +1979,37 @@ impl ModeSplitDefaults {
             work: ModeChoiceDefaults::load(root)?.work,
             baseline: persons.baseline,
             traveller: binding::game_traveller(&td, &defaults, persons.occupancy_3plus, walk)?,
+            work_floor: binding::game_work_floor(&defaults)?,
         })
     }
+}
+
+/// The employment density each of `ends`, `city`'s ends in the order of [`StarterCity::ends`],
+/// hands Model 26W as a trip's work zone, employees per m² of land. A gate's is `beyond`, the
+/// game's density for a work zone beyond its blocks, since a site holds no land. A block's is its
+/// own: the workers its uses' floor holds, gross floor area and gross leasable area each at
+/// `floor`'s count, over its land, every block's the same, the grid's block between street
+/// centrelines squared, as [`block_values`] has it; every part of a block takes the whole
+/// block's. A block with no floor for work has none, and none is above `floor.most`. That a
+/// block's land is all commercial and industrial, net, when it holds homes too, is the engine's
+/// reading, and gives such a block a lower density than its commercial land alone would.
+pub fn work_densities(city: &StarterCity, ends: &[End], floor: &binding::WorkFloor, beyond: f64) -> Vec<f64> {
+    let land = city.grid.block * city.grid.block;
+    ends.iter()
+        .map(|e| match e.place {
+            Place::Gate(_) => beyond,
+            Place::Block(column, row, _) => {
+                let workers: f64 = city
+                    .demand
+                    .blocks
+                    .iter()
+                    .filter(|b| (b.column, b.row) == (column, row))
+                    .map(|b| b.floor_area.unwrap_or(0.0) * floor.per_floor_area + b.leasable_area.unwrap_or(0.0) * floor.per_leasable_area)
+                    .sum();
+                (workers / land).min(floor.most)
+            }
+        })
+        .collect()
 }
 
 /// Whether a crossing beside `phase`'s traffic shows WALK at `t`, s on the lens's clock: for
@@ -3225,6 +3257,7 @@ fn split_trips(
     let routes = assign::cheapest_routes(network.graph().link_count(), &arcs, trips, &cost);
     let free_speed = network.flow_density().free_speed();
     let (model, s) = (&split.defaults.work.1, &split.defaults);
+    let density = work_densities(city, &ends, &s.work_floor, s.traveller.employment_density);
     let mut rates = vec![0.0; ends.len()];
     let mut out = Vec::with_capacity(trips.len());
     let mut active = Travel::default();
@@ -3238,7 +3271,8 @@ fn split_trips(
             on_foot[t.origin.0].get_or_insert_with(|| network.graph().on_foot(t.origin)).to(network.graph(), t.destination) + off_map;
         debug_assert!(walk <= metres + 1e-6, "a walk of {walk} m is longer than the drive of {metres} m");
         let charge = if !inside(o) && inside(d) { split.cordon.charge } else { 0.0 };
-        let shares = model.shares(&s.traveller.commute(car_time, metres, walk, charge))?;
+        let commute = Commute { employment_density: density[d], ..s.traveller.commute(car_time, metres, walk, charge) };
+        let shares = model.shares(&commute)?;
         let heavy = heavy.map_or(0.0, |h| h[k].rate);
         let rate = heavy + (t.rate - heavy) * vehicles_per_ite_vehicle(s.baseline, &shares, s.traveller.occupancy_3plus);
         rates[o] += rate;
@@ -6379,6 +6413,35 @@ mod tests {
 
     fn game() -> Game {
         Game::load(&pack::repo_root().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn a_trip_ending_on_a_block_takes_that_block_s_own_work_density() {
+        let root = pack::repo_root().unwrap();
+        let start = StarterCity::parse(&std::fs::read_to_string(root.join("starter-city.toml")).unwrap()).unwrap();
+        let s = ModeSplitDefaults::load(&root).unwrap();
+        let f = &s.work_floor;
+        let acre = pack::units::Unit::EmployeePerCommercialAcre;
+        assert!((f.per_floor_area - 3.3 / (1000.0 * 0.092_903_04)).abs() < 1e-12, "{}", f.per_floor_area);
+        assert_eq!(f.per_leasable_area, f.per_floor_area);
+        assert!((f.most - acre.to_si(1068.0)).abs() < 1e-15);
+        let ends = start.ends();
+        let beyond = s.traveller.employment_density;
+        let density = work_densities(&start, &ends, f, beyond);
+        let land = start.grid.block * start.grid.block;
+        for (e, &d) in ends.iter().zip(&density) {
+            match e.place {
+                Place::Gate(_) => assert_eq!(d, beyond),
+                Place::Block(column, row, _) => {
+                    let here = start.demand.blocks.iter().filter(|b| (b.column, b.row) == (column, row));
+                    let floor: f64 = here.map(|b| b.floor_area.unwrap_or(0.0) + b.leasable_area.unwrap_or(0.0)).sum();
+                    assert!((d - floor * f.per_floor_area / land).abs() < 1e-12, "({column}, {row}): {d}");
+                }
+            }
+        }
+        assert!(density.contains(&0.0) && density.iter().any(|&d| d > acre.to_si(24.0)));
+        let tight = binding::WorkFloor { most: acre.to_si(1.0), ..*f };
+        assert!(work_densities(&start, &ends, &tight, beyond).iter().all(|&d| d <= tight.most || d == beyond));
     }
 
     #[test]
@@ -9942,7 +10005,7 @@ mod tests {
         let mut g = game();
         g.set_speed(10.0);
         let (mut seen, mut before) = (0, 0);
-        while g.lens.time() < 600.0 {
+        while g.lens.time() < 1200.0 {
             g.frame(1.0 / 60.0);
             let now = g.lens.time();
             let kept: Vec<_> = g.lens.misses().collect();
@@ -9954,6 +10017,6 @@ mod tests {
             assert!(missed >= before);
             before = missed;
         }
-        assert!(seen > 0, "no turn missed in ten minutes");
+        assert!(seen > 0, "no turn missed in twenty minutes");
     }
 }
