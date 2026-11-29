@@ -97,7 +97,9 @@ fn quotes_value(span: &str, value: &toml::Value) -> bool {
 /// formula writes "78.9270 − 3.1162 × Lden", and a positive value with no minus before it. A
 /// whole number from one to twelve may be written out as a word instead, as prose writes "seven
 /// years", and a number may be written with leading or trailing zeros, as a clock writes 7
-/// o'clock "07.00".
+/// o'clock "07.00", or with its thousands grouped by commas, as prose writes "1,068". A
+/// grouped number's leading digits still read as a number of their own, as a value in thousands
+/// reads 10 in "$10,000".
 fn quotes(span: &str, value: &str) -> bool {
     const WORDS: [&str; 12] = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
     let spelled = value.parse::<usize>().ok().filter(|n| (1..=12).contains(n)).map(|n| WORDS[n - 1]);
@@ -124,8 +126,34 @@ fn quotes(span: &str, value: &str) -> bool {
                 return false;
             }
             let token: String = span[at..].chars().take_while(|&c| number(c)).collect();
-            token.trim_end_matches('.').parse::<f64>().is_ok_and(|n| n == wanted)
+            token.trim_end_matches('.').parse::<f64>().is_ok_and(|n| n == wanted) || grouped(&span[at..]) == Some(wanted)
         })
+}
+
+/// The number `text` starts with when it groups its thousands by commas, "1,068" or
+/// "12,500.5": one to three digits, then each comma followed by exactly three digits, at least
+/// one such group, and a fraction after the last if any. None if it starts with no such number.
+fn grouped(text: &str) -> Option<f64> {
+    let head: String = text.chars().take_while(char::is_ascii_digit).collect();
+    if head.is_empty() || head.len() > 3 {
+        return None;
+    }
+    let (mut whole, mut rest, mut groups) = (head.clone(), &text[head.len()..], 0);
+    while let Some(after) = rest.strip_prefix(',') {
+        let group: String = after.chars().take_while(char::is_ascii_digit).collect();
+        if group.len() != 3 {
+            break;
+        }
+        whole.push_str(&group);
+        rest = &after[3..];
+        groups += 1;
+    }
+    if groups == 0 || rest.starts_with(|c: char| c.is_ascii_digit()) {
+        return None;
+    }
+    let fraction: String = rest.strip_prefix('.').map(|f| f.chars().take_while(char::is_ascii_digit).collect()).unwrap_or_default();
+    let n = if fraction.is_empty() { whole } else { format!("{whole}.{fraction}") };
+    n.parse().ok()
 }
 
 pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, String> {
@@ -250,7 +278,18 @@ pub fn corpora(text: &str) -> Result<Vec<(String, String)>, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{quotes, quotes_value};
+    use super::{grouped, quotes, quotes_value};
+
+    #[test]
+    fn a_number_may_group_its_thousands() {
+        let span = "whose median is 24 and maximum 1,068 in the estimation data";
+        assert!(quotes(span, "1068") && quotes(span, "24") && !quotes(span, "106") && !quotes(span, "10680"));
+        assert_eq!(grouped("12,500.5 m"), Some(12_500.5));
+        assert_eq!(grouped("1,068,000"), Some(1_068_000.0));
+        assert_eq!(grouped("1,06"), None);
+        assert_eq!(grouped("1068"), None);
+        assert_eq!(grouped("1,0689"), None);
+    }
 
     #[test]
     fn a_small_whole_number_may_be_written_out() {
