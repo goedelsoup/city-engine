@@ -759,3 +759,10 @@ tier of each in sources. It chooses nothing from gameplay defaults, and nothing 
 At 851a02b3 TripDistribution carries doubly, and game_trip_distribution reads
 macro-trip-distribution-form as singly-constrained or doubly-constrained, refusing any other;
 gameplay defaults still give singly-constrained.
+
+At 6aa8af8f game_work_floor reads WorkFloor from three gameplay defaults, each required in its
+own unit and above zero and held per m²: per_floor_area from macro-office-workers-per-floor-area
+in 1/(1000 ft^2 GFA), per_leasable_area from macro-retail-workers-per-leasable-area in
+1/(1000 ft^2 GLA), and most from macro-work-zone-employment-density-most in
+employees/commercial-industrial acre. game_traveller's employment density is now the one for
+work zones beyond the city's blocks.

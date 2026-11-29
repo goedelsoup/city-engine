@@ -1741,3 +1741,11 @@ within BALANCING_PASSES, 100, to trip-distribution-feedback's share; play's form
 constrained, so nothing in play moves. At 6bd194d6 the doubly-constrained-probe example, in the
 probes' run list after approval-lease-up-probe, settles both forms. The crate's 147 tests pass
 in release.
+
+At 6aa8af8f ModeSplitDefaults carries the binding's WorkFloor, and work_densities gives each of
+the city's ends the employment density Model 26W is handed for a trip ending there: a gate the
+traveller's, 24 employees per commercial/industrial acre; a block the workers its offices' floor
+and retail's leasable floor hold, over the grid's block squared, at most the cap; a block with no
+work floor 0. split_trips hands each trip its destination's. The lens test runs twenty minutes,
+its first missed turn now at 1,029 s. At ccf905a3 work-density-probe prints play's densities. The
+crate's 148 tests pass in release.

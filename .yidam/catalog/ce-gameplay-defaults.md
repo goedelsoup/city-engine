@@ -1170,3 +1170,15 @@ At becc642e the file gains a fifth kind, declined, for a value a corpus holds th
 runs without by choice, and macro-trip-distribution-form moves to it from open: it names
 travel-demand's NCHRP 365 gravity node and quotes its verified balancing sentence, which
 check-spans holds, 52 unexported spans and 1 declined, and play keeps singly-constrained.
+
+At 3155c546 the loader reads a number in a span whose thousands are grouped by commas whole, so
+"1,068" states 1068; a grouped number's leading digits still read as their own number, as a
+value in thousands reads 10 in "$10,000". At 6aa8af8f the file gains three entries for the
+density each city block hands Model 26W, each labelled not a corpus claim:
+macro-office-workers-per-floor-area, 3.3 in 1/(1000 ft^2 GFA), unexported, quoting
+land-use-activity's general office building node at verified;
+macro-retail-workers-per-leasable-area, 3.3 in 1/(1000 ft^2 GLA), absent, the office figure taken
+for retail; and macro-work-zone-employment-density-most, 1068 in employees/commercial-industrial
+acre, unexported, quoting travel-demand's bike density node at inference.
+macro-work-zone-employment-density's 24 is now read only for trips ending at a gate. check-spans
+holds 60 unexported spans and 1 declined.
