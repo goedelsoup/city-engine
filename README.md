@@ -25,7 +25,9 @@ urban land markets ◀───────────────────�
   the gap it fills, and are never written back to a corpus. Where a pack omits a value its
   corpus holds, for want of an engine unit or because the node states it only in prose, the
   default, or the harness rule in `conformance/harness.toml`, quotes the node's span and tier,
-  and `check-spans` holds it to the node.
+  and `check-spans` holds it to the node. Where the engine runs without a value its corpus
+  holds, by choice, the default is of the declined kind: it quotes the span it declines, and
+  `check-spans` holds that to the node as well.
 - **Divergences** — the engine failing a fixture — go back to the corpus as an open question,
   never as a finding. Simulation output is evidence about the engine, not about cities.
 
@@ -1171,7 +1173,8 @@ Run one signalized approach with
   defaults, since the pack gives each trip purpose its own curve, and the form the engine's
   own. travel-demand's node now says NCHRP 365 balances the table to each zone's attractions
   too, by the Fratar method, so the distribution it describes is doubly constrained; the engine
-  can run that form (`sim_core::trips::balance`) and play does not yet. On the starter city and
+  can run that form (`sim_core::trips::balance`) and play declines it, a gameplay default of the
+  declined kind. On the starter city and
   after a hundred rounds of development, singly constrained, each block draws 0.3% to 4.1% more
   than it sends and the gates from 1.1% less to 0.2% more; balanced, each draws what it sends within
   3.4e-5, one Fratar pass, and the feedback still settles in two, the mean drive between blocks

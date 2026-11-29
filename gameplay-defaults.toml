@@ -14,6 +14,11 @@
 # and is then deleted. It names the omitted node and quotes the span the figure is read from,
 # with its tier, and check-spans holds that span to the node as it does a pack's.
 #
+# A fifth kind, gap_kind = "declined", is for a value the corpus holds that the engine runs
+# without, by choice. It names the declined node and quotes the span it declines, with its
+# tier, and check-spans holds that span too, so a change to the node is seen. The value is the
+# engine's own and need not appear in the span.
+#
 # The loader (crates/pack/src/defaults.rs) refuses an entry without not_a_corpus_claim = true,
 # a stated gap and rationale, a corpus from corpora.toml, and what reads it.
 
@@ -245,9 +250,11 @@ id = "macro-trip-distribution-form"
 not_a_corpus_claim = true
 value = "singly-constrained"
 corpus = "travel-demand"
-gap_kind = "open"
-open_node = "model/nchrp-365-1998-gamma-gravity-model.yml"
-gap = "At b4522b0 travel-demand's gravity node no longer holds the form open: it says, at verified, that NCHRP 365 balances the table by the Fratar method, so the distribution is doubly constrained, a sentence its pack's formulation span leaves out. The engine keeps the singly constrained form all the same, so the gap is now the engine's choice, not an open claim; gap_kind stays open, naming the node, only because the schema has no kind for a corpus value the engine declines."
+gap_kind = "declined"
+declined_node = "model/nchrp-365-1998-gamma-gravity-model.yml"
+span = "The report then balances the table, most commonly by the Fratar method, until its row and column totals match each zone's productions and attractions, so the distribution it describes is doubly constrained, by a balancing step after the formula. [verified]"
+tier = "verified"
+gap = "From b4522b0 travel-demand's gravity node says, at verified, that NCHRP 365 balances the table by the Fratar method, so the distribution it describes is doubly constrained, a sentence its pack's formulation span leaves out. The engine declines it and runs the singly constrained form."
 rationale = "Each end sends the trips it generates, shared among the others by attraction and friction, so a block nearer the rest draws more than it sends. Balancing what each block draws is left out: the doubly-constrained-probe found it moves the busiest hour's vehicle-hours and vehicle-kilometres by under 0.1% and the trips to the gates by 0.5%, on blocks under a minute apart, and play was kept singly constrained on that reading. The form is the engine's choice, not a corpus finding."
 used_by = "binding::game_trip_distribution, which takes singly-constrained or doubly-constrained and refuses any other value, through game::MacroDefaults::load; doubly-constrained has game::city_trips balance the table with sim_core::trips::balance."
 
