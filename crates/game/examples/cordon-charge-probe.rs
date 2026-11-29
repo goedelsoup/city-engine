@@ -12,8 +12,7 @@
 //! cents a km with 2 min out of the vehicle, shared rides 5 and 10 min slower with 4 and 6 min
 //! out and half and a third the cost, a bike at 15 km/h, and walking at the mean of the desired
 //! speeds the game's walkers draw along the streets. Work-zone employment density is taken at
-//! 24 in the variable's own unit, the estimation data's median, handed to the binding as if in
-//! the printed unit. The city has no transit, so none is open. Vehicles count a shared ride of
+//! 24 employees per commercial/industrial acre, net, the estimation data's median. The city has no transit, so none is open. Vehicles count a shared ride of
 //! three or more at the gameplay default's occupancy.
 //!
 //! It splits commutes alone, from inside the city; play splits every trip, the parts beyond the
@@ -27,10 +26,10 @@
 use game::{block_commutes, block_values, DevelopmentDefaults, ModeChoiceDefaults, PersonTripDefaults, StarterCity};
 use sim_core::mode_choice::{vehicles_per_person, Commute, Leg};
 
-const SQUARE_MILE: f64 = 1609.344 * 1609.344;
+use pack::units::Unit;
 /// The probe's bike, 15 km/h.
 const BIKE: f64 = 15.0 / 3.6;
-/// The probe's work-zone employment density, in the variable's own unit.
+/// The probe's work-zone employment density, in employees per commercial/industrial acre.
 const DENSITY: f64 = 24.0;
 
 fn main() -> Result<(), String> {
@@ -63,7 +62,7 @@ fn main() -> Result<(), String> {
             income: 40_000.0,
             vehicles_per_worker: 1.0,
             cbd: false,
-            employment_density: DENSITY / SQUARE_MILE,
+            employment_density: Unit::EmployeePerCommercialAcre.to_si(DENSITY),
             distance: m,
             legs: [
                 leg(car + 2.0, 2.0, 0.10 * km),

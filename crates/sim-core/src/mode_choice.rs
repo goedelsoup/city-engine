@@ -184,7 +184,7 @@ pub struct Commute {
     pub income: f64,
     pub vehicles_per_worker: f64,
     pub cbd: bool,
-    /// Employees per m² of the work zone.
+    /// Employees per m² of the work zone's commercial and industrial land, net.
     pub employment_density: f64,
     /// The trip's distance, m.
     pub distance: f64,
@@ -215,7 +215,7 @@ pub struct Traveller {
     pub income: f64,
     pub vehicles_per_worker: f64,
     pub cbd: bool,
-    /// Employees per m² of the work zone.
+    /// Employees per m² of the work zone's commercial and industrial land, net.
     pub employment_density: f64,
     /// What driving a vehicle costs, 1990 dollars a metre.
     pub car_cost: f64,

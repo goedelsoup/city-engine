@@ -15,11 +15,9 @@
 //! of trips to work is the probe's assumption. Each trip also runs from its origin's site to
 //! its gate and from its gate to its destination's site, the distances the level gives, scaled
 //! by the argument (0 for gate to gate, and always 0 at a block's kerb), at the free speed of meso's curve with no one else on
-//! the road. Work-zone employment density is swept at 0, 24 and 1,068 in the variable's own unit,
-//! the estimation data's median and maximum: travel-demand holds that the printed employees a
-//! square mile is not that unit and leaves what it is open, and the pack still gives the printed
-//! unit, so the probe hands the binding each value as if in it. Output is evidence about the
-//! engine, never about cities.
+//! the road. Work-zone employment density is swept at 0, 24 and 1,068 employees per
+//! commercial/industrial acre, net, the estimation data's median and maximum, the unit
+//! travel-demand's nodes verify. Output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example commute-probe -- [scale of the sites' distances]
 
@@ -32,7 +30,7 @@ use sim_core::mode_choice::{vehicles_per_person, Commute, Leg, Mode};
 use sim_core::network::LinkId;
 use sim_core::trips::person_trips;
 
-const SQUARE_MILE: f64 = 1609.344 * 1609.344;
+use pack::units::Unit;
 const HOMES: [&str; 3] = ["210", "220", "221"];
 const WORK: [&str; 2] = ["130", "710"];
 
@@ -126,7 +124,7 @@ fn main() -> Result<(), String> {
         per_vehicle(whole.iter().map(|w| w.2).collect()) / 60.0
     );
     for density in [0.0, 24.0, 1_068.0] {
-        println!("employment density {density} in the variable's own unit:");
+        println!("employment density {density} employees per commercial/industrial acre:");
         let (mut all, mut commute) = (Tally::default(), Tally::default());
         for (t, (o, d, car_s, metres)) in trips.iter().zip(&whole) {
             let (car, metres) = (car_s / 60.0, *metres);
@@ -136,7 +134,7 @@ fn main() -> Result<(), String> {
                 income: 40_000.0,
                 vehicles_per_worker: 1.0,
                 cbd: false,
-                employment_density: density / SQUARE_MILE,
+                employment_density: Unit::EmployeePerCommercialAcre.to_si(density),
                 distance: metres,
                 legs: [
                     leg(car + 2.0, 2.0, 0.10 * km),

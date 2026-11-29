@@ -1,10 +1,9 @@
 //! Mode shares from the game's work mode choice, Model 26W, over a probe's commutes: a worker
 //! of the given household income (thousands of 1990 dollars) and vehicles per worker going 1 to
 //! 20 km to work zones in and out of the CBD, at a work-zone employment density of 0, 24 and
-//! 1,068 in the variable's own unit. travel-demand holds that the printed employees a square
-//! mile is not that unit, whose median is 24 and maximum 1,068 in the estimation data, and
-//! leaves what it is open; the pack still gives the printed unit, so the probe hands the binding
-//! each value as if in it, and the model's term is its coefficient times the value.
+//! 1,068 employees per commercial/industrial acre, net, the unit travel-demand's nodes verify,
+//! whose median is 24 and maximum 1,068 in the estimation data; the model's term is its
+//! coefficient times the value.
 //!
 //! The commutes' speeds, waits and costs are a probe's, not level content or corpus values: a
 //! car at 30 km/h with 2 min out of the vehicle and 10 1990 cents a km, shared rides 5 and 10
@@ -17,7 +16,7 @@
 use game::ModeChoiceDefaults;
 use sim_core::mode_choice::{Commute, Leg};
 
-const SQUARE_MILE: f64 = 1609.344 * 1609.344;
+use pack::units::Unit;
 
 fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -39,7 +38,7 @@ fn main() -> Result<(), String> {
                     income,
                     vehicles_per_worker: vpw,
                     cbd,
-                    employment_density: density / SQUARE_MILE,
+                    employment_density: Unit::EmployeePerCommercialAcre.to_si(density),
                     distance: km * 1000.0,
                     legs: [
                         leg(car + 2.0, 2.0, 0.10 * km),
