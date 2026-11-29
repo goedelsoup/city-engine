@@ -66,8 +66,8 @@ fn run() -> Result<bool, String> {
     Ok(all_ok)
 }
 
-/// Each gameplay default or harness rule read from a node its pack omits: the span it quotes
-/// must still appear in that node, carrying the tier it records. A node's prose is wrapped in
+/// Each gameplay default or harness rule read from a node its pack omits, or declining a value
+/// a node holds: the span it quotes must still appear in that node, carrying the tier it records. A node's prose is wrapped in
 /// lines, so a span that runs across a wrap is compared with each run of whitespace as one
 /// space; every other character must match.
 fn unexported(root: &std::path::Path, corpora: &BTreeMap<String, String>) -> Result<bool, String> {
@@ -81,14 +81,17 @@ fn unexported(root: &std::path::Path, corpora: &BTreeMap<String, String>) -> Res
 fn unexported_in(root: &std::path::Path, corpora: &BTreeMap<String, String>, file: &str) -> Result<bool, String> {
     let known: Vec<&str> = corpora.keys().map(String::as_str).collect();
     let choices = load_choices(&root.join(file), &known)?;
-    let entries: Vec<_> = choices.entries.iter().filter(|c| c.gap_kind == GapKind::Unexported).collect();
+    let entries: Vec<_> = choices.entries.iter().filter(|c| matches!(c.gap_kind, GapKind::Unexported | GapKind::Declined)).collect();
     if entries.is_empty() {
         return Ok(true);
     }
-    println!("{file} — {} values read from nodes their packs omit", entries.len());
+    let declined = entries.iter().filter(|c| c.gap_kind == GapKind::Declined).count();
+    println!("{file} — {} values read from nodes their packs omit, {declined} declined", entries.len() - declined);
     let mut problems = Vec::new();
     for c in &entries {
-        let (Some(node), Some(span), Some(tier)) = (&c.omitted_node, &c.span, c.tier) else { continue };
+        let (Some(node), Some(span), Some(tier)) = (c.omitted_node.as_ref().or(c.declined_node.as_ref()), &c.span, c.tier) else {
+            continue;
+        };
         let corpus_root = root.join(&corpora[&c.corpus]);
         let class = node.split('/').next().unwrap_or(node).to_owned();
         let bodies = pack::spans::fetch_bodies(&corpus_root.join(".yidam/bin/yidam"), &corpus_root, &[class].into())?;

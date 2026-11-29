@@ -34,6 +34,11 @@ pub enum GapKind {
     /// check-spans holds that span to the node as it does a pack's. It is deleted once the pack
     /// carries the value.
     Unexported,
+    /// The corpus holds a value at `[verified]` or `[inference]` and the engine runs on
+    /// another, by choice. The entry names the node and quotes the span it declines, with its
+    /// tier, and check-spans holds that span to the node, so the day the node changes the entry
+    /// is read again. The value is the engine's and need not appear in the span.
+    Declined,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -57,7 +62,11 @@ pub struct Choice {
     /// The node the pack omits, when `gap_kind = "unexported"`.
     #[serde(default)]
     pub omitted_node: Option<String>,
-    /// The verbatim text of `omitted_node` the value is read from, carrying its claim tag.
+    /// The node whose value the engine declines, when `gap_kind = "declined"`.
+    #[serde(default)]
+    pub declined_node: Option<String>,
+    /// The verbatim text of `omitted_node` the value is read from, or of `declined_node` the
+    /// engine declines, carrying its claim tag.
     #[serde(default)]
     pub span: Option<String>,
     /// The tier that tag gives the value.
@@ -151,8 +160,22 @@ pub fn load_choices(path: &Path, known_corpora: &[&str]) -> Result<ChoicesFile, 
                 (Some(_), Some(_), Some(_)) => {}
                 _ => problems.push(format!("{}: gap_kind = \"unexported\" must name the omitted_node, its span and its tier", c.id)),
             }
-        } else if c.omitted_node.is_some() || c.span.is_some() || c.tier.is_some() {
-            problems.push(format!("{}: omitted_node, span and tier belong only to gap_kind = \"unexported\"", c.id));
+        } else if c.gap_kind == GapKind::Declined {
+            match (&c.declined_node, &c.span, c.tier) {
+                (Some(_), Some(span), Some(t)) if !span.contains(t.tag()) => {
+                    problems.push(format!("{}: span must carry the tag of its tier, {t}", c.id))
+                }
+                (Some(_), Some(_), Some(_)) => {}
+                _ => problems.push(format!("{}: gap_kind = \"declined\" must name the declined_node, its span and its tier", c.id)),
+            }
+        } else if c.span.is_some() || c.tier.is_some() {
+            problems.push(format!("{}: span and tier belong only to gap_kind = \"unexported\" or \"declined\"", c.id));
+        }
+        if c.omitted_node.is_some() && c.gap_kind != GapKind::Unexported {
+            problems.push(format!("{}: omitted_node belongs only to gap_kind = \"unexported\"", c.id));
+        }
+        if c.declined_node.is_some() && c.gap_kind != GapKind::Declined {
+            problems.push(format!("{}: declined_node belongs only to gap_kind = \"declined\"", c.id));
         }
         if c.used_by.is_none() && c.fixtures.is_empty() {
             problems.push(format!("{}: say what reads it (used_by) or which fixtures it applies to", c.id));

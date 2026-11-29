@@ -166,7 +166,7 @@ fn an_unexported_default_must_quote_its_node_with_its_tag() {
     assert!(!err.contains("ok:"), "{err}");
     assert!(err.contains("no-span: gap_kind = \"unexported\" must name"), "{err}");
     assert!(err.contains("wrong-tag: span must carry the tag of its tier"), "{err}");
-    assert!(err.contains("stray: omitted_node, span and tier belong only"), "{err}");
+    assert!(err.contains("stray: span and tier belong only"), "{err}");
     assert!(err.contains("drifted: the value 2.1 must appear in the span"), "{err}");
 }
 
@@ -734,4 +734,35 @@ fn a_period_needs_a_clock_time() {
     let mut v = with_exposure(traffic_design());
     v["effects"][0]["magnitude"]["threshold"].as_object_mut().unwrap().remove("source");
     assert!(matches!(load(&v), Err(LoadError::Schema(_))));
+}
+
+#[test]
+fn a_declined_default_must_quote_the_node_it_declines_with_its_tag() {
+    let dir = std::env::temp_dir().join(format!("city-engine-declined-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("d.toml");
+    let entry = |id: &str, rest: &str| {
+        format!(
+            "[[entry]]\nid = \"{id}\"\nnot_a_corpus_claim = true\nvalue = \"singly\"\ncorpus = \"traffic-design\"\ngap = \"g\"\nrationale = \"r\"\nused_by = \"u\"\n{rest}\n"
+        )
+    };
+    let ok =
+        entry("ok", "gap_kind = \"declined\"\ndeclined_node = \"model/m.yml\"\nspan = \"it is doubly. [verified]\"\ntier = \"verified\"");
+    std::fs::write(&path, &ok).unwrap();
+    assert!(load_choices(&path, &["traffic-design"]).is_ok(), "a declined value need not appear in its span");
+    let text = [
+        ok,
+        entry("no-node", "gap_kind = \"declined\"\nspan = \"it is doubly. [verified]\"\ntier = \"verified\""),
+        entry("wrong-tag", "gap_kind = \"declined\"\ndeclined_node = \"model/m.yml\"\nspan = \"it is doubly. [verified]\"\ntier = \"inference\""),
+        entry("crossed", "gap_kind = \"declined\"\nomitted_node = \"model/m.yml\"\ndeclined_node = \"model/m.yml\"\nspan = \"it is doubly. [verified]\"\ntier = \"verified\""),
+        entry("stray", "gap_kind = \"absent\"\ndeclined_node = \"model/m.yml\""),
+    ]
+    .concat();
+    std::fs::write(&path, text).unwrap();
+    let err = load_choices(&path, &["traffic-design"]).unwrap_err();
+    assert!(!err.contains("ok:"), "{err}");
+    assert!(err.contains("no-node: gap_kind = \"declined\" must name"), "{err}");
+    assert!(err.contains("wrong-tag: span must carry the tag of its tier"), "{err}");
+    assert!(err.contains("crossed: omitted_node belongs only"), "{err}");
+    assert!(err.contains("stray: declined_node belongs only"), "{err}");
 }
