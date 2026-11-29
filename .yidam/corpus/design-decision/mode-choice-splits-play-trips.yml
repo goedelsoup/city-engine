@@ -32,6 +32,15 @@ description: |
   and 3729 an hour at 17:00, and a charge of 4 cuts the 218 crossing inward at 17:00 by 8.7%.
   [verified] Source: [the play split probe](../../catalog/ce-play-split-probe.md) at 0340dddb. The
   decision to split in play is unchanged; only the times it reads are. [inference]
+  From 6aa8af8f a trip ending on a city block is handed that block's own employment density, its
+  work floor's workers over its land, and a trip ending at a gate keeps [the
+  median](../engine-choice/macro-work-zone-employment-density.yml). [verified] Source: [the game
+  crate](../../catalog/ce-game.md) at 6aa8af8f. Over the day the split runs 0.853 of ITE's vehicles
+  against 0.856 before, 3774 an hour at 17:00 against 3789; 207 vehicles cross into the work
+  blocks at 17:00 against 223, and a charge of 4 cuts them by 6.9% against 5.9%. [verified]
+  Source: [the play split probe](../../catalog/ce-play-split-probe.md) at 2e89ee50 and 6aa8af8f.
+  The cut now rests on the city's own floor for the trips that end in it, and on the median for
+  the rest. [inference]
 properties:
   status: decided
   decided_at: bc153b57

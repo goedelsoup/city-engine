@@ -180,6 +180,13 @@ description: |
   draft](../../catalog/oq-tdem-employment-density-unit-export.md). The city's work blocks sit at 28
   to 319 jobs an acre against the median 24 play hands over, on a probe's own floor areas a
   worker. [verified] Source: [the work density probe](../../catalog/ce-work-density-probe.md).
+  From 6aa8af8f play hands a trip ending on a city block that block's own density, at most the
+  estimation data's maximum, 1,068, read around the pack from the bike density node at inference
+  as [an unexported default](../engine-choice/macro-work-zone-employment-density-most.yml), and
+  only a trip ending at a gate takes the median. [verified] Source: [gameplay
+  defaults](../../catalog/ce-gameplay-defaults.md) at 6aa8af8f. The draft's third question, on
+  the median and maximum, stands, now that the engine reads both. [verified] Source: [the
+  draft](../../catalog/oq-tdem-employment-density-unit-export.md) at a54f79f4.
 properties:
   corpus: travel-demand
   pack_commit: b4522b05f3443982e0f03eb75dff9fb0db951abf
