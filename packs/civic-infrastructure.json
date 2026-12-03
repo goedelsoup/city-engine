@@ -1,7 +1,7 @@
 {
   "pack_format": 1,
   "corpus": "civic-infrastructure",
-  "corpus_commit": "9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b",
+  "corpus_commit": "6024615042aef789d1757fed5fc590c35e980c2c",
   "produced_by": {
     "kind": "capability",
     "name": "civic-infrastructure/.yidam/capabilities/engine-pack.py",
@@ -135,6 +135,30 @@
                 "node": "parameter/aashto-1993-flexible-structural-number-denominator-exponent.yml",
                 "span": "value: 5.19",
                 "tier_span": "equation](../model/aashto-1993-flexible-structural-number.yml): 5.19. [verified]"
+              }
+            },
+            {
+              "name": "m_r_silty_clay",
+              "symbol": "M_R",
+              "value": 7500,
+              "unit": "psi",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/aashto-1993-flexible-structural-number-m-r-silty-clay.yml",
+                "span": "value: 7500",
+                "tier_span": "M_R of 7,500 psi for the seasonally adjusted A-7-5 silty clay subgrade of FHWA's baseline. [verified]"
+              }
+            },
+            {
+              "name": "m_r_soft_clay",
+              "symbol": "M_R",
+              "value": 3800,
+              "unit": "psi",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/aashto-1993-flexible-structural-number-m-r-soft-clay.yml",
+                "span": "value: 3800",
+                "tier_span": "of 5.3 [verified]"
               }
             },
             {
@@ -371,6 +395,351 @@
         "span": "ESAL = ADT0 · T · Tf · G · D · L · 365 · Y [verified]"
       },
       "parameter_sets": [
+        {
+          "id": "sudas-2019-iowa-urban-truck-classes-flexible",
+          "label": "SUDAS 2019 Iowa urban truck classes, flexible (wayback-20250626082346-https-www-intrans-iastate-edu-wp)",
+          "parameters": [
+            {
+              "name": "share_class_4_type_a",
+              "symbol": "p_4",
+              "value": 10,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-4-type-a-2019.yml",
+                "span": "value: 10",
+                "tier_span": "10 percent of Type A trucks are class 4 busses. [verified]"
+              }
+            },
+            {
+              "name": "share_class_4_type_b",
+              "symbol": "p_4",
+              "value": 5,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-4-type-b-2019.yml",
+                "span": "value: 5",
+                "tier_span": "5 percent of Type B trucks are class 4 busses. [verified]"
+              }
+            },
+            {
+              "name": "share_class_4_type_c",
+              "symbol": "p_4",
+              "value": 5,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-4-type-c-2019.yml",
+                "span": "value: 5",
+                "tier_span": "5 percent of Type C trucks are class 4 busses. [verified]"
+              }
+            },
+            {
+              "name": "share_class_5_type_a",
+              "symbol": "p_5",
+              "value": 75,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-5-type-a-2019.yml",
+                "span": "value: 75",
+                "tier_span": "75 percent of Type A trucks are class 5 single units. [verified]"
+              }
+            },
+            {
+              "name": "share_class_5_type_b",
+              "symbol": "p_5",
+              "value": 55,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-5-type-b-2019.yml",
+                "span": "value: 55",
+                "tier_span": "55 percent of Type B trucks are class 5 single units. [verified]"
+              }
+            },
+            {
+              "name": "share_class_5_type_c",
+              "symbol": "p_5",
+              "value": 30,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-5-type-c-2019.yml",
+                "span": "value: 30",
+                "tier_span": "30 percent of Type C trucks are class 5 single units. [verified]"
+              }
+            },
+            {
+              "name": "share_class_6_type_a",
+              "symbol": "p_6",
+              "value": 5,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-6-type-a-2019.yml",
+                "span": "value: 5",
+                "tier_span": "5 percent of Type A trucks are class 6 three-axle single units. [verified]"
+              }
+            },
+            {
+              "name": "share_class_6_type_b",
+              "symbol": "p_6",
+              "value": 10,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-6-type-b-2019.yml",
+                "span": "value: 10",
+                "tier_span": "10 percent of Type B trucks are class 6 three-axle single units. [verified]"
+              }
+            },
+            {
+              "name": "share_class_6_type_c",
+              "symbol": "p_6",
+              "value": 10,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-6-type-c-2019.yml",
+                "span": "value: 10",
+                "tier_span": "10 percent of Type C trucks are class 6 three-axle single units. [verified]"
+              }
+            },
+            {
+              "name": "share_class_8_type_a",
+              "symbol": "p_8",
+              "value": 5,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-8-type-a-2019.yml",
+                "span": "value: 5",
+                "tier_span": "5 percent of Type A trucks are class 8 trailer trucks. [verified]"
+              }
+            },
+            {
+              "name": "share_class_8_type_b",
+              "symbol": "p_8",
+              "value": 5,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-8-type-b-2019.yml",
+                "span": "value: 5",
+                "tier_span": "5 percent of Type B trucks are class 8 trailer trucks. [verified]"
+              }
+            },
+            {
+              "name": "share_class_8_type_c",
+              "symbol": "p_8",
+              "value": 10,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-8-type-c-2019.yml",
+                "span": "value: 10",
+                "tier_span": "10 percent of Type C trucks are class 8 trailer trucks. [verified]"
+              }
+            },
+            {
+              "name": "share_class_9_type_a",
+              "symbol": "p_9",
+              "value": 5,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-9-type-a-2019.yml",
+                "span": "value: 5",
+                "tier_span": "5 percent of Type A trucks are class 9 five-axle trailer trucks. [verified]"
+              }
+            },
+            {
+              "name": "share_class_9_type_b",
+              "symbol": "p_9",
+              "value": 25,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-9-type-b-2019.yml",
+                "span": "value: 25",
+                "tier_span": "25 percent of Type B trucks are class 9 five-axle trailer trucks. [verified]"
+              }
+            },
+            {
+              "name": "share_class_9_type_c",
+              "symbol": "p_9",
+              "value": 45,
+              "unit": "%",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-share-class-9-type-c-2019.yml",
+                "span": "value: 45",
+                "tier_span": "45 percent of Type C trucks are class 9 five-axle trailer trucks. [verified]"
+              }
+            },
+            {
+              "name": "tf_class_4",
+              "symbol": "T_f",
+              "value": 0.697,
+              "unit": "1",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/design-esal-accumulation-tf-class-4-2019.yml",
+                "span": "value: 0.697",
+                "tier_span": "It is one class's factor, so T · Tf is the sum over classes of each class's share of trucks times its factor, the shares this set's share_class_4_type_* [inference]",
+                "note": "The source gives 18-kip ESALs per vehicle; the schema has no ESAL unit. Carried as dimensionless, a count of standard-axle passes per vehicle pass, which is the node's reading [inference]; the value itself is as its source prints it."
+              }
+            },
+            {
+              "name": "tf_class_4_type_c",
+              "symbol": "T_f",
+              "value": 0.715,
+              "unit": "1",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/design-esal-accumulation-tf-class-4-type-c-2019.yml",
+                "span": "value: 0.715",
+                "tier_span": "It is one class's factor in the Type C mix only; the other types read tf_class_4 [inference]",
+                "note": "The source gives 18-kip ESALs per vehicle; the schema has no ESAL unit. Carried as dimensionless, a count of standard-axle passes per vehicle pass, which is the node's reading [inference]; the value itself is as its source prints it."
+              }
+            },
+            {
+              "name": "tf_class_5",
+              "symbol": "T_f",
+              "value": 0.344,
+              "unit": "1",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/design-esal-accumulation-tf-class-5-2019.yml",
+                "span": "value: 0.344",
+                "tier_span": "It is one class's factor, so T · Tf is the sum over classes of each class's share of trucks times its factor, the shares this set's share_class_5_type_* [inference]",
+                "note": "The source gives 18-kip ESALs per vehicle; the schema has no ESAL unit. Carried as dimensionless, a count of standard-axle passes per vehicle pass, which is the node's reading [inference]; the value itself is as its source prints it."
+              }
+            },
+            {
+              "name": "tf_class_5_type_c",
+              "symbol": "T_f",
+              "value": 0.368,
+              "unit": "1",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/design-esal-accumulation-tf-class-5-type-c-2019.yml",
+                "span": "value: 0.368",
+                "tier_span": "It is one class's factor in the Type C mix only; the other types read tf_class_5 [inference]",
+                "note": "The source gives 18-kip ESALs per vehicle; the schema has no ESAL unit. Carried as dimensionless, a count of standard-axle passes per vehicle pass, which is the node's reading [inference]; the value itself is as its source prints it."
+              }
+            },
+            {
+              "name": "tf_class_6",
+              "symbol": "T_f",
+              "value": 0.687,
+              "unit": "1",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/design-esal-accumulation-tf-class-6-2019.yml",
+                "span": "value: 0.687",
+                "tier_span": "It is one class's factor, so T · Tf is the sum over classes of each class's share of trucks times its factor, the shares this set's share_class_6_type_* [inference]",
+                "note": "The source gives 18-kip ESALs per vehicle; the schema has no ESAL unit. Carried as dimensionless, a count of standard-axle passes per vehicle pass, which is the node's reading [inference]; the value itself is as its source prints it."
+              }
+            },
+            {
+              "name": "tf_class_8",
+              "symbol": "T_f",
+              "value": 1.315,
+              "unit": "1",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/design-esal-accumulation-tf-class-8-2019.yml",
+                "span": "value: 1.315",
+                "tier_span": "It is one class's factor, so T · Tf is the sum over classes of each class's share of trucks times its factor, the shares this set's share_class_8_type_* [inference]",
+                "note": "The source gives 18-kip ESALs per vehicle; the schema has no ESAL unit. Carried as dimensionless, a count of standard-axle passes per vehicle pass, which is the node's reading [inference]; the value itself is as its source prints it."
+              }
+            },
+            {
+              "name": "tf_class_9",
+              "symbol": "T_f",
+              "value": 1.273,
+              "unit": "1",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/design-esal-accumulation-tf-class-9-2019.yml",
+                "span": "value: 1.273",
+                "tier_span": "It is one class's factor, so T · Tf is the sum over classes of each class's share of trucks times its factor, the shares this set's share_class_9_type_* [inference]",
+                "note": "The source gives 18-kip ESALs per vehicle; the schema has no ESAL unit. Carried as dimensionless, a count of standard-axle passes per vehicle pass, which is the node's reading [inference]; the value itself is as its source prints it."
+              }
+            },
+            {
+              "name": "g_two_percent_fifty_years",
+              "symbol": "G",
+              "value": 1.692,
+              "unit": "1",
+              "tier": "inference",
+              "source": {
+                "node": "parameter/design-esal-accumulation-g-two-percent-fifty-years.yml",
+                "span": "value: 1.692",
+                "tier_span": "At another rate or period G changes, and [(1+r)^Y − 1]/(r·Y) gives it [inference]"
+              }
+            },
+            {
+              "name": "y_city_street_analysis_period",
+              "symbol": "Y",
+              "value": 50,
+              "unit": "yr",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-y-city-street-analysis-period.yml",
+                "span": "value: 50",
+                "tier_span": "Y of 50 years, SUDAS's recommended analysis period for city streets. [verified]"
+              }
+            },
+            {
+              "name": "y_high_volume_urban",
+              "symbol": "Y",
+              "distribution": {
+                "kind": "observed-range",
+                "min": 30,
+                "max": 50
+              },
+              "unit": "yr",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-y-high-volume-urban.yml",
+                "span": "lower: 30\n  upper: 50",
+                "tier_span": "Y from 30 to 50 years, AASHTO's analysis period for high-volume urban roads. [verified]"
+              }
+            },
+            {
+              "name": "y_initial_service_life_flexible",
+              "symbol": "Y",
+              "value": 15,
+              "unit": "yr",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-y-initial-service-life-flexible.yml",
+                "span": "value: 15",
+                "tier_span": "Y of 15 years, the typical initial service life of a flexible pavement. [verified]"
+              }
+            },
+            {
+              "name": "y_low_volume_paved",
+              "symbol": "Y",
+              "distribution": {
+                "kind": "observed-range",
+                "min": 15,
+                "max": 25
+              },
+              "unit": "yr",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/design-esal-accumulation-y-low-volume-paved.yml",
+                "span": "lower: 15\n  upper: 25",
+                "tier_span": "Y from 15 to 25 years, AASHTO's analysis period for low-volume paved roads. [verified]"
+              }
+            }
+          ]
+        },
         {
           "id": "ts-w-working-paper-3-pdf-1998-loaded-flexible",
           "label": "TS&W Working Paper 3 (PDF 1998), loaded, flexible (wayback-20260323184556-https-www-fhwa-dot-gov-reports)",
@@ -1475,6 +1844,78 @@
           "label": "wayback-20260116150128-https-rosap-ntl-bts-gov-view-dot",
           "parameters": [
             {
+              "name": "df_flexible_150000_esal",
+              "symbol": "D_f",
+              "value": 2.5,
+              "unit": "in",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/hers-pavement-improvement-df-flexible-150000-esal.yml",
+                "span": "value: 2.5",
+                "tier_span": "uses for a section forecast to carry 50,001 to 150,000 ESALs over its design life: 2.5 in. [verified]"
+              }
+            },
+            {
+              "name": "df_flexible_2000000_esal",
+              "symbol": "D_f",
+              "value": 4.0,
+              "unit": "in",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/hers-pavement-improvement-df-flexible-2000000-esal.yml",
+                "span": "value: 4.0",
+                "tier_span": "uses for a section forecast to carry 500,001 to 2,000,000 ESALs over its design life: 4.0 in. [verified]"
+              }
+            },
+            {
+              "name": "df_flexible_50000_esal",
+              "symbol": "D_f",
+              "value": 1.5,
+              "unit": "in",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/hers-pavement-improvement-df-flexible-50000-esal.yml",
+                "span": "value: 1.5",
+                "tier_span": "uses for a section forecast to carry up to 50,000 ESALs over its design life: 1.5 in. [verified]"
+              }
+            },
+            {
+              "name": "df_flexible_500000_esal",
+              "symbol": "D_f",
+              "value": 3.0,
+              "unit": "in",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/hers-pavement-improvement-df-flexible-500000-esal.yml",
+                "span": "value: 3.0",
+                "tier_span": "uses for a section forecast to carry 150,001 to 500,000 ESALs over its design life: 3.0 in. [verified]"
+              }
+            },
+            {
+              "name": "df_flexible_7000000_esal",
+              "symbol": "D_f",
+              "value": 5.0,
+              "unit": "in",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/hers-pavement-improvement-df-flexible-7000000-esal.yml",
+                "span": "value: 5.0",
+                "tier_span": "uses for a section forecast to carry 2,000,001 to 7,000,000 ESALs over its design life: 5.0 in. [verified]"
+              }
+            },
+            {
+              "name": "df_flexible_over_7000000_esal",
+              "symbol": "D_f",
+              "value": 5.5,
+              "unit": "in",
+              "tier": "verified",
+              "source": {
+                "node": "parameter/hers-pavement-improvement-df-flexible-over-7000000-esal.yml",
+                "span": "value: 5.5",
+                "tier_span": "uses for a section forecast to carry over 7,000,000 ESALs over its design life: 5.5 in. [verified]"
+              }
+            },
+            {
               "name": "dl_urban_collector",
               "symbol": "DL",
               "value": 2.4,
@@ -1932,6 +2373,7 @@
     {
       "node": "lifecycle-cost/maryland-hot-mix-asphalt-in-place-unit-cost-2002.yml",
       "label": "Hot Mix Asphalt Concrete (12.5 mm PG 64-22) in Place, Typical Maryland Unit Price per Lane-Mile-Inch (MDSHA 2002)",
+      "component": "capital",
       "value": 14250,
       "unit": "USD2002/lane-mi*in",
       "tier": "inference",
@@ -1952,6 +2394,7 @@
     {
       "node": "lifecycle-cost/maryland-graded-aggregate-base-in-place-unit-cost-2002.yml",
       "label": "Graded Aggregate Base in Place, Typical Maryland Unit Price per Lane-Mile-Inch (MDSHA 2002)",
+      "component": "capital",
       "value": 8200,
       "unit": "USD2002/lane-mi*in",
       "tier": "inference",
@@ -1972,6 +2415,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-interstate-freeway-resurfacing-cost-2002.yml",
       "label": "Pavement Resurfacing Cost per Lane-Mile, Urban Interstate, Other Freeways and Expressways, HERS-ST National Average (2002 Dollars)",
+      "component": "renewal",
       "by_key": [
         {
           "key": "small urban",
@@ -2019,6 +2463,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-other-principal-arterial-resurfacing-cost-2002.yml",
       "label": "Pavement Resurfacing Cost per Lane-Mile, Urban Other Principal Arterials, HERS-ST National Average (2002 Dollars)",
+      "component": "renewal",
       "by_key": [
         {
           "key": "small urban",
@@ -2066,6 +2511,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-minor-arterial-collector-resurfacing-cost-2002.yml",
       "label": "Pavement Resurfacing Cost per Lane-Mile, Urban Minor Arterials and Collectors, HERS-ST National Average (2002 Dollars)",
+      "component": "renewal",
       "by_key": [
         {
           "key": "small urban",
@@ -2113,6 +2559,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-interstate-freeway-reconstruction-cost-2002.yml",
       "label": "Pavement Reconstruction Cost per Lane-Mile, Urban Interstate, Other Freeways and Expressways, HERS-ST National Average (2002 Dollars)",
+      "component": "renewal",
       "by_key": [
         {
           "key": "small urban",
@@ -2160,6 +2607,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-other-principal-arterial-reconstruction-cost-2002.yml",
       "label": "Pavement Reconstruction Cost per Lane-Mile, Urban Other Principal Arterials, HERS-ST National Average (2002 Dollars)",
+      "component": "renewal",
       "by_key": [
         {
           "key": "small urban",
@@ -2207,6 +2655,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-minor-arterial-collector-reconstruction-cost-2002.yml",
       "label": "Pavement Reconstruction Cost per Lane-Mile, Urban Minor Arterials and Collectors, HERS-ST National Average (2002 Dollars)",
+      "component": "renewal",
       "by_key": [
         {
           "key": "small urban",
@@ -2254,6 +2703,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-interstate-freeway-add-lane-cost-2002.yml",
       "label": "Added Lane Cost per Lane-Mile at Normal Cost, Urban Interstate, Other Freeways and Expressways, HERS-ST National Average (2002 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2302,6 +2752,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-other-principal-arterial-add-lane-cost-2002.yml",
       "label": "Added Lane Cost per Lane-Mile at Normal Cost, Urban Other Principal Arterials, HERS-ST National Average (2002 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2350,6 +2801,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-minor-arterial-collector-add-lane-cost-2002.yml",
       "label": "Added Lane Cost per Lane-Mile at Normal Cost, Urban Minor Arterials and Collectors, HERS-ST National Average (2002 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2398,6 +2850,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-interstate-freeway-realignment-cost-2002.yml",
       "label": "Re-Alignment Cost per Lane-Mile at Normal Cost, Urban Interstate, Other Freeways and Expressways, HERS-ST National Average (2002 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2446,6 +2899,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-other-principal-arterial-realignment-cost-2002.yml",
       "label": "Re-Alignment Cost per Lane-Mile at Normal Cost, Urban Other Principal Arterials, HERS-ST National Average (2002 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2494,6 +2948,7 @@
     {
       "node": "lifecycle-cost/us-hers-urban-minor-arterial-collector-realignment-cost-2002.yml",
       "label": "Re-Alignment Cost per Lane-Mile at Normal Cost, Urban Minor Arterials and Collectors, HERS-ST National Average (2002 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2542,6 +2997,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-other-principal-arterial-resurfacing-cost-2016.yml",
       "label": "Resurfacing Cost per Lane Mile, Urban Other Principal Arterial, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2598,6 +3054,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-minor-arterial-resurfacing-cost-2016.yml",
       "label": "Resurfacing Cost per Lane Mile, Urban Minor Arterial, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2654,6 +3111,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-major-collector-resurfacing-cost-2016.yml",
       "label": "Resurfacing Cost per Lane Mile, Urban Major Collector, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2710,6 +3168,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-minor-collector-resurfacing-cost-2016.yml",
       "label": "Resurfacing Cost per Lane Mile, Urban Minor Collector, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2766,6 +3225,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-local-resurfacing-cost-2016.yml",
       "label": "Resurfacing Cost per Lane Mile, Urban Local, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2822,6 +3282,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-other-principal-arterial-reconstruction-cost-2016.yml",
       "label": "Typical Reconstruction Cost per Lane Mile, Urban Other Principal Arterial, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2878,6 +3339,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-minor-arterial-reconstruction-cost-2016.yml",
       "label": "Typical Reconstruction Cost per Lane Mile, Urban Minor Arterial, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2934,6 +3396,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-major-collector-reconstruction-cost-2016.yml",
       "label": "Typical Reconstruction Cost per Lane Mile, Urban Major Collector, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -2990,6 +3453,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-minor-collector-reconstruction-cost-2016.yml",
       "label": "Typical Reconstruction Cost per Lane Mile, Urban Minor Collector, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3046,6 +3510,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-local-reconstruction-cost-2016.yml",
       "label": "Typical Reconstruction Cost per Lane Mile, Urban Local, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3102,6 +3567,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-other-principal-arterial-add-lane-cost-2016.yml",
       "label": "Added-Lane Cost per Lane Mile at Normal Cost, Urban Other Principal Arterial, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3159,6 +3625,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-minor-arterial-add-lane-cost-2016.yml",
       "label": "Added-Lane Cost per Lane Mile at Normal Cost, Urban Minor Arterial, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3216,6 +3683,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-major-collector-add-lane-cost-2016.yml",
       "label": "Added-Lane Cost per Lane Mile at Normal Cost, Urban Major Collector, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3273,6 +3741,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-minor-collector-add-lane-cost-2016.yml",
       "label": "Added-Lane Cost per Lane Mile at Normal Cost, Urban Minor Collector, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3330,6 +3799,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-local-add-lane-cost-2016.yml",
       "label": "Added-Lane Cost per Lane Mile at Normal Cost, Urban Local, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3387,6 +3857,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-other-principal-arterial-new-alignment-cost-2016.yml",
       "label": "New-Alignment Cost per Lane Mile at Normal Cost, Urban Other Principal Arterial, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3444,6 +3915,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-minor-arterial-new-alignment-cost-2016.yml",
       "label": "New-Alignment Cost per Lane Mile at Normal Cost, Urban Minor Arterial, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3501,6 +3973,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-major-collector-new-alignment-cost-2016.yml",
       "label": "New-Alignment Cost per Lane Mile at Normal Cost, Urban Major Collector, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3558,6 +4031,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-minor-collector-new-alignment-cost-2016.yml",
       "label": "New-Alignment Cost per Lane Mile at Normal Cost, Urban Minor Collector, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3615,6 +4089,7 @@
     {
       "node": "lifecycle-cost/us-cp24-hers-urban-local-new-alignment-cost-2016.yml",
       "label": "New-Alignment Cost per Lane Mile at Normal Cost, Urban Local, HERS National Average in the 24th C&P Report (2016 Dollars)",
+      "component": "capital",
       "by_key": [
         {
           "key": "small urban",
@@ -3672,6 +4147,7 @@
     {
       "node": "lifecycle-cost/florida-u18-urban-arterial-additional-lane-mill-resurface-estimate-2021.yml",
       "label": "Mill and Resurface One Additional Lane-Mile of Urban Arterial, FDOT Cost-Per-Mile Model U18 (October 2021)",
+      "component": "renewal",
       "value": 277126.24,
       "unit": "USD2021/lane-mi",
       "price_year_note": "October 2021, the model's \"October 2021 Update\"",
@@ -3692,6 +4168,7 @@
     {
       "node": "lifecycle-cost/florida-u01-urban-arterial-two-lane-undivided-new-construction-estimate-2021.yml",
       "label": "New Construction of One Mile of 2-lane undivided urban arterial with 4-ft bike lanes, FDOT Cost-Per-Mile Model U01 (October 2021)",
+      "component": "capital",
       "value": 4285161.73,
       "unit": "USD2021/mi",
       "price_year_note": "October 2021, the model's \"October 2021 Update\"",
@@ -3713,6 +4190,7 @@
     {
       "node": "lifecycle-cost/florida-u02-urban-arterial-three-lane-center-turn-new-construction-estimate-2021.yml",
       "label": "New Construction of One Mile of 3-lane undivided urban arterial, center lane and 4-ft bike lanes, FDOT Cost-Per-Mile Model U02 (October 2021)",
+      "component": "capital",
       "value": 4838900.28,
       "unit": "USD2021/mi",
       "price_year_note": "October 2021, the model's \"October 2021 Update\"",
@@ -3734,6 +4212,7 @@
     {
       "node": "lifecycle-cost/florida-u03-urban-arterial-four-lane-undivided-new-construction-estimate-2021.yml",
       "label": "New Construction of One Mile of 4-lane undivided urban arterial, 11-ft lanes and 4-ft bike lanes, FDOT Cost-Per-Mile Model U03 (October 2021)",
+      "component": "capital",
       "value": 5263198.95,
       "unit": "USD2021/mi",
       "price_year_note": "October 2021, the model's \"October 2021 Update\"",
@@ -3755,6 +4234,7 @@
     {
       "node": "lifecycle-cost/florida-u07-urban-arterial-five-lane-center-turn-new-construction-estimate-2021.yml",
       "label": "New Construction of One Mile of 5-lane undivided urban arterial, 11-ft lanes, 12-ft center turn lane and 4-ft bike lanes, FDOT Cost-Per-Mile Model U07 (October 2021)",
+      "component": "capital",
       "value": 6106970.11,
       "unit": "USD2021/mi",
       "price_year_note": "October 2021, the model's \"October 2021 Update\"",
@@ -3776,6 +4256,7 @@
     {
       "node": "lifecycle-cost/florida-u08-urban-arterial-six-lane-divided-new-construction-estimate-2021.yml",
       "label": "New Construction of One Mile of 6-lane divided urban arterial, 11-ft lanes, 22-ft median and 4-ft bike lanes, FDOT Cost-Per-Mile Model U08 (October 2021)",
+      "component": "capital",
       "value": 9009892.98,
       "unit": "USD2021/mi",
       "price_year_note": "October 2021, the model's \"October 2021 Update\"",
@@ -3797,6 +4278,7 @@
     {
       "node": "lifecycle-cost/lubbock-4-inch-water-main-aggregate-cost-2022.yml",
       "label": "4-Inch Water Main, Lubbock Aggregate Cost per Foot (December 2022)",
+      "component": "capital",
       "value": 45,
       "unit": "USD2022/ft",
       "price_year_note": "December 2022, the schedule's date of December 1, 2022",
@@ -3817,6 +4299,7 @@
     {
       "node": "lifecycle-cost/lubbock-6-inch-water-main-aggregate-cost-2022.yml",
       "label": "6-Inch Water Main, Lubbock Aggregate Cost per Foot (December 2022)",
+      "component": "capital",
       "value": 65,
       "unit": "USD2022/ft",
       "price_year_note": "December 2022, the schedule's date of December 1, 2022",
@@ -3837,6 +4320,7 @@
     {
       "node": "lifecycle-cost/lubbock-8-inch-water-main-aggregate-cost-2022.yml",
       "label": "8-Inch Water Main, Lubbock Aggregate Cost per Foot (December 2022)",
+      "component": "capital",
       "value": 89,
       "unit": "USD2022/ft",
       "price_year_note": "December 2022, the schedule's date of December 1, 2022",
@@ -3857,6 +4341,7 @@
     {
       "node": "lifecycle-cost/lubbock-10-inch-water-main-aggregate-cost-2022.yml",
       "label": "10-Inch Water Main, Lubbock Aggregate Cost per Foot (December 2022)",
+      "component": "capital",
       "value": 106,
       "unit": "USD2022/ft",
       "price_year_note": "December 2022, the schedule's date of December 1, 2022",
@@ -3877,6 +4362,7 @@
     {
       "node": "lifecycle-cost/lubbock-12-inch-water-main-aggregate-cost-2022.yml",
       "label": "12-Inch Water Main, Lubbock Aggregate Cost per Foot (December 2022)",
+      "component": "capital",
       "value": 128,
       "unit": "USD2022/ft",
       "price_year_note": "December 2022, the schedule's date of December 1, 2022",
@@ -3897,6 +4383,7 @@
     {
       "node": "lifecycle-cost/fort-worth-cast-iron-water-main-replacement-estimate-2023.yml",
       "label": "Cast Iron Water Main Replacement, Fort Worth Estimate per Foot (2023 dollars)",
+      "component": "renewal",
       "by_key": [
         {
           "key": "under 6 in",
@@ -3972,6 +4459,7 @@
     {
       "node": "lifecycle-cost/philadelphia-water-main-replacement-cost-per-mile-2018.yml",
       "label": "Philadelphia Water Main Replacement Cost per Mile, as Reported (July 2018)",
+      "component": "renewal",
       "by_key": [
         {
           "key": "distribution",
@@ -4011,6 +4499,7 @@
     {
       "node": "lifecycle-cost/philadelphia-8-inch-water-main-relay-1982.yml",
       "label": "8-Inch Water Main Relay, Philadelphia Mean Cost per Foot (1982 dollars)",
+      "component": "renewal",
       "value": 96.6,
       "unit": "USD1982/ft",
       "tier": "verified",
@@ -4030,6 +4519,7 @@
     {
       "node": "lifecycle-cost/philadelphia-12-inch-water-main-relay-1982.yml",
       "label": "12-Inch Water Main Relay, Philadelphia Mean Cost per Foot (1982 dollars)",
+      "component": "renewal",
       "value": 115.5,
       "unit": "USD1982/ft",
       "tier": "verified",
@@ -4146,6 +4636,18 @@
         }
       ],
       "unit": "USD2025/account*month",
+      "design_points": [
+        {
+          "key": "fixed_revenue_target",
+          "value": 30,
+          "unit": "%",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-rate/fort-worth-water-service-charge-fixed-2025.yml",
+            "span": "The utility targets water revenue\n  \"30 percent fixed to 70 percent variable\" (p. 3) [verified]"
+          }
+        }
+      ],
       "tier": "verified",
       "source": {
         "node": "revenue-rate/fort-worth-water-service-charge-fixed-2025.yml",
@@ -4206,6 +4708,29 @@
         }
       ],
       "unit": "USD2025/CCF",
+      "design_points": [
+        {
+          "key": "billed_water_usage",
+          "value": 10.09,
+          "unit": "CCF",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-rate/fort-worth-water-volume-rate-residential-2025.yml",
+            "span": "customer was billed 10.09 CCF (7,545 gallons) monthly on average for water usage",
+            "tier_span": "monthly on average for sewer volumes\" (p. 9) [verified]"
+          }
+        },
+        {
+          "key": "billed_sewer_volume",
+          "value": 6,
+          "unit": "CCF",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-rate/fort-worth-water-volume-rate-residential-2025.yml",
+            "span": "6.00\n  CCF (4,485 gallons) monthly on average for sewer volumes\" (p. 9) [verified]"
+          }
+        }
+      ],
       "tier": "inference",
       "source": {
         "node": "revenue-rate/fort-worth-water-volume-rate-residential-2025.yml",
@@ -4226,12 +4751,126 @@
       "value": 0.6725,
       "unit": "USD/100 USD",
       "year_note": "Fiscal year 2025, the year ended September 30, 2025, as levied",
+      "design_points": [
+        {
+          "key": "general_operating",
+          "value": 0.525,
+          "unit": "USD/100 USD",
+          "year": "FY2025",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml",
+            "span": "into $0.5250 for general operating and $0.1475 for",
+            "tier_span": "debt service (p. 199) [verified]"
+          }
+        },
+        {
+          "key": "debt_service",
+          "value": 0.1475,
+          "unit": "USD/100 USD",
+          "year": "FY2025",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml",
+            "span": "into $0.5250 for general operating and $0.1475 for",
+            "tier_span": "debt service (p. 199) [verified]"
+          }
+        },
+        {
+          "key": "paygo",
+          "value": 0.0725,
+          "unit": "USD/100 USD",
+          "year": "FY2025",
+          "tier": "inference",
+          "source": {
+            "node": "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml",
+            "span": "($0.0725 per $100 of assessed value)",
+            "tier_span": "is [inference] from \"remained\""
+          }
+        },
+        {
+          "key": "constitution_cap",
+          "value": 2.5,
+          "unit": "USD/100 USD",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-instrument/fort-worth-property-tax.yml",
+            "span": "Constitution caps the rate at $2.50 per $100 of assessed value",
+            "tier_span": "$1.90, debt service included (p. 50) [verified]"
+          }
+        },
+        {
+          "key": "charter_cap",
+          "value": 1.9,
+          "unit": "USD/100 USD",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-instrument/fort-worth-property-tax.yml",
+            "span": "$1.90, debt service included (p. 50) [verified]"
+          }
+        },
+        {
+          "key": "lane_miles_maintained",
+          "value": 8622,
+          "unit": "lane-mi",
+          "year": "FY2025",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml",
+            "span": "over the 8,622 lane-miles the city maintained in FY2025 (Table 30, p. 239) [verified]"
+          }
+        },
+        {
+          "key": "go_coupon_low",
+          "value": 2,
+          "unit": "%/yr",
+          "year": "FY2025",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-instrument/fort-worth-property-tax.yml",
+            "span": "carry coupon ranges of 2.0–5.0% (p. 95)\n  [verified]"
+          }
+        },
+        {
+          "key": "go_coupon_high",
+          "value": 5,
+          "unit": "%/yr",
+          "year": "FY2025",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-instrument/fort-worth-property-tax.yml",
+            "span": "carry coupon ranges of 2.0–5.0% (p. 95)\n  [verified]"
+          }
+        },
+        {
+          "key": "go_series_2025_coupon",
+          "value": 5,
+          "unit": "%/yr",
+          "year": "FY2025",
+          "tier": "verified",
+          "source": {
+            "node": "revenue-instrument/fort-worth-property-tax.yml",
+            "span": "\"a fixed interest rate of 5.00 percent\" and matures each March 1 from 2026 to 2045 (p. 98)\n  [verified]"
+          }
+        },
+        {
+          "key": "go_term",
+          "value": 20,
+          "unit": "yr",
+          "year": "FY2025",
+          "tier": "inference",
+          "source": {
+            "node": "revenue-instrument/fort-worth-property-tax.yml",
+            "span": "So the city's general-obligation term\n  is 20 years [inference]"
+          }
+        }
+      ],
       "tier": "verified",
       "source": {
         "node": "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml",
         "span": "\"The property tax rate levied in fiscal year 2025 was $0.6725 per $100 of valuation\"",
         "tier_span": "fortworthtexas-gov-files.md) p. 50) [verified]",
-        "note": "$0.5250 general operating and $0.1475 debt service. The 7.25-cent PAYGo portion is not carried as a line."
+        "note": "$0.5250 general operating and $0.1475 debt service, and the 7.25-cent PAYGo portion, are carried as design points of this line, not as lines of their own. So are the coupons and term of the general-obligation debt the debt-service portion services, read from the instrument node."
       },
       "scope": {
         "node": "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml",
