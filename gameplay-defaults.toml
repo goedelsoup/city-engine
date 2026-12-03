@@ -853,7 +853,7 @@ not_a_corpus_claim = true
 value = "nhi-05-037-main-highway-2006/tf_class_9"
 corpus = "civic-infrastructure"
 gap_kind = "selection"
-gap = "civic-infrastructure exports truck factors, ESALs per vehicle pass, in eight sets under its design-ESAL model (model/design-esal-accumulation.yml), by FHWA vehicle class or vehicle type, and prefers none; the game has one heavy vehicle and cars. The eighth, at 9db9476, is Iowa SUDAS 2019's composite factors for three urban truck mixes (sudas-2019-iowa-urban-truck-mixes-flexible), which gives no car's factor."
+gap = "civic-infrastructure exports truck factors, ESALs per vehicle pass, in nine sets under its design-ESAL model (model/design-esal-accumulation.yml), by FHWA vehicle class or vehicle type, and prefers none; the game has one heavy vehicle and cars. The eighth, since 9db9476, is Iowa SUDAS 2019's composite factors for three urban truck mixes (sudas-2019-iowa-urban-truck-mixes-flexible), and the ninth, since 6024615, the same table's factors by FHWA class with each mix's class shares (sudas-2019-iowa-urban-truck-classes-flexible), class 9 1.273 at inference; neither gives a car's factor."
 rationale = "NHI-05-037 is the source of the AASHTO 1993 set the game's streets wear by, and its set is the one that gives both a light vehicle's factor (0.0008) and every FHWA truck class's; SUDAS's city-street mixes give no light vehicle's, so the car would need a factor from another set. Class 9, the five-axle tractor-semitrailer, is the commonest truck class, and its 1.09 sits near the 1.0 the game ran on before any corpus held a figure. The game's heavy vehicle is 12 m long, nearer a single-unit truck than a tractor-semitrailer, so taking class 9's factor for it is the engine's reading. The car's factor is the set's light-vehicle one. The factors are the pack's, at [inference] for their unit."
 used_by = "binding::game_esals_per_vehicle, named in conformance/report.md, through game::PavementDefaults::load; game::Game::link_esals counts each link's ESALs with it."
 
@@ -874,7 +874,7 @@ value = 1.0
 unit = "1"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
-gap = "civic-infrastructure's design-ESAL model takes a traffic growth factor G, and at 9db9476 exports one value for it, 1.692 at inference, derived for SUDAS's 50-year analysis period at 2% a year growth; it exports none for the 15-year service life the game designs for, nor for traffic that does not grow, and the game's traffic is the same every weekday."
+gap = "civic-infrastructure's design-ESAL model takes a traffic growth factor G, and since 9db9476 exports one value for it, still the only one at 6024615, 1.692 at inference, derived for SUDAS's 50-year analysis period at 2% a year growth; it exports none for the 15-year service life the game designs for, nor for traffic that does not grow, and the game's traffic is the same every weekday."
 rationale = "1, no growth: the pack's 1.692 is for a period and a growth rate the game does not use, and the starter city's demand does not change from day to day, so a street is designed for the traffic it has as the city is founded; pavement-design-load carries growth from development onto it."
 used_by = "binding::game_pavement, through game::PavementDefaults::load; game::Game::pavements designs each link's pavement with it."
 
@@ -891,13 +891,12 @@ used_by = "binding::game_pavement checks it; game::Game::design_esals gives the 
 [[entry]]
 id = "pavement-subgrade-resilient-modulus-psi"
 not_a_corpus_claim = true
-value = 7500
-unit = "psi"
+value = "m_r_silty_clay"
 corpus = "civic-infrastructure"
-gap_kind = "absent"
-gap = "No pack gives the subgrade's resilient modulus M_R under a city street. civic-infrastructure holds FHWA's two seasonally adjusted baseline soils, 7,500 psi silty clay and 3,800 psi soft clay, and its pack omits both for want of a psi unit, which the engine schema lacked until city-engine 00053a55; the value is in psi, the unit the equation takes, and the day the pack carries the moduli this entry must name one of them in place of a figure."
-rationale = "Every street sits on the subgrade of the equation's worked example in civic-infrastructure, 7,500 psi, borrowed from it."
-used_by = "binding::game_pavement, through game::PavementDefaults::load."
+gap_kind = "selection"
+gap = "civic-infrastructure's pack at 6024615 carries FHWA's two seasonally adjusted baseline soils in its AASHTO 1993 equation set, m_r_silty_clay at 7,500 psi and m_r_soft_clay at 3,800 psi, both verified, and picks neither for a city street's subgrade."
+rationale = "Every street sits on the silty clay of the equation's worked example, 7,500 psi, the figure the engine read around the pack until the pack carried it, so no street wears differently. The soft clay would wear them faster. Picking a soil is the engine's choice; the value is the pack's."
+used_by = "binding::game_pavement, which refuses a figure in place of a name while the set carries moduli, through game::PavementDefaults::load."
 
 [[entry]]
 id = "pavement-reliability-z-r"
@@ -960,90 +959,6 @@ gap_kind = "absent"
 gap = "civic-infrastructure's HERS pavement improvement rule (model/hers-pavement-improvement.yml) decides at the start of a funding period and exports no period's length."
 rationale = "The rule is checked every year, so a street is resurfaced in the year before it would fall below its deficiency level: the finest period a pavement's yearly wear calls for, and easy to follow in play. The rule's overlay thicknesses (HERS Table 4-9) are not in the pack, so an improvement restores serviceability only and leaves the structural number as it was; the equation then wears the street from its new serviceability as from new."
 used_by = "binding::game_improvement, through game::PavementDefaults::load; game::Game::improvements runs the rule a period at a time."
-
-[[entry]]
-id = "pavement-hers-thickness-to-50000-esal"
-not_a_corpus_claim = true
-value = 1.5
-unit = "in"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "parameter/hers-pavement-improvement-df-flexible-50000-esal.yml"
-span = "uses for a section forecast to carry up to 50,000 ESALs over its design life: 1.5 in. [verified]"
-tier = "verified"
-gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry up to 50,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacked until city-engine 7f56928c; the value is in inches, the unit the node states and the schema now holds, and the entry stands until civic-infrastructure's generator maps the unit, exports the six and the engine re-pins."
-rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
-used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
-
-[[entry]]
-id = "pavement-hers-thickness-to-150000-esal"
-not_a_corpus_claim = true
-value = 2.5
-unit = "in"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "parameter/hers-pavement-improvement-df-flexible-150000-esal.yml"
-span = "uses for a section forecast to carry 50,001 to 150,000 ESALs over its design life: 2.5 in. [verified]"
-tier = "verified"
-gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry 50,001 to 150,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacked until city-engine 7f56928c; the value is in inches, the unit the node states and the schema now holds, and the entry stands until civic-infrastructure's generator maps the unit, exports the six and the engine re-pins."
-rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
-used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
-
-[[entry]]
-id = "pavement-hers-thickness-to-500000-esal"
-not_a_corpus_claim = true
-value = 3.0
-unit = "in"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "parameter/hers-pavement-improvement-df-flexible-500000-esal.yml"
-span = "uses for a section forecast to carry 150,001 to 500,000 ESALs over its design life: 3.0 in. [verified]"
-tier = "verified"
-gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry 150,001 to 500,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacked until city-engine 7f56928c; the value is in inches, the unit the node states and the schema now holds, and the entry stands until civic-infrastructure's generator maps the unit, exports the six and the engine re-pins."
-rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
-used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
-
-[[entry]]
-id = "pavement-hers-thickness-to-2000000-esal"
-not_a_corpus_claim = true
-value = 4.0
-unit = "in"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "parameter/hers-pavement-improvement-df-flexible-2000000-esal.yml"
-span = "uses for a section forecast to carry 500,001 to 2,000,000 ESALs over its design life: 4.0 in. [verified]"
-tier = "verified"
-gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry 500,001 to 2,000,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacked until city-engine 7f56928c; the value is in inches, the unit the node states and the schema now holds, and the entry stands until civic-infrastructure's generator maps the unit, exports the six and the engine re-pins."
-rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
-used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
-
-[[entry]]
-id = "pavement-hers-thickness-to-7000000-esal"
-not_a_corpus_claim = true
-value = 5.0
-unit = "in"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "parameter/hers-pavement-improvement-df-flexible-7000000-esal.yml"
-span = "uses for a section forecast to carry 2,000,001 to 7,000,000 ESALs over its design life: 5.0 in. [verified]"
-tier = "verified"
-gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry 2,000,001 to 7,000,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacked until city-engine 7f56928c; the value is in inches, the unit the node states and the schema now holds, and the entry stands until civic-infrastructure's generator maps the unit, exports the six and the engine re-pins."
-rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
-used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
-
-[[entry]]
-id = "pavement-hers-thickness-over-7000000-esal"
-not_a_corpus_claim = true
-value = 5.5
-unit = "in"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "parameter/hers-pavement-improvement-df-flexible-over-7000000-esal.yml"
-span = "uses for a section forecast to carry over 7,000,000 ESALs over its design life: 5.5 in. [verified]"
-tier = "verified"
-gap = "civic-infrastructure holds HERS-ST's Table 4-9 flexible thickness after improvement for a section forecast to carry over 7,000,000 ESALs over its design life, at verified, and whether Eq. 4.1 takes it as the overlay alone or the pavement after improvement as open; the pack omits the six thicknesses for want of an inch unit, which the engine schema lacked until city-engine 7f56928c; the value is in inches, the unit the node states and the schema now holds, and the entry stands until civic-infrastructure's generator maps the unit, exports the six and the engine re-pins."
-rationale = "Table 4-9's thickness for the band, by which HERS's Eq. 4.1, SN := max(SN, NEWSNC1 + NEWSNC2 × D_f), raises a street's structural number at every resurfacing or reconstruction, the coefficients the pack's. The game's improvements restore serviceability and leave the structural number as it was, so this is read by the street redesign probe and nothing in play: it shows what the thickening rule the pack holds would do to the city's streets. Eq. 4.1 takes the one figure under either reading of what it measures. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the thicknesses, when the binding refuses it."
-used_by = "binding::game_hers_thickness, through game::ThicknessDefaults::load; game::Game::hers_floors and improvements_raising, and the street redesign probe, read it."
 
 [[entry]]
 id = "street-cost-urban-area-size"
@@ -1148,7 +1063,7 @@ value = 0.04
 unit = "1/yr"
 corpus = "civic-infrastructure"
 gap_kind = "absent"
-gap = "civic-infrastructure's pack holds no rate at which a city borrows, nor does any other corpus the engine binds. Its property tax line notes a debt service share of the Fort Worth rate, $0.1475 of $0.6725, read around the pack as property-tax-rate-split, and no interest rate, no bond term and no debt stock behind it; urban-land-markets' pro forma finance rate is a developer's, not a city's."
+gap = "civic-infrastructure's pack at 6024615 holds no real rate at which a city borrows, nor does any other corpus the engine binds. Its ad-valorem line carries, from the Fort Worth property tax instrument, the coupons of the city's general obligation bonds as design points, 2% to 5% across its series (go_coupon_low, go_coupon_high) and 5% on the 2025 series (go_series_2025_coupon), all verified, and a 20-year term (go_term) at inference; those are nominal rates on a nominal debt, and the ledger's debt is held in 2025 dollars. It carries no debt stock, which waits on a money-stock unit; urban-land-markets' pro forma finance rate is a developer's, not a city's."
 rationale = "The city borrows whatever its ledger's accounts, carried into 2025 dollars by CPI-U (ledger-price-index), fall short of nothing, and pays 4% a budget year on it, compounded yearly and booked to the 2025 account as time passes, so the takings pay the interest and then the debt down. The debt is held in 2025 dollars, a constant price level, so the rate stands for a real one, and 4% is a round figure chosen to make a build's payback visibly longer, not a reading of any bond market. The value is a gameplay one."
 used_by = "game::BorrowingDefaults::load; game::Ledger::accrue charges the interest through sim_core::debt::interest."
 
@@ -1164,48 +1079,6 @@ rationale = "A build is refused if it would leave the city owing more than six b
 used_by = "game::BorrowingDefaults::load; game::Ledger::build_refusal, which game::Game::build reads."
 
 [[entry]]
-id = "property-tax-rate-split"
-not_a_corpus_claim = true
-value = [0.5250, 0.1475]
-unit = "%"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml"
-span = "Table 6 splits it for the fiscal year ended September 30, 2025 into $0.5250 for general operating and $0.1475 for debt service (p. 199) [verified]."
-tier = "verified"
-gap = "civic-infrastructure's pack at 9db9476 exports Fort Worth's fiscal 2025 property tax rate as one ad-valorem line, $0.6725 per $100 of assessed value, and notes on its source that it is $0.5250 general operating and $0.1475 debt service; the rate node holds the split at verified from the ACFR's Table 6, and the pack's revenue section carries no component of a rate, so the split leaves only as a note. No corpus the engine binds holds a rate at which a city borrows, a bond's term or what a city owes."
-rationale = "The two parts of the levied rate, general operating and then debt service, in dollars per $100 of assessed value, which is a percent of it: comparators, read by nothing in play. The game levies the pack's whole 0.6725 and repays what it owes with its whole surplus, so the share of its levy that goes to debt service is the ledger's outcome, not a rate it sets; the budget readout and the debt service probe give that share, and the rate per $100 it amounts to, beside Fort Worth's 0.1475. The figures are the node's; reading them around the pack is the engine's doing, and the entry stands until the pack carries the split as lines, or as design points of its rate line, when the binding refuses it."
-used_by = "binding::game_debt_service_rates, which refuses it the day the pack carries more than one ad-valorem rate or a design point read from its node, through game::DebtServiceDefaults::load; game::DebtServiceDefaults::read gives the ledger's debt service beside it; the viewer's budget readout and the debt service probe print it."
-
-[[entry]]
-id = "property-tax-rate-cap"
-not_a_corpus_claim = true
-value = 1.90
-unit = "%"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "revenue-instrument/fort-worth-property-tax.yml"
-span = "The Texas Constitution caps the rate at $2.50 per $100 of assessed value, and the City Charter at $1.90, debt service included (p. 50) [verified]."
-tier = "verified"
-gap = "civic-infrastructure's pack exports Fort Worth's levied rate and no cap on it; the instrument node holds, at verified, that the Texas Constitution caps the rate at $2.50 per $100 of assessed value and the City Charter at $1.90, debt service included, and the pack's revenue section has no field for a cap."
-rationale = "The City Charter's cap on the whole rate, debt service included, in dollars per $100 of assessed value, a percent of it, the tighter of the two the node holds: a comparator, read by nothing in play. The game's levy rate is the pack's and no player moves it, so a cap refuses nothing; the budget readout and the debt service probe give the rate the city's spending and debt service together would take of its taxable base beside it, so a player can see how far the city is from a rate a charter would refuse. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a cap, as a design point read from the instrument's node, when the binding refuses it."
-used_by = "binding::game_debt_service_rates, refused with property-tax-rate-split, through game::DebtServiceDefaults::load; the viewer's budget readout and the debt service probe print it."
-
-[[entry]]
-id = "street-paygo-rate"
-not_a_corpus_claim = true
-value = 0.0725
-unit = "%"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml"
-span = "Of the rate, \"the portion of the tax rate dedicated to PAYGo remained at 7.25 cents ($0.0725 per $100 of assessed value) to continue providing funding for street maintenance and other capital needs\" in FY2026 (p. 18) [verified]. That it was also 7.25 cents in FY2025 is [inference] from \"remained\"."
-tier = "inference"
-gap = "civic-infrastructure's pack exports Fort Worth's fiscal 2025 rate of $0.6725 per $100 as one ad-valorem line and notes that the 7.25-cent PAYGo portion is not carried as a line; the rate node holds the portion at verified for FY2026 and reads it back to FY2025 at inference, and the pack's revenue section has no field for a portion of a rate. What share of the portion goes to streets is open in the node and is not read."
-rationale = "Fort Worth's pay-as-you-go portion of its property tax rate, dedicated to street maintenance and other capital needs, in dollars per $100 of assessed value, a percent of it, at the lower of the node's two tiers: a comparator, read by nothing in play. The game's budget spends on its streets what HERS-ST's costs say their resurfacing and reconstruction take a year and levies the pack's whole rate; the budget readout and the street revenue probe give the street line as a share of the levy and as a rate per $100 of the taxable base beside the 0.0725, and what the portion would raise on the city's base beside what the streets spend, so a player can see whether a city that funded its streets as Fort Worth earmarks them would cover what the engine's streets cost. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the portion as a line, or as a design point of its rate line, when the binding refuses it."
-used_by = "binding::game_street_revenue, refused with street-paygo-per-lane-mile, through game::StreetRevenueDefaults::load; the viewer's budget readout and the street revenue probe print it."
-
-[[entry]]
 id = "street-paygo-per-lane-mile"
 not_a_corpus_claim = true
 value = 10
@@ -1215,9 +1088,9 @@ gap_kind = "unexported"
 omitted_node = "revenue-rate/fort-worth-property-tax-ad-valorem-2025.yml"
 span = "Spread over the 8,622 lane-miles the city maintained in FY2025 (Table 30, p. 239) [verified], that is at most about $10,000 a lane-mile a year, and only if all of it went to streets, which the ACFR does not say [inference]."
 tier = "inference"
-gap = "civic-infrastructure's rate node spreads what the PAYGo portion raises on FY2025's taxable value over the lane-miles Fort Worth maintained, at inference, as a ceiling on what the portion could put on a lane-mile a year; the pack exports the rate and neither the taxable value, the lane-miles nor the ceiling, and the engine's schema has no unit for dollars a lane-mile a year among its defaults, so it is held in thousands of dollars."
-rationale = "The most Fort Worth's PAYGo portion could spend on a lane-mile of street a year, about $10,000, held as 10 thousand dollars, reached only if all of the portion went to streets: a comparator, read by nothing in play. The budget readout and the street revenue probe give what the game's budget spends on its streets a lane-mile a year, HERS-ST's 2002 costs carried into 2025 dollars over the lanes the city has, beside it, so a player can see whether the engine's streets cost more or less a lane-mile than the ceiling a city's earmark could carry. The figure is the node's own arithmetic and its own inference, and reading it around the pack is the engine's doing; the entry stands until the pack carries the portion and the lane-miles as design points of its rate line, when the binding refuses it and the engine could do the arithmetic itself."
-used_by = "binding::game_street_revenue, refused with street-paygo-rate, through game::StreetRevenueDefaults::load; the viewer's budget readout and the street revenue probe print it."
+gap = "civic-infrastructure's rate node spreads what the PAYGo portion raises on FY2025's taxable value over the lane-miles Fort Worth maintained, at inference, as a ceiling on what the portion could put on a lane-mile a year; the pack at 6024615 exports the rate with the portion (paygo) and the lane-miles (lane_miles_maintained) as its design points, and neither the taxable value the portion is reckoned on nor the ceiling, and the engine's schema has no unit for dollars a lane-mile a year among its defaults, so it is held in thousands of dollars."
+rationale = "The most Fort Worth's PAYGo portion could spend on a lane-mile of street a year, about $10,000, held as 10 thousand dollars, reached only if all of the portion went to streets: a comparator, read by nothing in play. The budget readout and the street revenue probe give what the game's budget spends on its streets a lane-mile a year, HERS-ST's 2002 costs carried into 2025 dollars over the lanes the city has, beside it, so a player can see whether the engine's streets cost more or less a lane-mile than the ceiling a city's earmark could carry. The figure is the node's own arithmetic and its own inference, and reading it around the pack is the engine's doing; the pack now carries the portion and the lane-miles, but the arithmetic also needs FY2025's taxable value, which it does not, so the entry stands until the pack carries the taxable value or the ceiling itself as a point in money a lane-mile, when the binding refuses it."
+used_by = "binding::game_street_revenue, beside the pack's paygo point, through game::StreetRevenueDefaults::load; the viewer's budget readout and the street revenue probe print it."
 
 [[entry]]
 id = "ledger-price-index"
@@ -1302,20 +1175,6 @@ rationale = "Each dwelling's account is taken to be on the smallest meter, which
 used_by = "binding::game_water_charge, through game::WaterChargeDefaults::load."
 
 [[entry]]
-id = "water-use-per-account"
-not_a_corpus_claim = true
-value = 10.09
-unit = "CCF"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "revenue-rate/fort-worth-water-volume-rate-residential-2025.yml"
-span = "Billed residential average 10.09 CCF a month over the last three years (p. 9) [verified]."
-tier = "verified"
-gap = "civic-infrastructure's pack at 1a28830 exports Fort Worth's residential volume blocks and names the billed residential average of 10.09 CCF a month only in their scope, not as a value; the corpus holds use by dwelling type open."
-rationale = "Every account uses Fort Worth's billed residential average a month, 10.09 CCF or 28.57 m³, whatever its dwelling, and so falls in the second block. The figure is the node's; reading it around the pack, and giving it to every account, is the engine's doing, and the entry stands until the pack carries it as a design point of the volume rate's line, when the binding refuses it."
-used_by = "binding::game_water_charge, which refuses it the day the volume rate's line carries a design point read from its node, through game::WaterChargeDefaults::load; game::Game::water_charges bills it."
-
-[[entry]]
 id = "water-accounts-per-dwelling"
 not_a_corpus_claim = true
 value = 1.0
@@ -1325,34 +1184,6 @@ gap_kind = "absent"
 gap = "civic-infrastructure's Fort Worth water rates (revenue-rate/fort-worth-water-volume-rate-residential-2025.yml) are per account and its billed use a volume per account, not per dwelling; no node says how many accounts a dwelling has."
 rationale = "Every dwelling is its own account, so the starter city's apartments are billed as if each had a meter; a master-metered building would pay one service charge and bill its use on higher blocks. It is the simplest count, not a reading of how any city meters."
 used_by = "binding::game_water_charge, through game::WaterChargeDefaults::load; game::Game::water_charges counts accounts by it."
-
-[[entry]]
-id = "water-indoor-use-per-account"
-not_a_corpus_claim = true
-value = 6.00
-unit = "CCF"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "revenue-rate/fort-worth-water-volume-rate-residential-2025.yml"
-span = "\"Over the last three years, the typical residential customer was billed 10.09 CCF (7,545 gallons) monthly on average for water usage; and 6.00 CCF (4,485 gallons) monthly on average for sewer volumes\" (p. 9) [verified]."
-tier = "verified"
-gap = "civic-infrastructure's pack exports Fort Worth's residential volume blocks and nothing of what an account uses; the rate node holds the billed sewer volume, 6.00 CCF a month, which is each customer's December to February water use and which the report reads as indoor use, beside the 10.09 CCF water average the game bills every account; the pack's revenue section has no field for a use."
-rationale = "What a residential account uses indoors a month, the billed winter volume, in CCF, at the node's tier: a comparator, read by nothing in play. The game bills every account the year-round average in every month; the water bill probe gives the bill at the indoor volume beside it, the outdoor part of the year's use and of its charge, and a year of winter months at this volume and the rest raised to keep the average, so a player can see how much of what the city's dwellings pay is for water used outside and what spreading the use over the year does to the bill under rising blocks. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries a use, as a design point of the volume rate's line, when the binding refuses it."
-used_by = "binding::game_water_use_shape, refused with water-fixed-revenue-share, through game::WaterUseShapeDefaults::load; the water bill probe prints it."
-
-[[entry]]
-id = "water-fixed-revenue-share"
-not_a_corpus_claim = true
-value = 30
-unit = "%"
-corpus = "civic-infrastructure"
-gap_kind = "unexported"
-omitted_node = "revenue-rate/fort-worth-water-service-charge-fixed-2025.yml"
-span = "The utility targets water revenue \"30 percent fixed to 70 percent variable\" (p. 3) [verified]"
-tier = "verified"
-gap = "civic-infrastructure's pack exports Fort Worth's service charge by meter size and its residential volume blocks as two rate lines and nothing of how the utility means their yields to divide; the service charge node holds the target, 30 percent fixed to 70 percent variable, which the instrument node says is only the target and not the split achieved."
-rationale = "The share of water revenue Fort Worth's utility aims to take through its fixed charges, a percent, at the node's tier: a comparator, read by nothing in play. The water bill probe gives the service charge's share of the game's bill at the use it bills, and of a block's bill metered as one account, beside the target, so a player can see whether the city's charges divide as the utility whose rates they are means them to. The figure is the node's; reading it around the pack is the engine's doing, and the entry stands until the pack carries the target, as a design point of the service charge's line, when the binding refuses it."
-used_by = "binding::game_water_use_shape, refused with water-indoor-use-per-account, through game::WaterUseShapeDefaults::load; the water bill probe prints it."
 
 [[entry]]
 id = "water-main-break-coefficient-draw"

@@ -2110,11 +2110,11 @@ pub fn game_main_renewal(pack: &Pack, defaults: &ChoicesFile, initial: f64) -> R
 /// What the game's water utility bills a dwelling's account a month, with the rates' year and
 /// the two lines' nodes, fixed then volumetric: the pack's one fixed charge by meter size at the
 /// gameplay default `water-meter-size`, and its one volumetric rate's blocks, converted to m³.
-/// It also returns what an account uses a month, converted to m³ (`water-use-per-account`), and how many
-/// accounts a dwelling has (`water-accounts-per-dwelling`). In dollars of the rates' year,
-/// never another's. The rates are the pack's; the meter, the use and the accounts are the
-/// engine's, the use read around the pack from the volume rate's node and refused the day that
-/// line carries a design point from it.
+/// It also returns what an account uses a month, converted to m³, the volume rate's design point
+/// `billed_water_usage` (a gameplay default, `water-use-per-account`, until the pack carried it
+/// from 6024615, and refused while it stands beside it), and how many accounts a dwelling has
+/// (`water-accounts-per-dwelling`). In dollars of the rates' year, never another's. The rates and
+/// the use are the pack's; the meter and the accounts are the engine's.
 pub fn game_water_charge(pack: &Pack, defaults: &ChoicesFile) -> Result<(u16, Tariff, [String; 2], f64, f64), String> {
     let (fixed, volume) = (the_water_rate(pack, pack::Component::Fixed)?, the_water_rate(pack, pack::Component::Volumetric)?);
     let year = fixed.unit.year.unwrap_or_default();
@@ -2136,8 +2136,11 @@ pub fn game_water_charge(pack: &Pack, defaults: &ChoicesFile) -> Result<(u16, Ta
             _ => Err(format!("{id} must be positive in {}", unit.symbol())),
         }
     };
-    refuse_carried_points(pack, "water-use-per-account", &volume.node)?;
-    let used = positive("water-use-per-account", Unit::HundredCubicFeet)?;
+    let (used, _) =
+        carried_quantity(volume, "billed_water_usage", &volume.node, Unit::HundredCubicFeet, defaults, "water-use-per-account")?;
+    if used <= 0.0 {
+        return Err(format!("{}'s billed_water_usage must be above nothing", volume.node));
+    }
     let accounts = positive("water-accounts-per-dwelling", Unit::Dimensionless)?;
     Ok((year, Tariff { fixed: fixed.unit.to_si(charge), blocks }, [fixed.node.clone(), volume.node.clone()], used, accounts))
 }
@@ -2158,14 +2161,16 @@ pub const WATER_VOLUME_RATE_NODE: &str = "revenue-rate/fort-worth-water-volume-r
 /// whose fixed-to-variable revenue target the engine reads around the pack.
 pub const WATER_SERVICE_CHARGE_NODE: &str = "revenue-rate/fort-worth-water-service-charge-fixed-2025.yml";
 
-/// What shapes a water bill beyond the one use the game bills, read around civic-infrastructure's
-/// pack as comparators: what a residential account uses indoors a month, Fort Worth's billed
-/// winter volume (gameplay default `water-indoor-use-per-account`, read around the pack from
-/// [`WATER_VOLUME_RATE_NODE`]), m³; the share of water revenue the utility means to take through
-/// its fixed charges (`water-fixed-revenue-share`, from [`WATER_SERVICE_CHARGE_NODE`]), a ratio;
-/// every meter size's service charge a month as the pack prints them, dollars of the rates'
-/// year, in the pack's order; and the lower of the two defaults' tiers. Read by nothing in play.
-/// Each default is refused the day its line carries a design point read from its node.
+/// What shapes a water bill beyond the one use the game bills, as comparators from
+/// civic-infrastructure's pack: what a residential account uses indoors a month, Fort Worth's
+/// billed winter volume, m³ (the volume rate's design point `billed_sewer_volume`, read from
+/// [`WATER_VOLUME_RATE_NODE`]); the share of water revenue the utility means to take through its
+/// fixed charges, a ratio (the service charge's `fixed_revenue_target`, from
+/// [`WATER_SERVICE_CHARGE_NODE`]); every meter size's service charge a month as the pack prints
+/// them, dollars of the rates' year, in the pack's order; and the lower of the two points' tiers.
+/// Read by nothing in play. Until the pack carried the two points, from 6024615, they were
+/// gameplay defaults read around it (`water-indoor-use-per-account`, `water-fixed-revenue-share`),
+/// each refused while it stands beside its point.
 #[derive(Debug, Clone, PartialEq)]
 pub struct WaterUseShape {
     pub indoor: f64,
@@ -2184,20 +2189,22 @@ pub fn game_water_use_shape(civic: &Pack, defaults: &ChoicesFile) -> Result<Wate
             volume.node, fixed.node
         ));
     }
-    let (indoor, indoor_tier) =
-        read_around(civic, defaults, "water-indoor-use-per-account", WATER_VOLUME_RATE_NODE, Unit::HundredCubicFeet, "CCF a month")?;
-    let indoor = indoor
-        .as_f64()
-        .map(|v| Unit::HundredCubicFeet.to_si(v))
-        .filter(|v| *v > 0.0)
-        .ok_or_else(|| "water-indoor-use-per-account must be above nothing".to_owned())?;
-    let (share, share_tier) =
-        read_around(civic, defaults, "water-fixed-revenue-share", WATER_SERVICE_CHARGE_NODE, Unit::Percent, "%, of water revenue")?;
-    let fixed_share = share
-        .as_f64()
-        .map(|v| Unit::Percent.to_si(v))
-        .filter(|v| *v > 0.0 && *v < 1.0)
-        .ok_or_else(|| "water-fixed-revenue-share must be a share of the revenue, above nothing and below all of it".to_owned())?;
+    let (indoor, indoor_tier) = carried_quantity(
+        volume,
+        "billed_sewer_volume",
+        WATER_VOLUME_RATE_NODE,
+        Unit::HundredCubicFeet,
+        defaults,
+        "water-indoor-use-per-account",
+    )?;
+    if indoor <= 0.0 {
+        return Err(format!("{}'s billed_sewer_volume must be above nothing", volume.node));
+    }
+    let (fixed_share, share_tier) =
+        carried_quantity(fixed, "fixed_revenue_target", WATER_SERVICE_CHARGE_NODE, Unit::Percent, defaults, "water-fixed-revenue-share")?;
+    if fixed_share <= 0.0 || fixed_share >= 1.0 {
+        return Err(format!("{}'s fixed_revenue_target must be a share of the revenue, above nothing and below all of it", fixed.node));
+    }
     let keyed = fixed.by_key.as_deref().ok_or_else(|| format!("{} is not given by meter size", fixed.node))?;
     let meters = keyed.iter().map(|k| (k.key.clone(), fixed.unit.to_si(k.value))).collect();
     Ok(WaterUseShape { indoor, fixed_share, meters, tier: indoor_tier.max(share_tier) })
@@ -2225,13 +2232,14 @@ pub const PROPERTY_TAX_RATE_NODE: &str = "revenue-rate/fort-worth-property-tax-a
 /// the engine reads around the pack.
 pub const PROPERTY_TAX_INSTRUMENT_NODE: &str = "revenue-instrument/fort-worth-property-tax.yml";
 
-/// Fort Worth's property tax rate as the pack exports it and as the corpus splits and caps it,
-/// each as dollars per dollar of assessed value: the levied rate, its general operating and debt
-/// service parts (gameplay default `property-tax-rate-split`, read around the pack from
+/// Fort Worth's property tax rate as the pack exports it, split and capped, each as dollars per
+/// dollar of assessed value: the levied rate, its general operating and debt service parts (the
+/// rate line's design points `general_operating` and `debt_service`, read from
 /// [`PROPERTY_TAX_RATE_NODE`]) and the City Charter's cap on the whole, debt service included
-/// (`property-tax-rate-cap`, from [`PROPERTY_TAX_INSTRUMENT_NODE`]), with the rate's node, the
-/// nodes the split and the cap are read from and the lower of their tiers. Comparators, read by
-/// nothing in play.
+/// (`charter_cap`, read from [`PROPERTY_TAX_INSTRUMENT_NODE`]), with the rate's node, the nodes
+/// the split and the cap are read from and the lowest of their tiers. Comparators, read by nothing
+/// in play. Until the pack carried the points, from 6024615, the split and the cap were gameplay
+/// defaults read around it (`property-tax-rate-split`, `property-tax-rate-cap`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DebtServiceRates {
     pub levy: f64,
@@ -2250,35 +2258,32 @@ impl DebtServiceRates {
     }
 }
 
-/// Fort Worth's property tax rate split and cap, read around civic-infrastructure's pack: the
-/// pack's one ad-valorem rate, which must be [`PROPERTY_TAX_RATE_NODE`]'s, and the two gameplay
-/// defaults, each a gap of kind unexported on its node with its span and tier, in percent, a
-/// rate per $100 being a percent of the value; the split's parts must sum to the pack's rate
-/// and the cap be at or above it. Refused the day the pack carries more than one ad-valorem
-/// rate, the split then being the pack's to export as lines, or a design point read from either
-/// default's node, the figure then being the pack's to carry.
+/// Fort Worth's property tax rate split and cap, from civic-infrastructure's pack: the pack's one
+/// ad-valorem rate, which must be [`PROPERTY_TAX_RATE_NODE`]'s, and three of its design points,
+/// each in the rate's own unit; the split's parts must sum to the rate and the cap be at or
+/// above it. Refused the day the pack carries more than one ad-valorem rate, the split then
+/// being the pack's to export as lines, or while `property-tax-rate-split` or
+/// `property-tax-rate-cap` stands beside the points.
 pub fn game_debt_service_rates(civic: &Pack, defaults: &ChoicesFile) -> Result<DebtServiceRates, String> {
-    let (rate, levy) = the_ad_valorem_rate(civic, "property-tax-rate-split and property-tax-rate-cap", "the split")?;
-    let read = |id: &str, node: &str| read_around(civic, defaults, id, node, Unit::Percent, "%, dollars per $100 of value");
-    let (split, split_tier) = read("property-tax-rate-split", PROPERTY_TAX_RATE_NODE)?;
-    let [operating, debt_service] = match split.as_f64s().as_deref() {
-        Some(&[o, d]) if o > 0.0 && d >= 0.0 => [o, d].map(|v| Unit::Percent.to_si(v)),
-        _ => return Err(format!("{} must give the rate's general operating and debt service parts, in that order", split.id)),
-    };
+    let (rate, levy) = the_ad_valorem_rate(civic, "the split and the cap")?;
+    let split = "property-tax-rate-split";
+    let (operating, operating_tier) = carried_rate_part(rate, "general_operating", PROPERTY_TAX_RATE_NODE, defaults, split)?;
+    let (debt_service, debt_tier) = carried_rate_part(rate, "debt_service", PROPERTY_TAX_RATE_NODE, defaults, split)?;
+    if operating <= 0.0 || debt_service < 0.0 {
+        return Err(format!("{}'s general_operating must be above nothing and its debt_service not below it", rate.node));
+    }
     if (operating + debt_service - levy).abs() > 1e-9 {
         return Err(format!(
-            "{} sums to {:.4} per $100 and the pack's rate is {:.4}",
-            split.id,
+            "{}'s general_operating and debt_service sum to {:.4} per $100 and its rate is {:.4}",
+            rate.node,
             100.0 * (operating + debt_service),
             100.0 * levy
         ));
     }
-    let (cap, cap_tier) = read("property-tax-rate-cap", PROPERTY_TAX_INSTRUMENT_NODE)?;
-    let cap = cap
-        .as_f64()
-        .map(|v| Unit::Percent.to_si(v))
-        .filter(|v| *v >= levy)
-        .ok_or_else(|| format!("{} must be a rate at or above the pack's {:.4} per $100", cap.id, 100.0 * levy))?;
+    let (cap, cap_tier) = carried_rate_part(rate, "charter_cap", PROPERTY_TAX_INSTRUMENT_NODE, defaults, "property-tax-rate-cap")?;
+    if cap < levy {
+        return Err(format!("{}'s charter_cap must be a rate at or above its {:.4} per $100", rate.node, 100.0 * levy));
+    }
     Ok(DebtServiceRates {
         levy,
         operating,
@@ -2286,26 +2291,20 @@ pub fn game_debt_service_rates(civic: &Pack, defaults: &ChoicesFile) -> Result<D
         cap,
         rate_node: rate.node.clone(),
         nodes: [PROPERTY_TAX_RATE_NODE.to_owned(), PROPERTY_TAX_INSTRUMENT_NODE.to_owned()],
-        tier: split_tier.max(cap_tier),
+        tier: operating_tier.max(debt_tier).max(cap_tier),
     })
 }
 
 /// The pack's one ad-valorem rate, which must be [`PROPERTY_TAX_RATE_NODE`]'s, with its value as
-/// dollars per dollar of assessed value; refused the day the pack carries more than one, naming
-/// the gameplay defaults `delete` to drop and `what` the pack would then export in their place.
-fn the_ad_valorem_rate<'a>(civic: &'a Pack, delete: &str, what: &str) -> Result<(&'a pack::Revenue, f64), String> {
+/// dollars per dollar of assessed value; refused the day the pack carries more than one, `what`
+/// then being the pack's to export as lines.
+fn the_ad_valorem_rate<'a>(civic: &'a Pack, what: &str) -> Result<(&'a pack::Revenue, f64), String> {
     let rates: Vec<_> = civic.revenues.iter().filter(|r| r.component == pack::Component::AdValorem).collect();
     let [rate] = rates[..] else {
-        return Err(format!(
-            "the pack has {} ad-valorem rates; delete {delete} from gameplay-defaults.toml and read {what} from them",
-            rates.len()
-        ));
+        return Err(format!("the pack has {} ad-valorem rates; read {what} from them", rates.len()));
     };
     if rate.node != PROPERTY_TAX_RATE_NODE {
-        return Err(format!(
-            "the pack's ad-valorem rate is {}'s, not {PROPERTY_TAX_RATE_NODE}'s, which {delete} are read around",
-            rate.node
-        ));
+        return Err(format!("the pack's ad-valorem rate is {}'s, not {PROPERTY_TAX_RATE_NODE}'s, which {what} is read from", rate.node));
     }
     let levy = rate.unit.to_si(rate.value.ok_or_else(|| format!("{} has no single value", rate.node))?);
     Ok((rate, levy))
@@ -2324,6 +2323,20 @@ fn read_around<'a>(
     unit: Unit,
     as_: &str,
 ) -> Result<(&'a pack::defaults::Choice, Tier), String> {
+    read_around_where(pack, defaults, id, node, unit, as_, |_| true)
+}
+
+/// [`read_around`], refused only by the design points from `node` that `stands_for` picks: for a
+/// default the node's other points do not carry.
+fn read_around_where<'a>(
+    pack: &Pack,
+    defaults: &'a ChoicesFile,
+    id: &str,
+    node: &str,
+    unit: Unit,
+    as_: &str,
+    stands_for: impl Fn(&pack::model::DesignPoint) -> bool,
+) -> Result<(&'a pack::defaults::Choice, Tier), String> {
     let c = defaults.get(id).ok_or_else(|| format!("gameplay-defaults.toml has no {id}"))?;
     if c.gap_kind != pack::defaults::GapKind::Unexported || c.omitted_node.as_deref() != Some(node) {
         return Err(format!("{id} must be a gap of kind Unexported on {node}"));
@@ -2334,20 +2347,20 @@ fn read_around<'a>(
     if c.unit != Some(unit) {
         return Err(format!("{id} must be in {as_}"));
     }
-    refuse_carried_points(pack, id, node)?;
+    refuse_carried_points(pack, id, node, stands_for)?;
     Ok((c, tier))
 }
 
 /// Refuses gameplay default `id`, read around `pack` from `node`, if any rate line of the pack
-/// carries a design point whose source is that node: the pack then carries the figures the
-/// default stood in for, so the default is deleted and a reader written against the points'
-/// keys. Names the keys carried.
-fn refuse_carried_points(pack: &Pack, id: &str, node: &str) -> Result<(), String> {
+/// carries a design point whose source is that node and that `stands_for` picks: the pack then
+/// carries the figures the default stood in for, so the default is deleted and a reader written
+/// against the points' keys. Names the keys carried.
+fn refuse_carried_points(pack: &Pack, id: &str, node: &str, stands_for: impl Fn(&pack::model::DesignPoint) -> bool) -> Result<(), String> {
     let carried: Vec<&str> = pack
         .revenues
         .iter()
         .flat_map(|r| r.design_points.iter().flatten())
-        .filter(|p| p.source.node == node)
+        .filter(|p| p.source.node == node && stands_for(p))
         .map(|p| p.key.as_str())
         .collect();
     if carried.is_empty() {
@@ -2358,16 +2371,65 @@ fn refuse_carried_points(pack: &Pack, id: &str, node: &str) -> Result<(), String
     ))
 }
 
+/// Design point `key` of rate line `line`, read from `node`, in SI with its tier, if its unit is
+/// one `fits` accepts, `as_` naming what it must be. Refused while gameplay default `id`, which
+/// stood in for the point until the pack carried it, still stands beside it.
+fn carried_point(
+    line: &pack::Revenue,
+    key: &str,
+    node: &str,
+    fits: impl Fn(pack::PointUnit) -> bool,
+    as_: &str,
+    defaults: &ChoicesFile,
+    id: &str,
+) -> Result<(f64, Tier), String> {
+    let p = line.point(key).ok_or_else(|| format!("{} carries no design point {key}; the engine reads it from there", line.node))?;
+    if p.source.node != node {
+        return Err(format!("{}'s {key} is read from {}; the engine reads it from {node}", line.node, p.source.node));
+    }
+    if defaults.get(id).is_some() {
+        return Err(format!(
+            "{} carries {key}, read from {node}; delete {id} from gameplay-defaults.toml and read it from the pack",
+            line.node
+        ));
+    }
+    if !fits(p.unit) {
+        return Err(format!("{}'s {key} is in {}; the engine reads it in {as_}", line.node, p.unit));
+    }
+    Ok((p.unit.to_si(p.value), p.tier))
+}
+
+/// [`carried_point`] for a point in the listed `unit`.
+fn carried_quantity(
+    line: &pack::Revenue,
+    key: &str,
+    node: &str,
+    unit: Unit,
+    defaults: &ChoicesFile,
+    id: &str,
+) -> Result<(f64, Tier), String> {
+    carried_point(line, key, node, |u| u == pack::PointUnit::Quantity(unit), unit.symbol(), defaults, id)
+}
+
+/// [`carried_point`] for a part of, portion of or cap on `line`'s rate, in the rate's own unit,
+/// dollars per dollar of assessed value.
+fn carried_rate_part(line: &pack::Revenue, key: &str, node: &str, defaults: &ChoicesFile, id: &str) -> Result<(f64, Tier), String> {
+    let per = line.unit.per;
+    carried_point(line, key, node, |u| matches!(u, pack::PointUnit::Rate(r) if r.per == per), "the rate's unit", defaults, id)
+}
+
 /// Fort Worth's pay-as-you-go portion of its property tax rate and the most that portion could
-/// put on a lane-mile of street, read around civic-infrastructure's pack as comparators for what
-/// the city's budget spends on its streets beside its levy: the levied rate as the pack exports
-/// it and the PAYGo portion dedicated to street maintenance and other capital needs (gameplay
-/// default `street-paygo-rate`, read around the pack from [`PROPERTY_TAX_RATE_NODE`]), each as
-/// dollars per dollar of assessed value; what the portion could spend on a lane-mile a year at
-/// most, dollars, reached only if all of it went to streets (`street-paygo-per-lane-mile`, the
-/// same node); the node and the lower of the two defaults' tiers. Read by nothing in play, and
-/// refused the day the pack carries more than one ad-valorem rate or a design point read from
-/// the node.
+/// put on a lane-mile of street, as comparators for what the city's budget spends on its streets
+/// beside its levy: the levied rate as civic-infrastructure's pack exports it and the PAYGo
+/// portion dedicated to street maintenance and other capital needs (the rate line's design point
+/// `paygo`, read from [`PROPERTY_TAX_RATE_NODE`], a gameplay default, `street-paygo-rate`, until
+/// the pack carried it from 6024615), each as dollars per dollar of assessed value; what the
+/// portion could spend on a lane-mile a year at most, dollars, reached only if all of it went to
+/// streets (gameplay default `street-paygo-per-lane-mile`, read around the pack from the same
+/// node: the pack carries the lane-miles it is spread over, `lane_miles_maintained`, but not the
+/// taxable value it is reckoned on, nor the ceiling); the node and the lower of the portion's and
+/// the ceiling's tiers. Read by nothing in play, and refused the day the pack carries more than
+/// one ad-valorem rate or the ceiling as a point in money a lane-mile.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StreetRevenueRates {
     pub levy: f64,
@@ -2389,28 +2451,27 @@ impl StreetRevenueRates {
     }
 }
 
-/// Fort Worth's PAYGo portion and its ceiling a lane-mile, read around civic-infrastructure's
-/// pack: the pack's one ad-valorem rate, which must be [`PROPERTY_TAX_RATE_NODE`]'s, and the two
-/// gameplay defaults, each a gap of kind unexported on that node with its span and tier, the
-/// portion in percent, a rate per $100 being a percent of the value, and below the pack's rate,
-/// the ceiling in thousands of dollars and above nothing. Refused the day the pack carries more
-/// than one ad-valorem rate, the portion then being the pack's to export as a line.
+/// Fort Worth's PAYGo portion, its ceiling a lane-mile and the lane-miles, from
+/// civic-infrastructure's pack: the pack's one ad-valorem rate, which must be
+/// [`PROPERTY_TAX_RATE_NODE`]'s, its `paygo` point, in the rate's unit and below the rate, and
+/// the ceiling's gameplay default, a
+/// gap of kind unexported on that node with its span and tier, in thousands of dollars and above
+/// nothing. Refused the day the pack carries more than one ad-valorem rate, the portion then
+/// being the pack's to export as a line, or while `street-paygo-rate` stands beside its point.
 pub fn game_street_revenue(civic: &Pack, defaults: &ChoicesFile) -> Result<StreetRevenueRates, String> {
-    let (rate, levy) = the_ad_valorem_rate(civic, "street-paygo-rate and street-paygo-per-lane-mile", "the portion")?;
-    let (paygo, paygo_tier) =
-        read_around(civic, defaults, "street-paygo-rate", PROPERTY_TAX_RATE_NODE, Unit::Percent, "%, dollars per $100 of value")?;
-    let paygo = paygo
-        .as_f64()
-        .map(|v| Unit::Percent.to_si(v))
-        .filter(|v| *v > 0.0 && *v < levy)
-        .ok_or_else(|| format!("street-paygo-rate must be a portion of the pack's {:.4} per $100, above nothing", 100.0 * levy))?;
-    let (ceiling, ceiling_tier) = read_around(
+    let (rate, levy) = the_ad_valorem_rate(civic, "the portion and its ceiling")?;
+    let (paygo, paygo_tier) = carried_rate_part(rate, "paygo", PROPERTY_TAX_RATE_NODE, defaults, "street-paygo-rate")?;
+    if paygo <= 0.0 || paygo >= levy {
+        return Err(format!("{}'s paygo must be a portion of its {:.4} per $100, above nothing", rate.node, 100.0 * levy));
+    }
+    let (ceiling, ceiling_tier) = read_around_where(
         civic,
         defaults,
         "street-paygo-per-lane-mile",
         PROPERTY_TAX_RATE_NODE,
         Unit::Thousands,
         "thousands, of dollars a lane-mile a year",
+        |p| matches!(p.unit, pack::PointUnit::Money(m) if m.per == Per::LaneMile),
     )?;
     let per_lane_mile = ceiling
         .as_f64()

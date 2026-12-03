@@ -687,10 +687,10 @@ impl PavementDefaults {
     }
 }
 
-/// HERS's thickening at an improvement, read around civic-infrastructure's pack for the street
-/// redesign probe and nothing in play: Eq. 4.1's coefficients from the pack's HERS set and
-/// Table 4-9's thicknesses from the gameplay defaults `pavement-hers-thickness-*`
-/// ([`binding::HersThickness`]), with the set's id. The game's improvements leave the structural
+/// HERS's thickening at an improvement, from civic-infrastructure's pack for the street redesign
+/// probe and nothing in play: Eq. 4.1's coefficients and Table 4-9's thicknesses from the pack's
+/// HERS set, the thicknesses gameplay defaults (`pavement-hers-thickness-*`) until the set
+/// carried them from 6024615 ([`binding::HersThickness`]), with the set's id. The game's improvements leave the structural
 /// number as it was ([`PavementDefaults::improvements`]); what the rule would do to the city's
 /// streets is [`Game::improvements_raising`].
 #[derive(Debug, Clone)]
@@ -867,7 +867,7 @@ impl MainRenewalDefaults {
 
 /// What the game's water utility bills: each dwelling has `accounts` accounts (gameplay default
 /// `water-accounts-per-dwelling`), each on a meter of the size `water-meter-size` and using
-/// `used` m³ a month (`water-use-per-account`), billed at civic-infrastructure's fixed charge
+/// `used` m³ a month (the volume rate's design point `billed_water_usage`), billed at civic-infrastructure's fixed charge
 /// and volumetric blocks. In dollars of the rates' year, never another's: not the year of
 /// [`MainRenewalDefaults`]'s cost.
 #[derive(Debug, Clone)]
@@ -923,9 +923,9 @@ impl WaterChargeDefaults {
     }
 }
 
-/// What shapes a water bill beyond the one use the game bills, read around civic-infrastructure's
-/// pack as comparators for [`WaterChargeDefaults`] (gameplay defaults `water-indoor-use-per-account`
-/// and `water-fixed-revenue-share`, [`binding::WaterUseShape`]). Read by nothing in play.
+/// What shapes a water bill beyond the one use the game bills, from civic-infrastructure's pack as
+/// comparators for [`WaterChargeDefaults`] (the design points `billed_sewer_volume` and
+/// `fixed_revenue_target`, [`binding::WaterUseShape`]). Read by nothing in play.
 #[derive(Debug, Clone)]
 pub struct WaterUseShapeDefaults {
     pub shape: binding::WaterUseShape,
@@ -1317,9 +1317,9 @@ impl BorrowingDefaults {
     }
 }
 
-/// Fort Worth's property tax rate split and cap, read around civic-infrastructure's pack as
-/// comparators for what the city's ledger pays on its debt (gameplay defaults
-/// `property-tax-rate-split` and `property-tax-rate-cap`, [`binding::DebtServiceRates`]), with
+/// Fort Worth's property tax rate split and cap, from civic-infrastructure's pack as comparators
+/// for what the city's ledger pays on its debt (the rate line's design points `general_operating`,
+/// `debt_service` and `charter_cap`, [`binding::DebtServiceRates`]), with
 /// the carrier its debt is reckoned in.
 #[derive(Debug, Clone)]
 pub struct DebtServiceDefaults {
@@ -1390,9 +1390,9 @@ impl DebtServiceDefaults {
 }
 
 /// Fort Worth's PAYGo portion of its property tax rate and the most it could put on a lane-mile
-/// of street a year, read around civic-infrastructure's pack as comparators for what the city's
-/// budget spends on its streets (gameplay defaults `street-paygo-rate` and
-/// `street-paygo-per-lane-mile`, [`binding::StreetRevenueRates`]), with the carrier the budget is
+/// of street a year, as comparators for what the city's budget spends on its streets: the rate
+/// line's design point `paygo` from civic-infrastructure's pack and the gameplay default
+/// `street-paygo-per-lane-mile` read around it ([`binding::StreetRevenueRates`]), with the carrier the budget is
 /// reckoned in.
 #[derive(Debug, Clone)]
 pub struct StreetRevenueDefaults {
@@ -2748,21 +2748,15 @@ impl SignalDefaults {
         Ok(SignalDefaults { set, webster })
     }
 }
-/// `civic` with `key` carried as a design point of its first revenue line whose node is `node`,
-/// read from that node, so the gameplay default read around it is refused.
+/// `defaults` with an entry named `id` standing again, as a default would beside the figure the
+/// pack has come to carry.
 #[cfg(test)]
-fn carrying_point(root: &Path, node: &str, key: &str) -> Pack {
-    let mut civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
-    let r = civic.revenues.iter_mut().find(|r| r.node == node).expect("the line");
-    r.design_points = Some(vec![pack::DesignPoint {
-        key: key.to_owned(),
-        value: 1.0,
-        unit: pack::PointUnit::Rate(r.unit),
-        year: None,
-        tier: pack::Tier::Verified,
-        source: r.source.clone(),
-    }]);
-    civic
+fn standing(defaults: &ChoicesFile, id: &str) -> ChoicesFile {
+    let mut d = defaults.clone();
+    let mut c = d.entries[0].clone();
+    c.id = id.to_owned();
+    d.entries.push(c);
+    d
 }
 
 /// traffic-design's pack and the gameplay defaults, under `root`.
@@ -7850,7 +7844,7 @@ mod tests {
         let g = Game::load(&root).expect("starter city");
         let p = PavementDefaults::load(&root).expect("pavement defaults");
         let t = ThicknessDefaults::load(&root).expect("thickness defaults");
-        // Table 4-9 as the defaults hold it: 1.5 in up to 50,000 ESALs, 5.5 over 7,000,000, and
+        // Table 4-9 as the pack carries it: 1.5 in up to 50,000 ESALs, 5.5 over 7,000,000, and
         // Eq. 4.1 at the pack's 1.5 + 0.75/in.
         let floor = |esals: f64| t.rule.sn_floor(esals);
         assert!((t.rule.thickness(50_000.0) / 0.0254 - 1.5).abs() < 1e-9 && (t.rule.thickness(1e8) / 0.0254 - 5.5).abs() < 1e-9);
@@ -7862,34 +7856,22 @@ mod tests {
         for (a, b) in plain.iter().zip(&raised) {
             assert!(a.first() == b.first() && b.len() == 1 && a.len() > 1, "{a:?} {b:?}");
         }
-        // The day the set carries a thickness, the defaults are refused; carrying the whole
-        // table in inches, with the defaults deleted, reads the pack's figures to the same rule.
+        // From civic-infrastructure's 6024615 the set carries the whole table in inches, and the
+        // defaults are gone; one standing beside it is refused, and a set carrying part of the
+        // table is read as none of it.
         let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
-        let (_, mut defaults) = traffic_design(&root).expect("defaults");
+        let (_, defaults) = traffic_design(&root).expect("defaults");
         fn hers(ci: &mut pack::Pack) -> &mut Vec<pack::model::Parameter> {
             &mut ci.models.iter_mut().find(|m| m.node == binding::HERS_IMPROVEMENT_NODE).expect("HERS").parameter_sets[0].parameters
         }
-        let template = hers(&mut ci)[0].clone();
-        let mut df = template.clone();
-        df.name = "df_flexible_150000_esal".into();
-        hers(&mut ci).push(df);
-        let e = binding::game_hers_thickness(&ci, &defaults).expect_err("carried");
-        assert!(e.contains("[\"df_flexible_150000_esal\"]") && e.contains("delete pavement-hers-thickness-*"), "{e}");
-        let inches: Vec<f64> = binding::HERS_THICKNESS_BANDS.iter().map(|(id, _, _)| defaults.get(id).unwrap().as_f64().unwrap()).collect();
-        defaults.entries.retain(|c| !c.id.starts_with("pavement-hers-thickness-"));
-        let e = binding::game_hers_thickness(&ci, &defaults).expect_err("one of six");
-        assert!(e.contains("and not [\"df_flexible_50000_esal\"") && e.contains("read whole"), "{e}");
-        hers(&mut ci).pop();
-        for ((_, name, _), v) in binding::HERS_THICKNESS_BANDS.iter().zip(&inches) {
-            let mut df = template.clone();
-            df.name = (*name).into();
-            df.value = Some(*v);
-            df.unit = pack::units::Unit::Inch;
-            hers(&mut ci).push(df);
-        }
-        let (_, from_pack) = binding::game_hers_thickness(&ci, &defaults).expect("the table from the pack");
-        assert_eq!(from_pack, t.rule);
-        hers(&mut ci).last_mut().unwrap().unit = pack::units::Unit::PerInch;
+        let e = binding::game_hers_thickness(&ci, &standing(&defaults, "pavement-hers-thickness-to-50000-esal")).expect_err("beside");
+        assert!(e.contains("df_flexible_150000_esal") && e.contains("delete pavement-hers-thickness-*"), "{e}");
+        let full = ci.clone();
+        hers(&mut ci).retain(|p| p.name != "df_flexible_50000_esal");
+        let e = binding::game_hers_thickness(&ci, &defaults).expect_err("five of six");
+        assert!(e.contains("and not [\"df_flexible_50000_esal\"]") && e.contains("read whole"), "{e}");
+        let mut ci = full;
+        hers(&mut ci).iter_mut().find(|p| p.name == "df_flexible_over_7000000_esal").unwrap().unit = pack::units::Unit::PerInch;
         let e = binding::game_hers_thickness(&ci, &defaults).expect_err("per inch");
         assert!(e.contains("df_flexible_over_7000000_esal is in 1/in"), "{e}");
     }
@@ -7927,6 +7909,8 @@ mod tests {
         let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
         let (_, mut defaults) = traffic_design(&root).expect("defaults");
         let id = "pavement-subgrade-resilient-modulus-psi";
+        // From civic-infrastructure's 6024615 the equation's set carries FHWA's two moduli, and the
+        // default names the silty clay among them.
         let (_, as_default) = binding::game_pavement(&ci, &defaults).expect("design");
         assert_eq!(as_default.mr_psi, 7500.0);
         fn aashto(ci: &mut pack::Pack) -> &mut pack::model::ParameterSet {
@@ -7942,36 +7926,32 @@ mod tests {
         fn entry<'a>(defaults: &'a mut pack::defaults::ChoicesFile, id: &str) -> &'a mut pack::defaults::Choice {
             defaults.entries.iter_mut().find(|c| c.id == id).expect("entry")
         }
-        // A default in another unit, or in none, is refused before any pack modulus exists.
-        entry(&mut defaults, id).unit = Some(pack::units::Unit::PerInch);
-        let e = binding::game_pavement(&ci, &defaults).expect_err("per inch");
-        assert!(e.contains("is in 1/in") && e.contains("takes M_R in psi"), "{e}");
-        entry(&mut defaults, id).unit = None;
-        let e = binding::game_pavement(&ci, &defaults).expect_err("no unit");
-        assert!(e.contains("with no unit"), "{e}");
-        entry(&mut defaults, id).unit = Some(pack::units::Unit::Psi);
-        // The pack carries FHWA's two moduli as the sibling's generator would name them.
-        let template = aashto(&mut ci).get("mr_coefficient").unwrap().clone();
-        for (name, psi) in [("m_r_silty_clay", 7500.0), ("m_r_soft_clay", 3800.0)] {
-            let mut p = template.clone();
-            p.name = name.into();
-            p.value = Some(psi);
-            p.unit = pack::units::Unit::Psi;
-            aashto(&mut ci).parameters.push(p);
-        }
-        let e = binding::game_pavement(&ci, &defaults).expect_err("figure beside the pack's");
-        assert!(e.contains("carries moduli [\"m_r_silty_clay\", \"m_r_soft_clay\"]") && e.contains("must name one of them"), "{e}");
-        entry(&mut defaults, id).value = toml::Value::String("m_r_silty_clay".into());
-        let (_, from_pack) = binding::game_pavement(&ci, &defaults).expect("picked");
-        assert_eq!(from_pack.mr_psi, as_default.mr_psi);
-        entry(&mut defaults, id).value = toml::Value::String("m_r_soft_clay".into());
-        let (_, soft) = binding::game_pavement(&ci, &defaults).expect("soft");
+        let (_, soft) = {
+            entry(&mut defaults, id).value = toml::Value::String("m_r_soft_clay".into());
+            binding::game_pavement(&ci, &defaults).expect("soft")
+        };
         assert!((soft.mr_psi - 3800.0).abs() < 1e-9, "{}", soft.mr_psi);
         // A weaker subgrade needs a thicker pavement for the same traffic.
         assert!(soft.pavement(500.0).structure.sn > as_default.pavement(500.0).structure.sn);
         entry(&mut defaults, id).value = toml::Value::String("m_r_granite".into());
         let e = binding::game_pavement(&ci, &defaults).expect_err("not carried");
         assert!(e.contains("names m_r_granite") && e.contains("carries moduli"), "{e}");
+        // A figure beside the pack's moduli is refused.
+        entry(&mut defaults, id).value = toml::Value::Float(7500.0);
+        entry(&mut defaults, id).unit = Some(pack::units::Unit::Psi);
+        let e = binding::game_pavement(&ci, &defaults).expect_err("figure beside the pack's");
+        assert!(e.contains("carries moduli [\"m_r_silty_clay\", \"m_r_soft_clay\"]") && e.contains("must name one of them"), "{e}");
+        // Without the pack's moduli a figure is read in psi, and one in another unit, or in none, is refused.
+        let carried = aashto(&mut ci).parameters.clone();
+        aashto(&mut ci).parameters.retain(|p| !p.name.starts_with("m_r_"));
+        assert_eq!(binding::game_pavement(&ci, &defaults).expect("figure").1.mr_psi, 7500.0);
+        entry(&mut defaults, id).unit = Some(pack::units::Unit::PerInch);
+        let e = binding::game_pavement(&ci, &defaults).expect_err("per inch");
+        assert!(e.contains("is in 1/in") && e.contains("takes M_R in psi"), "{e}");
+        entry(&mut defaults, id).unit = None;
+        let e = binding::game_pavement(&ci, &defaults).expect_err("no unit");
+        assert!(e.contains("with no unit"), "{e}");
+        aashto(&mut ci).parameters = carried;
         entry(&mut defaults, id).value = toml::Value::String("m_r_soft_clay".into());
         aashto(&mut ci).parameters.iter_mut().find(|p| p.name == "m_r_soft_clay").unwrap().unit = pack::units::Unit::PerInch;
         let e = binding::game_pavement(&ci, &defaults).expect_err("per inch in the pack");
@@ -8046,8 +8026,9 @@ mod tests {
         let mut ci = pack::load(&root.join("packs/civic-infrastructure.json")).expect("pack");
         let (_, defaults) = traffic_design(&root).expect("defaults");
         let w = WaterDefaults::load(&root).expect("water");
-        // At 9db9476 the pack carries no component: the lines are read by node alone.
-        assert!(ci.costs.iter().all(|c| c.component.is_none()));
+        // From 6024615 the pack carries every line's component, Fort Worth's main renewal and
+        // U01's street capital.
+        assert!(ci.costs.iter().all(|c| c.component.is_some()));
         let plain = binding::game_main_renewal(&ci, &defaults, w.initial).expect("renewal");
         let built = binding::game_street_build_cost(&ci, &defaults).expect("build");
         let main = defaults.get("water-main-replacement-cost").and_then(|c| c.as_str()).expect("the main line").to_owned();
@@ -8055,8 +8036,7 @@ mod tests {
         let set = |ci: &mut pack::Pack, node: &str, component| {
             ci.costs.iter_mut().find(|c| c.node == node).expect("the line").component = Some(component);
         };
-        // The day the corpus exports what each node holds, Fort Worth's renewal and U01's
-        // capital, nothing the game reads changes.
+        // Setting each to what it carries changes nothing the game reads.
         set(&mut ci, &main, Renewal);
         set(&mut ci, &street, Capital);
         assert_eq!(binding::game_main_renewal(&ci, &defaults, w.initial).expect("renewal"), plain);
@@ -8230,17 +8210,17 @@ mod tests {
         assert_eq!(s.meters[9], ("10\"".to_owned(), 2142.8));
         // The indoor volume fills the first block exactly.
         assert!((c.account_year_at(s.indoor) - 12.0 * (13.75 + 6.0 * 2.28)).abs() < 1e-9);
-        // A pack whose lines carry design points read from their nodes refuses the defaults read
-        // around them: the use billed, the winter volume, the fixed share.
+        // From 6024615 the pack's lines carry the use billed, the winter volume and the fixed
+        // share as design points, and a default standing beside one is refused.
         let (_, defaults) = traffic_design(&root).unwrap();
-        let volume = carrying_point(&root, binding::WATER_VOLUME_RATE_NODE, "typical use");
-        let e = binding::game_water_charge(&volume, &defaults).unwrap_err();
-        assert!(e.contains("[\"typical use\"]") && e.contains("delete water-use-per-account"), "{e}");
-        let e = binding::game_water_use_shape(&volume, &defaults).unwrap_err();
-        assert!(e.contains("[\"typical use\"]") && e.contains("delete water-indoor-use-per-account"), "{e}");
-        let fixed = carrying_point(&root, binding::WATER_SERVICE_CHARGE_NODE, "fixed share");
-        let e = binding::game_water_use_shape(&fixed, &defaults).unwrap_err();
-        assert!(e.contains("[\"fixed share\"]") && e.contains("delete water-fixed-revenue-share"), "{e}");
+        let civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+        assert!((c.used / ccf - 10.09).abs() < 1e-9);
+        let e = binding::game_water_charge(&civic, &standing(&defaults, "water-use-per-account")).unwrap_err();
+        assert!(e.contains("billed_water_usage") && e.contains("delete water-use-per-account"), "{e}");
+        let e = binding::game_water_use_shape(&civic, &standing(&defaults, "water-indoor-use-per-account")).unwrap_err();
+        assert!(e.contains("billed_sewer_volume") && e.contains("delete water-indoor-use-per-account"), "{e}");
+        let e = binding::game_water_use_shape(&civic, &standing(&defaults, "water-fixed-revenue-share")).unwrap_err();
+        assert!(e.contains("fixed_revenue_target") && e.contains("delete water-fixed-revenue-share"), "{e}");
         assert!((c.fixed_share_at(c.used) - 13.75 / c.tariff.monthly_bill(c.used)).abs() < 1e-12);
         // Three winter months at the indoor volume and nine raised to keep the year's mean at the
         // billed average all lie in the 6 to 18 CCF block, so the year bills as the flat one does.
@@ -8474,31 +8454,27 @@ mod tests {
         assert!((r.debt_service_share() - 0.1475 / 0.6725).abs() < 1e-12);
         assert_eq!(r.rate_node, binding::PROPERTY_TAX_RATE_NODE);
         assert_eq!(r.nodes, [binding::PROPERTY_TAX_RATE_NODE.to_owned(), binding::PROPERTY_TAX_INSTRUMENT_NODE.to_owned()]);
-        // A pack carrying two ad-valorem rates refuses the defaults.
-        let mut civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+        // From 6024615 the rate line carries the split and the cap as design points, the cap read
+        // from the instrument's node; a default standing beside them is refused.
+        let civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+        let (_, defaults) = traffic_design(&root).unwrap();
+        let e = binding::game_debt_service_rates(&civic, &standing(&defaults, "property-tax-rate-split")).unwrap_err();
+        assert!(e.contains("general_operating") && e.contains("delete property-tax-rate-split"), "{e}");
+        let e = binding::game_debt_service_rates(&civic, &standing(&defaults, "property-tax-rate-cap")).unwrap_err();
+        assert!(e.contains("charter_cap") && e.contains("delete property-tax-rate-cap"), "{e}");
+        // A cap read from another node than the instrument's is refused.
+        let mut moved = civic.clone();
+        let line = moved.revenues.iter_mut().find(|r| r.node == binding::PROPERTY_TAX_RATE_NODE).unwrap();
+        line.design_points.as_mut().unwrap().iter_mut().find(|p| p.key == "charter_cap").unwrap().source.node =
+            binding::PROPERTY_TAX_RATE_NODE.to_owned();
+        let e = binding::game_debt_service_rates(&moved, &defaults).unwrap_err();
+        assert!(e.contains("charter_cap is read from") && e.contains(binding::PROPERTY_TAX_INSTRUMENT_NODE), "{e}");
+        // A pack carrying two ad-valorem rates is refused.
+        let mut civic = civic;
         let extra = civic.revenues.iter().find(|r| r.component == pack::Component::AdValorem).cloned().expect("an ad-valorem rate");
         civic.revenues.push(extra);
-        let (_, defaults) = traffic_design(&root).unwrap();
         let e = binding::game_debt_service_rates(&civic, &defaults).unwrap_err();
-        assert!(e.contains("2 ad-valorem rates") && e.contains("delete property-tax-rate-split"), "{e}");
-        // So does one carrying a design point read from the rate's node, or the instrument's.
-        let e =
-            binding::game_debt_service_rates(&carrying_point(&root, binding::PROPERTY_TAX_RATE_NODE, "operating"), &defaults).unwrap_err();
-        assert!(e.contains("[\"operating\"]") && e.contains("delete property-tax-rate-split"), "{e}");
-        let mut civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
-        let line = civic.revenues.iter_mut().find(|r| r.node == binding::PROPERTY_TAX_RATE_NODE).unwrap();
-        let mut source = line.source.clone();
-        source.node = binding::PROPERTY_TAX_INSTRUMENT_NODE.to_owned();
-        line.design_points = Some(vec![pack::DesignPoint {
-            key: "charter cap".to_owned(),
-            value: 1.9,
-            unit: pack::PointUnit::Rate(line.unit),
-            year: None,
-            tier: pack::Tier::Verified,
-            source,
-        }]);
-        let e = binding::game_debt_service_rates(&civic, &defaults).unwrap_err();
-        assert!(e.contains("[\"charter cap\"]") && e.contains("delete property-tax-rate-cap"), "{e}");
+        assert!(e.contains("2 ad-valorem rates") && e.contains("the split and the cap"), "{e}");
         // The starter city's ledger reads nothing until a budget year closes, then its latest year.
         let budget = BudgetDefaults::load(&root).unwrap();
         let b = StreetBuildingDefaults::load(&root).unwrap();
@@ -8537,16 +8513,28 @@ mod tests {
         assert_eq!(r.per_lane_mile, 10_000.0);
         assert!((r.per_lane_metre() * 1609.344 - 10_000.0).abs() < 1e-9);
         assert_eq!((r.tier, r.node.as_str()), (pack::Tier::Inference, binding::PROPERTY_TAX_RATE_NODE));
-        // A pack carrying two ad-valorem rates refuses the defaults.
-        let mut civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+        // From 6024615 the rate line carries the portion as a design point, and a default standing
+        // beside it is refused; the ceiling stands, the pack carrying the lane-miles but not the
+        // taxable value it is reckoned on, and is refused the day the line carries it as money a
+        // lane-mile.
+        let civic = pack::load(&root.join("packs/civic-infrastructure.json")).unwrap();
+        let (_, defaults) = traffic_design(&root).unwrap();
+        let e = binding::game_street_revenue(&civic, &standing(&defaults, "street-paygo-rate")).unwrap_err();
+        assert!(e.contains("carries paygo") && e.contains("delete street-paygo-rate"), "{e}");
+        let mut ceiling = civic.clone();
+        let line = ceiling.revenues.iter_mut().find(|r| r.node == binding::PROPERTY_TAX_RATE_NODE).unwrap();
+        let mut point = line.point("lane_miles_maintained").expect("the lane-miles").clone();
+        (point.key, point.value) = ("paygo_per_lane_mile".to_owned(), 10_000.0);
+        point.unit = pack::PointUnit::parse("USD2025/lane-mi").unwrap();
+        line.design_points.as_mut().unwrap().push(point);
+        let e = binding::game_street_revenue(&ceiling, &defaults).unwrap_err();
+        assert!(e.contains("[\"paygo_per_lane_mile\"]") && e.contains("delete street-paygo-per-lane-mile"), "{e}");
+        // A pack carrying two ad-valorem rates is refused.
+        let mut civic = civic;
         let rate = civic.revenues.iter().find(|r| r.component == pack::Component::AdValorem).unwrap().clone();
         civic.revenues.push(rate);
-        let (_, defaults) = traffic_design(&root).unwrap();
         let e = binding::game_street_revenue(&civic, &defaults).unwrap_err();
-        assert!(e.contains("2 ad-valorem rates") && e.contains("delete street-paygo-rate"), "{e}");
-        // So does one carrying a design point read from the rate's node.
-        let e = binding::game_street_revenue(&carrying_point(&root, binding::PROPERTY_TAX_RATE_NODE, "paygo"), &defaults).unwrap_err();
-        assert!(e.contains("[\"paygo\"]") && e.contains("delete street-paygo-rate"), "{e}");
+        assert!(e.contains("2 ad-valorem rates") && e.contains("the portion and its ceiling"), "{e}");
         // The starter city's street line beside its levy.
         let mut game = Game::load(&root).unwrap();
         let budget = BudgetDefaults::load(&root).unwrap();
