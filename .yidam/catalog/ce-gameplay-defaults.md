@@ -1182,3 +1182,12 @@ for retail; and macro-work-zone-employment-density-most, 1068 in employees/comme
 acre, unexported, quoting travel-demand's bike density node at inference.
 macro-work-zone-employment-density's 24 is now read only for trips ending at a gate. check-spans
 holds 60 unexported spans and 1 declined.
+
+At 2691ed98 twelve entries are deleted, read from civic-infrastructure's pack at 6024615:
+pavement-hers-thickness-to-50000-esal to pavement-hers-thickness-over-7000000-esal,
+property-tax-rate-split, property-tax-rate-cap, street-paygo-rate, water-use-per-account,
+water-indoor-use-per-account and water-fixed-revenue-share. pavement-subgrade-resilient-modulus-psi
+names m_r_silty_clay. Gap texts are rewritten: the truck factor now among nine sets, the growth
+factor still the only one at 6024615, and ledger-borrowing-rate, still absent, beside the nominal
+GO coupons of 2% to 5% and a 20-year term at inference, with no real rate and no debt stock. No
+value the game plays by changes.

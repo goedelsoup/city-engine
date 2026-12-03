@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Water indoor use per account: 6.00 CCF a month, Fort Worth's billed winter volume, a comparator read by nothing in play"
+label: "Water indoor use per account: 6.00 CCF a month, Fort Worth's billed winter volume, a comparator read by nothing in play (retired)"
 description: |
   A gameplay default, not a corpus claim: from a0ef8b93 the engine reads 6.00 CCF a month as what
   a residential water account uses indoors, Fort Worth's billed sewer volume, which is each
@@ -43,6 +43,13 @@ description: |
   reads; the decision reads the seven together, the game's city on the engine's own side of each
   for three causes and not one, and says which water draft would retire it. [verified] Source: the
   decision.
+  Retired at 2691ed98. civic-infrastructure's pack, re-pinned at 6024615, carries the volume line's
+  design point billed_sewer_volume, 6 CCF at verified, the winter volume the indoor use is read
+  from, so the binding reads it by key. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) and [the binding crate](../../catalog/ce-binding.md),
+  both read at 2691ed98. The gameplay defaults no longer hold the entry. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 2691ed98. The rest gives the
+  entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: water-indoor-use-per-account

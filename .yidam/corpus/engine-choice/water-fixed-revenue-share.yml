@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Water fixed revenue share: 30 percent, the utility's target for its fixed charges, a comparator read by nothing in play"
+label: "Water fixed revenue share: 30 percent, the utility's target for its fixed charges, a comparator read by nothing in play (retired)"
 description: |
   A gameplay default, not a corpus claim: from a0ef8b93 the engine reads 30 percent as the share
   of water revenue Fort Worth's utility means to take through its fixed charges. The service
@@ -42,6 +42,13 @@ description: |
   reads; the decision reads the seven together, the game's city on the engine's own side of each
   for three causes and not one, and says which water draft would retire it. [verified] Source: the
   decision.
+  Retired at 2691ed98. civic-infrastructure's pack, re-pinned at 6024615, carries the fixed line's
+  design point fixed_revenue_target, 30 % at verified, so the binding reads the target by key.
+  [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) and [the binding crate](../../catalog/ce-binding.md),
+  both read at 2691ed98. The gameplay defaults no longer hold the entry. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 2691ed98. The rest gives the
+  entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: water-fixed-revenue-share

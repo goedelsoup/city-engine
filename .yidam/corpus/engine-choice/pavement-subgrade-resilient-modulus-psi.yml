@@ -24,6 +24,14 @@ description: |
   [the probe](../../catalog/ce-street-design-probe.md)). [verified] Source:
   [gameplay defaults](../../catalog/ce-gameplay-defaults.md) and
   [binding](../../catalog/ce-binding.md) at 3a74251f.
+  From 2691ed98 the entry is a selection. civic-infrastructure's pack, re-pinned at 6024615, maps
+  the psi, and the AASHTO 1993 equation's set carries m_r_silty_clay 7,500 and m_r_soft_clay 3,800
+  psi at verified, so the default names m_r_silty_clay and the binding reads its value from the
+  pack, refusing a name the set does not carry and a number beside the moduli. The game's
+  subgrade is unchanged; which soil is a choice the corpus does not make. [verified] Source:
+  [civic-infrastructure's pack](../../catalog/pack-civic-infrastructure.md), [the binding
+  crate](../../catalog/ce-binding.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at 2691ed98.
 properties:
   choice_kind: gameplay-default
   key: pavement-subgrade-resilient-modulus-psi

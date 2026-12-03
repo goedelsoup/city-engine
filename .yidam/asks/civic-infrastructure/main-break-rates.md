@@ -1,5 +1,5 @@
 ---
-pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
+pin: 6024615042aef789d1757fed5fc590c35e980c2c
 status: open
 ---
 # Draft open question for civic-infrastructure: a new main's break rate, the fits by material and a replacement trigger
@@ -19,6 +19,11 @@ that evidence. Nothing here is a claim about a city.
 **Re-read** at civic-infrastructure `d8b44cf`, its main, in city-engine's asks-refresh Assessment:
 since `9db9476` the corpus has a compute and a regen and no node or pack line moved, so every
 question here stands as drafted. Not yet carried over.
+
+**Re-read** at civic-infrastructure `6024615`, the engine's re-pin, in city-engine's
+repin-civic-infrastructure Extraction: its draft-readings phase (`fb115cf`) holds a new main's
+break rate open in its node and keeps the Ottawa fits out of the pack, each with its reason, so
+the questions stand.
 
 ---
 

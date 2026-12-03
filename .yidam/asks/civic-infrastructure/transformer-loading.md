@@ -1,5 +1,5 @@
 ---
-pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
+pin: 6024615042aef789d1757fed5fc590c35e980c2c
 status: open
 ---
 # Prompt for civic-infrastructure: what a transformer's hot-spot needs, and where a main's break rate starts
@@ -59,6 +59,11 @@ scaling.
 each replaced new as it consumes one normal life, and holds it beside the pack's
 `peak-load-aging-raises-saidi`, a sign with no magnitude. The engine now asks, as question 7
 below, for what would carry units lost on to SAIDI.
+
+**Re-read** at civic-infrastructure `6024615`, the engine's re-pin, in city-engine's
+repin-civic-infrastructure Extraction: its draft-readings phase (`fb115cf`) holds a
+transformer's outage and customers open in their nodes and keeps the single utilities' loading
+figures out of the pack, so the open questions stand.
 
 ---
 

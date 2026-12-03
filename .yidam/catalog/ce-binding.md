@@ -766,3 +766,11 @@ in 1/(1000 ft^2 GFA), per_leasable_area from macro-retail-workers-per-leasable-a
 1/(1000 ft^2 GLA), and most from macro-work-zone-employment-density-most in
 employees/commercial-industrial acre. game_traveller's employment density is now the one for
 work zones beyond the city's blocks.
+
+At 2691ed98 the binding reads from civic-infrastructure's pack at 6024615 what it read around it:
+the rate split and the Charter cap, the PAYGo portion, the billed water and sewer volumes and the
+fixed revenue target by key from each revenue line's design points, and HERS's six thicknesses
+in inches from the HERS-ST set. refuse_carried_points asks whether a carried point stands for the
+default rather than refusing on any point from the node, so the PAYGo ceiling a lane-mile stays a
+default beside the lane-miles. pavement-subgrade-resilient-modulus-psi is read as a selection of
+the AASHTO set's moduli, refusing a name the set does not carry and a number beside them.

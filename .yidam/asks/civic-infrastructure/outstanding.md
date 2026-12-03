@@ -1,5 +1,5 @@
 ---
-pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
+pin: 6024615042aef789d1757fed5fc590c35e980c2c
 status: open
 ---
 # Prompt for civic-infrastructure: what the engine still runs on its own defaults
@@ -222,3 +222,16 @@ answer parts of items 2, 3, 5, 6 and 11; `d8b44cf`, main's tip, changes no line 
   builds at U01's cost and retires its reconstruction stand-in, and a build is booked to a
   2021 account.
 - nhcci (`9c8c1b9`) exports FHWA's NHCCI quarterly (item 11). The engine keeps CPI-U.
+
+The engine re-pinned at `f8eff523` to `6024615`. Phases on civic-infrastructure's main from
+`d8b44cf` answer parts of items 1, 3, 5, 7, 8, 9 and 10:
+
+- the generator maps `in` and `psi` (items 1 and 3): the binding reads HERS's six thicknesses from
+  the pack from `2691ed98` and the subgrade default names `m_r_silty_clay`;
+- each revenue line carries its node's design points (`4485de7`, items 8, 9 and 10): the split,
+  the caps, the PAYGo portion and the water volumes are read by key and their defaults retired;
+- each cost line carries its component (`6d17575`, item 7);
+- SUDAS's class factors and shares leave as a ninth design-ESAL set and the GO debt's coupons
+  and term as design points (`3b94bbe`, items 5 and 10), read beside the game at `5c9e0149`.
+  The debt stock waits on a unit for a stock of money, answered from the engine's side in
+  [money-stock-unit.md](money-stock-unit.md).

@@ -45,6 +45,15 @@ description: |
   5F-1.06's class-by-class rows, which would let a known mix be composed at SUDAS's stated SN and
   serviceability, and nothing in play turns on the answer. [verified] Source: the draft at
   25d98fed.
+  Re-read at 2691ed98, civic-infrastructure re-pinned at 6024615. The pack's design-ESAL model
+  carries nine sets, the ninth sudas-2019-iowa-urban-truck-classes-flexible with SUDAS's class
+  factors and each mix's class shares at verified; its class 9 factor is 1.273 beside the
+  selection's 1.09. The truck-factor probe at 5c9e0149 reads class 9 at 31,395 ESALs and a median
+  structural number of 3.111 against 26,903 and 3.032 at the default, and the class shares
+  recompose each mix's composite (Type A 0.491 against 0.492, B and C exactly). The selection
+  stands until the run's close asks it. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) and [the truck-factor
+  probe](../../catalog/ce-truck-factor-probe.md) at 5c9e0149.
 properties:
   choice_kind: gameplay-default
   key: pavement-esal-heavy-factor

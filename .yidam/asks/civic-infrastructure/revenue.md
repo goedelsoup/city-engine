@@ -1,5 +1,5 @@
 ---
-pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
+pin: 6024615042aef789d1757fed5fc590c35e980c2c
 status: open
 ---
 # Prompt for civic-infrastructure: what a city takes in to pay for its streets and water mains
@@ -31,6 +31,11 @@ revenue-instrument node changed since `1a28830`, and the revenue export is the o
 questions 1 and 4 stay answered, 2 and 3 answered in part, and 5 to 8 open, gathered with their
 engine evidence in [outstanding](outstanding.md) items 8 to 10 and in
 [rate-design-points](rate-design-points.md).
+
+**Re-read** at civic-infrastructure `6024615`, the engine's re-pin, in city-engine's
+repin-civic-infrastructure Extraction: the ad-valorem, volume and fixed lines now carry their
+nodes' design points (decision `4485de7`), which [rate-design-points.md](rate-design-points.md)
+asked for; the rest stands as written.
 
 ---
 

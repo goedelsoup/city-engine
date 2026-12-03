@@ -387,9 +387,24 @@ description: |
   the design points and the main costs have their engine halves done and are ready to carry
   over, and the break rates draft waits on the corpus naming where a new main's rate and a target
   would go. Nothing is written to the sibling. [verified] Source: the decision.
+  **Re-pinned at f8eff523, at 6024615.** civic-infrastructure read the engine's drafts at
+  d8b44cf and answered the units, the design points, the cost component and the truck mix's
+  rows, in its decisions 4485de7, 6d17575 and 3b94bbe. From 2691ed98 the binding reads the rate
+  split, the Charter cap, the PAYGo portion, the water volumes and target and HERS's thicknesses
+  from the pack, and twelve gameplay defaults retire; the subgrade default names the pack's
+  silty clay. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md), [the binding
+  crate](../../catalog/ce-binding.md) and [gameplay defaults](../../catalog/ce-gameplay-defaults.md)
+  at 2691ed98. SUDAS's class factors and the GO coupons and term are read beside the game as
+  comparators. [verified] Source: [the truck-factor probe](../../catalog/ce-truck-factor-probe.md)
+  and [the debt-service probe](../../catalog/ce-debt-service-probe.md) at 5c9e0149. The debt stock
+  and limit stay in the corpus's node for want of a unit; the engine adds one at c435ac1d and
+  answers the corpus's draft in [the money-stock answer](../../catalog/oq-ci-money-stock-unit.md),
+  and the debt-service, main-break-rates, transformer-loading and outstanding drafts stay open.
+  [verified] Source: the drafts, re-read at 6024615.
 properties:
   corpus: civic-infrastructure
-  pack_commit: 9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b
+  pack_commit: 6024615042aef789d1757fed5fc590c35e980c2c
 links:
   - target: ../component/pack.yml
     relationship: read-by

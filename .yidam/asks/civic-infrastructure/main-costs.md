@@ -1,5 +1,5 @@
 ---
-pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
+pin: 6024615042aef789d1757fed5fc590c35e980c2c
 status: open
 ---
 # Draft open question for civic-infrastructure: which water main cost a city's renewal reads, and what carries it
@@ -11,7 +11,15 @@ main at `d8b44cf`. The pack exports nine water main cost lines: Lubbock's five n
 a foot by diameter in 2022 dollars, Fort Worth's 2023 replacement estimate a foot in six
 diameter bands, Philadelphia's 2018 replacement cost a mile for distribution and transmission
 mains at inference, and Walski's two 1982 Philadelphia relay means a foot.
-**Status:** a draft. It gathers the engine's reading of its mains' renewal under every exported
+**Status:** answered in part at civic-infrastructure `6024615`, re-pinned in city-engine's
+repin-civic-infrastructure Extraction (`f8eff523`). Question 1: every cost line carries its
+node's component (decision `6d17575`), and the binding's refusals from `fe7a9850` hold against
+it. Question 2 is declined: the corpus prefers no one renewal cost a foot, so the engine's
+default stands as a selection it declines to make. Question 3 is declined: the Ten States
+diameters are floors and stay in the standard (`40f5ac3`). Questions 4 and 5 are not answered
+in the pack.
+
+**Status before this pin:** a draft. It gathers the engine's reading of its mains' renewal under every exported
 line, made at city-engine `392d5e9a` by the `main-cost-probe` example, and restates item 7 of
 [civic-infrastructure-outstanding.md](outstanding.md) with that evidence.
 Question 1 had an engine half, a field the pack's schema did not carry; the field exists from

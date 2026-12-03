@@ -1749,3 +1749,8 @@ and retail's leasable floor hold, over the grid's block squared, at most the cap
 work floor 0. split_trips hands each trip its destination's. The lens test runs twenty minutes,
 its first missed turn now at 1,029 s. At ccf905a3 work-density-probe prints play's densities. The
 crate's 148 tests pass in release.
+
+At 2691ed98 the subgrade test reads the pack's moduli: soft clay's 3,800 psi gives a thicker
+pavement than silty clay's 7,500, m_r_granite is refused, and a numeric 7,500 psi default beside
+the moduli is refused; with the moduli removed the figure is read in psi and a per-inch or
+unitless default refused. The crate's 148 tests pass in release.

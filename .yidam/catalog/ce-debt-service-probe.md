@@ -98,3 +98,12 @@ $100, spending and service 0.9228 under the cap's 1.90. At 4% the first year's s
 and 1730.5 and nothing is owed after 7.23 budget years. Serviced at Fort Worth's share, 446.5 a
 year, the ring is never paid down at 4%, its interest alone, 566.9 in the first year, being
 more, and at no interest takes 31.74 budget years.
+
+Re-read at 5c9e0149 and c435ac1d, civic-infrastructure at 6024615. The ad-valorem line's GO
+coupons, 2% to 5% and the 2025 series at 5% at verified, and a 20-year term at inference, are
+printed beside the ledger's 4%, and the ledger is run at each: the ring is paid down in 7.22
+budget years at 4%, 6.29 at 0%, 8.59 at 8%, 6.72 at 2% and 7.51 at 5%, its debt service about
+110.7% of the levy each year. The level payment clearing the ring's 14,172.7 in the bonds' 20
+years is 866.8 at 2% (42.6% of the levy) and 1,137.3 at 5% (55.9%) beside Fort Worth's 21.9%. From
+c435ac1d it reads go_outstanding and debt_limit the day the line carries them in a stock unit,
+and prints that the pack carries neither.

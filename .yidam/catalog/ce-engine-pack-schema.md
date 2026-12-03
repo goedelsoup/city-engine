@@ -209,3 +209,11 @@ still validates. The loader mirrors it as pack::CostComponent, Option on Cost, w
 Display giving the schema's spelling; the loader test holds the five values, the absence and
 refuses "upkeep", "Renewal", "debt_service" and "". The pinned civic-infrastructure pack at
 9db9476c carries it on no line.
+
+At c435ac1d the schema gains moneyStockUnit, `^(1000 )?USD(19|20)[0-9]{2}$`, a stock of money in
+one year's dollars, allowed in designPoint.unit only: "the year is never converted", no year
+field beside it, and nominal sums due in later years are not carried in it. The loader mirrors it
+as pack::MoneyStock in PointUnit::Stock, the thousands converted and the year kept; "1000 USD1990"
+still parses as the listed unit. The loader test reads 1000 USD2025 at 826,890 as 826,890,000 and
+refuses a stock with a year beside it, "USD" and "USD2025/yr". The pinned pack carries no such
+point.
