@@ -287,6 +287,42 @@ impl<'de> Deserialize<'de> for MoneyUnit {
     }
 }
 
+/// A stock of money in one year's US dollars, optionally in thousands, per nothing: `USD2025`,
+/// `1000 USD2025`. A balance as it stands at a date, as a debt outstanding, read in that year's
+/// dollars. The year is never converted, as [`MoneyUnit`]'s is not; a sum a contract fixes for a
+/// later year has no price year and is not one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MoneyStock {
+    pub thousands: bool,
+    pub year: u16,
+}
+
+impl MoneyStock {
+    /// The value in dollars of [`year`](Self::year).
+    pub fn to_si(self, v: f64) -> f64 {
+        v * if self.thousands { 1000.0 } else { 1.0 }
+    }
+
+    pub fn parse(s: &str) -> Result<Self, String> {
+        let (thousands, rest) = match s.strip_prefix("1000 ") {
+            Some(r) => (true, r),
+            None => (false, s),
+        };
+        let year = rest
+            .strip_prefix("USD")
+            .filter(|y| y.len() == 4 && y.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|y| y.parse().ok())
+            .ok_or_else(|| format!("{s:?} is not a stock of money: USD and a year, optionally in thousands"))?;
+        Ok(MoneyStock { thousands, year })
+    }
+}
+
+impl std::fmt::Display for MoneyStock {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}USD{}", if self.thousands { "1000 " } else { "" }, self.year)
+    }
+}
+
 /// What a revenue rate is per, in the pack's spelling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RatePer {
@@ -503,13 +539,16 @@ impl Unit {
 
 /// The unit of a design point a rate's source prints beside the rate: the line's own rate unit
 /// (a part of the rate, a portion earmarked, a cap), a listed [`Unit`] (a use in CCF, a share in
-/// %, a stock in lane-mi) or dated money per what it is per (a ceiling in `USD2025/lane-mi`).
-/// Spelled as the source spells it; a unit none of the three parse is a pack error.
+/// %, a stock in lane-mi), dated money per what it is per (a ceiling in `USD2025/lane-mi`) or a
+/// dated stock of money (a debt outstanding in `USD2025`). Spelled as the source spells it; a
+/// unit none of the four parse is a pack error. A listed unit is tried before a stock, so
+/// `1000 USD1990`, a household's income on the list, stays the listed unit.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum PointUnit {
     Rate(RevenueUnit),
     Quantity(Unit),
     Money(MoneyUnit),
+    Stock(MoneyStock),
 }
 
 impl PointUnit {
@@ -520,9 +559,12 @@ impl PointUnit {
         if let Ok(u) = MoneyUnit::parse(s) {
             return Ok(PointUnit::Money(u));
         }
-        serde_json::from_value::<Unit>(serde_json::Value::String(s.to_owned()))
-            .map(PointUnit::Quantity)
-            .map_err(|_| format!("{s:?} is not a design point's unit: a revenue unit, a money unit or a unit on the schema's list"))
+        if let Ok(u) = serde_json::from_value::<Unit>(serde_json::Value::String(s.to_owned())) {
+            return Ok(PointUnit::Quantity(u));
+        }
+        MoneyStock::parse(s).map(PointUnit::Stock).map_err(|_| {
+            format!("{s:?} is not a design point's unit: a revenue unit, a money unit, a unit on the schema's list or a stock of money")
+        })
     }
 
     /// The value in SI, as the unit it is converts: dollars per SI measure of a rate or of
@@ -532,6 +574,7 @@ impl PointUnit {
             PointUnit::Rate(u) => u.to_si(v),
             PointUnit::Quantity(u) => u.to_si(v),
             PointUnit::Money(u) => u.to_si(v),
+            PointUnit::Stock(u) => u.to_si(v),
         }
     }
 
@@ -540,6 +583,7 @@ impl PointUnit {
         match self {
             PointUnit::Rate(u) => u.year,
             PointUnit::Money(u) => Some(u.year),
+            PointUnit::Stock(u) => Some(u.year),
             PointUnit::Quantity(_) => None,
         }
     }
@@ -550,6 +594,7 @@ impl std::fmt::Display for PointUnit {
         match self {
             PointUnit::Rate(u) => u.fmt(f),
             PointUnit::Money(u) => u.fmt(f),
+            PointUnit::Stock(u) => u.fmt(f),
             PointUnit::Quantity(u) => {
                 let s = serde_json::to_value(u).map_err(|_| std::fmt::Error)?;
                 f.write_str(s.as_str().unwrap_or_default())
@@ -635,6 +680,13 @@ mod tests {
         assert!(close(Unit::Degree.to_si(180.0), std::f64::consts::PI));
         assert!(close(Unit::Month.to_si(12.0), Unit::Year.to_si(1.0)));
         assert!(close(Unit::PercentPerYear.to_si(8.0), Unit::PerYear.to_si(0.08)));
+        // A debt outstanding is dollars of its year, in thousands or not, and per nothing.
+        assert_eq!(PointUnit::parse("USD2025"), Ok(PointUnit::Stock(MoneyStock { thousands: false, year: 2025 })));
+        assert!(close(PointUnit::parse("1000 USD2025").unwrap().to_si(826_890.0), 826_890_000.0));
+        assert_eq!(PointUnit::parse("1000 USD2025").unwrap().year(), Some(2025));
+        assert_eq!(PointUnit::parse("1000 USD1990"), Ok(PointUnit::Quantity(Unit::ThousandUsd1990)));
+        assert_eq!(PointUnit::parse("USD2025").unwrap().to_string(), "USD2025");
+        assert!(PointUnit::parse("USD").is_err() && PointUnit::parse("USD25").is_err() && PointUnit::parse("USD2025/yr").is_err());
         for u in [
             Unit::KilometrePerHour,
             Unit::Percent,
@@ -709,15 +761,17 @@ mod tests {
     }
 
     #[test]
-    fn a_design_point_s_unit_is_a_rate_s_a_listed_one_or_dated_money_and_a_lane_mile_is_1609_344_lane_metres() {
+    fn a_design_point_s_unit_is_a_rate_s_a_listed_one_dated_money_or_a_dated_stock_and_a_lane_mile_is_1609_344_lane_metres() {
         assert_eq!(PointUnit::parse("USD/100 USD").unwrap(), PointUnit::Rate(RevenueUnit::parse("USD/100 USD").unwrap()));
         assert_eq!(PointUnit::parse("CCF").unwrap(), PointUnit::Quantity(Unit::HundredCubicFeet));
         assert_eq!(PointUnit::parse("lane-mi").unwrap(), PointUnit::Quantity(Unit::LaneMile));
         assert_eq!(PointUnit::parse("USD2025/lane-mi").unwrap(), PointUnit::Money(MoneyUnit::parse("USD2025/lane-mi").unwrap()));
-        for s in ["USD/100 USD", "%", "CCF", "lane-mi", "USD2025/lane-mi", "1000 USD2025/lane-mi", "USD2025/CCF"] {
+        for s in ["USD/100 USD", "%", "CCF", "lane-mi", "USD2025/lane-mi", "1000 USD2025/lane-mi", "USD2025/CCF", "USD2025", "1000 USD2025"]
+        {
             assert_eq!(PointUnit::parse(s).unwrap().to_string(), s);
         }
-        for s in ["USD", "lane-miles", "USD2025", "percent"] {
+        // Dollars alone, dated, are a stock of money; undated, they are no unit.
+        for s in ["USD", "lane-miles", "USD25", "percent"] {
             assert!(PointUnit::parse(s).is_err(), "{s}");
         }
         assert_eq!(PointUnit::parse("lane-mi").unwrap().year(), None);

@@ -225,6 +225,11 @@
         "employees/commercial-industrial acre"
       ]
     },
+    "moneyStockUnit": {
+      "type": "string",
+      "pattern": "^(1000 )?USD(19|20)[0-9]{2}$",
+      "description": "A stock of money in one year's US dollars, per nothing: USD then the price year, optionally in thousands (1000 USD), as a debt outstanding at a date is read in that year's dollars. Taken only as a design point's unit. The loader converts the thousands and never the year, and a point in it carries its year in the unit and none beside it. A sum a contract fixes for a later year, as a principal falling due, has no price year and is not carried in it. 1000 USD1990, on the unit list, stays the listed unit."
+    },
     "moneyUnit": {
       "type": "string",
       "pattern": "^(1000 )?USD(19|20)[0-9]{2}/(lane-mi\\*in|lane-mi|ft|mi|dwelling|ft\\^2)$",
@@ -1183,9 +1188,12 @@
             },
             {
               "$ref": "#/$defs/moneyUnit"
+            },
+            {
+              "$ref": "#/$defs/moneyStockUnit"
             }
           ],
-          "description": "The unit the source prints the point in: the line's own rate unit for a part of the rate, a portion of it or a cap on it; a unit on the list for a use (CCF), a share (%) or a stock (lane-mi); or dated money per what it is per for a figure in dollars (USD2025/lane-mi). The loader refuses a rate unit other than the line's."
+          "description": "The unit the source prints the point in: the line's own rate unit for a part of the rate, a portion of it or a cap on it; a unit on the list for a use (CCF), a share (%) or a stock (lane-mi); dated money per what it is per for a figure in dollars (USD2025/lane-mi); or a dated stock of money for a balance in dollars (USD2025). The loader refuses a rate unit other than the line's."
         },
         "year": {
           "type": "string",

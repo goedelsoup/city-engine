@@ -13,8 +13,11 @@
 //! obligation bond terms (`go_coupon_low`, `go_coupon_high`, `go_series_2025_coupon`, `go_term`):
 //! the ledger is run at each coupon as well, and the level payment that would clear the ring in
 //! the bonds' term is set beside Fort Worth's debt service. The coupons are nominal rates and the
-//! ledger's debt is held in 2025 dollars, so they are comparators, not a reading of its rate. Spending is averaged over 100 years, as the viewer's is, and the lines are held as
-//! the ring leaves them.
+//! ledger's debt is held in 2025 dollars, so they are comparators, not a reading of its rate.
+//! The debt the city's rate services and the most Texas law lets it owe are read too, the day the
+//! line carries them in a stock of money (`go_outstanding`, `debt_limit`), and set beside the
+//! ring's debt and the game's limit of budget years' takings. Spending is averaged over 100
+//! years, as the viewer's is, and the lines are held as the ring leaves them.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example debt-service-probe
@@ -110,6 +113,27 @@ fn main() -> Result<(), String> {
         "Fort Worth's general obligation bonds, from the pack's ad-valorem line: coupons {low}% to {high}% ({low_tier:?}, {high_tier:?}), the 2025 series at {series}% ({series_tier:?}), a {term}-year term ({term_tier:?}); nominal rates, beside the ledger's {:.0}% on debt held in 2025 dollars",
         pct(borrowing.rate)
     );
+    for (key, what) in [("go_outstanding", "general obligation bonds outstanding"), ("debt_limit", "debt limit")] {
+        let stock = civic
+            .revenues
+            .iter()
+            .filter(|r| r.component == pack::model::Component::AdValorem)
+            .flat_map(|r| r.design_points.iter().flatten())
+            .find(|p| p.key == key);
+        match stock {
+            Some(p) if matches!(p.unit, pack::PointUnit::Stock(_)) => println!(
+                "  Fort Worth's {what}: {:.1} thousand {} ({:?}), {:.1} times the ring's {:.1}; the game's limit is {} budget years of takings",
+                p.unit.to_si(p.value) / 1e3,
+                p.unit,
+                p.tier,
+                p.unit.to_si(p.value) / owed,
+                owed / 1e3,
+                borrowing.limit
+            ),
+            Some(p) => return Err(format!("{key} is in {}, not a stock of money", p.unit)),
+            None => println!("  the pack carries no {key}, Fort Worth's {what}"),
+        }
+    }
     let mut rates = vec![borrowing.rate, 0.0, 0.08];
     for c in [low, high, series] {
         let c = c / 100.0;

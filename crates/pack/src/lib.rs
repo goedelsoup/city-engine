@@ -16,7 +16,7 @@ pub mod units;
 pub use load::{inference_uses, load, load_str, LoadError};
 pub use model::*;
 pub use tier::Tier;
-pub use units::{MoneyUnit, PointUnit, RevenueUnit, Unit};
+pub use units::{MoneyStock, MoneyUnit, PointUnit, RevenueUnit, Unit};
 
 /// The city-engine checkout: the nearest directory at or above the current one holding
 /// corpora.toml.
