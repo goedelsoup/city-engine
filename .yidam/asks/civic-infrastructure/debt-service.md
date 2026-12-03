@@ -19,6 +19,16 @@ for every design point the rate nodes hold. Not yet carried over.
 since `9db9476` the corpus has a compute and a regen and no node or pack line moved, so every
 question here stands as drafted. Not yet carried over.
 
+**Re-read** at civic-infrastructure `6024615`, the engine's re-pin, in city-engine's
+repin-civic-infrastructure Extraction. Questions 1 and 3 are answered there: the ad-valorem line
+carries the general-obligation coupons, 2% to 5% and the 2025 series at 5% `[verified]`, and a
+20-year term `[inference]`, and the split and the Charter cap as design points, which the engine
+reads from city-engine `2691ed98` in place of its two defaults. The instrument node now holds
+the debt stock and its maturity schedules, and the §1331.051 limit, for questions 2 and 4, but
+the pack carries none of them for want of a unit for a stock of money. The engine's answer to
+the corpus's draft on that unit is [money-stock-unit.md](money-stock-unit.md). Questions 2 and 4
+wait on it, so this stays open.
+
 ---
 
 ## What the corpus already says
