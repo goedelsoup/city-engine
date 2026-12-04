@@ -1,9 +1,9 @@
 //! The shape of the water bill the game charges its dwellings, beside what civic-infrastructure's
-//! nodes hold around the pack. The game bills every account `water-use-per-account` a month in
+//! nodes hold around the pack. The game bills every account `billed_water_usage` a month in
 //! every month, Fort Worth's billed residential average. First the game's bill at that use and
 //! its service charge's share beside the utility's fixed-to-variable target
-//! (`water-fixed-revenue-share`); then the bill at the billed winter volume, which the report
-//! reads as indoor use (`water-indoor-use-per-account`), the part of a year's use and of its
+//! (`fixed_revenue_target`); then the bill at the billed winter volume, which the report
+//! reads as indoor use (`billed_sewer_volume`), the part of a year's use and of its
 //! charge that is water used outside, and a year of three winter months at the indoor volume with
 //! the rest raised to keep the average, which bills as the flat year does while every month lies
 //! in one block; then a block of the starter city's dwellings billed as one account each beside the

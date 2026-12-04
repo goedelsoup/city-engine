@@ -210,6 +210,10 @@ description: |
   from the re-pinned packs, refusing each of the fourteen defaults that stood for them, and
   game_sample_traveller is deleted, game_traveller reading the sample's four values in play.
   [verified] Source: [the binding crate](../../catalog/ce-binding.md) at afddd516.
+  From 2691ed98 the binding reads the rate split and cap, the PAYGo portion, the water volumes and
+  target and HERS's thicknesses from civic-infrastructure's pack at 6024615, refusing each of the
+  twelve defaults that stood for them, and reads the subgrade modulus as a selection of the
+  pack's moduli. [verified] Source: [the binding crate](../../catalog/ce-binding.md) at 2691ed98.
 properties:
   crate: binding
   source_path: crates/binding

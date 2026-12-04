@@ -1,7 +1,7 @@
 //! What the city's budget spends on its streets beside Fort Worth's pay-as-you-go portion of its
 //! property tax rate. First the PAYGo portion dedicated to street maintenance and other capital
-//! needs and the most it could put on a lane-mile a year, read around civic-infrastructure's pack
-//! (`street-paygo-rate`, `street-paygo-per-lane-mile`, `StreetRevenueDefaults`). Then, for the
+//! needs, from civic-infrastructure's pack (its `paygo` design point), and the most it could put on
+//! a lane-mile a year, read around the pack (`street-paygo-per-lane-mile`, `StreetRevenueDefaults`). Then, for the
 //! starter city as founded, with the ring round the grid (`StarterCity::ring`) built at once and
 //! its works not yet open, when each street they meet keeps one through lane fewer each way and
 //! the ring is not laid, and with the ring open, the street improvements line in carried 2025

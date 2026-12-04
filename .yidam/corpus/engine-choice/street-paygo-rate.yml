@@ -1,5 +1,5 @@
 class: engine-choice
-label: "Street PAYGo rate: Fort Worth's 7.25-cent pay-as-you-go portion of its $0.6725, a comparator for the street line"
+label: "Street PAYGo rate: Fort Worth's 7.25-cent pay-as-you-go portion of its $0.6725, a comparator for the street line (retired)"
 description: |
   A gameplay default, not a corpus claim, read by nothing in play: the portion of Fort Worth's
   property tax rate dedicated to pay-as-you-go funding for street maintenance and other capital
@@ -38,6 +38,15 @@ description: |
   From e6ba169b the binding also refuses it the day the pack's rate line carries a design point
   read from its node, the field the gathered draft asks for existing from ca8bf504. [verified]
   Source: [the binding crate](../../catalog/ce-binding.md) at e6ba169b.
+  Retired at 2691ed98. civic-infrastructure's pack, re-pinned at 6024615, carries the pay-as-you-go
+  portion as the ad-valorem line's design point paygo, 0.0725 USD/100 USD for FY2025 at
+  inference, with lane_miles_maintained 8,622 lane-mi at verified, so the binding reads the
+  portion by key. The ceiling a lane-mile stays a default: the pack carries neither the taxable
+  value nor a ceiling in money a lane-mile. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) and [the binding crate](../../catalog/ce-binding.md),
+  both read at 2691ed98. The gameplay defaults no longer hold the entry. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 2691ed98. The rest gives the
+  entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: street-paygo-rate

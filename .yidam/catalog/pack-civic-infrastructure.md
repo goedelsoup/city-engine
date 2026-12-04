@@ -145,3 +145,17 @@ the rate of new pipe", and shamir-and-howard-1979-and-tabesh-et-al-2009-restated
 observed range of 0.05 to 0.15 1/yr. A third price index, FHWA's National Highway Construction
 Cost Index, is quarterly from 2003 Q1 to 2025 Q2, with a quarter field, no annual value, and a
 base_note in place of a printed base. Nothing else is removed or changed; there are no fixtures.
+
+Re-read at f8eff523, pinned at civic-infrastructure 6024615042ae. The unit map adds in and psi:
+the HERS-ST set carries df_flexible_50000_esal to df_flexible_over_7000000_esal, 1.5 to 5.5 in at
+verified, and the AASHTO 1993 equation's set m_r_silty_clay 7,500 and m_r_soft_clay 3,800 psi at
+verified. Each revenue line carries design points: the fixed line fixed_revenue_target 30 %, the
+volume line billed_water_usage 10.09 and billed_sewer_volume 6 CCF, and the ad-valorem line
+general_operating 0.525, debt_service 0.1475, paygo 0.0725 (inference), constitution_cap 2.5 and
+charter_cap 1.9 USD/100 USD, lane_miles_maintained 8,622 lane-mi, go_coupon_low 2, go_coupon_high
+5 and go_series_2025_coupon 5 %/yr, and go_term 20 yr (inference). Every cost line carries its
+component: the HERS 2002 resurfacing and reconstruction lines renewal, the CP24 2016 resurfacing
+and reconstruction lines capital, the add-lane and realignment lines capital. The design-ESAL
+model gains a ninth set, sudas-2019-iowa-urban-truck-classes-flexible, SUDAS's class factors
+(class 9 1.273) and each mix's class shares at verified. No debt stock, schedule or debt limit is
+carried, for want of a unit for a stock of money.

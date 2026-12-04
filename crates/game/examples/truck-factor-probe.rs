@@ -1,6 +1,6 @@
 //! What the heavy vehicle's truck factor does to the starter city, read against every factor
 //! civic-infrastructure's pack exports: its outstanding item 5. The pack's design-ESAL model
-//! carries eight sets of truck factors, by FHWA class or vehicle type or, in SUDAS's, for a whole
+//! carries nine sets of truck factors, by FHWA class or vehicle type or, in one of SUDAS's two, for a whole
 //! urban truck mix, and prefers none; the game takes NHI-05-037's class 9 for its one heavy
 //! vehicle and that set's light vehicle for a car (`pavement-esal-heavy-factor`). The probe
 //! designs every link's pavement for its founding weekday ESALs under each pairing of a car's
@@ -91,6 +91,10 @@ fn main() -> Result<(), String> {
         ("SUDAS Type B mix, NHI car", light, "sudas-2019-iowa-urban-truck-mixes-flexible", "tf_type_b"),
         ("SUDAS Type C mix, NHI car", light, "sudas-2019-iowa-urban-truck-mixes-flexible", "tf_type_c"),
         ("SUDAS Type A mix, Fwa car", car_fwa, "sudas-2019-iowa-urban-truck-mixes-flexible", "tf_type_a"),
+        ("SUDAS class 5", light, "sudas-2019-iowa-urban-truck-classes-flexible", "tf_class_5"),
+        ("SUDAS class 6", light, "sudas-2019-iowa-urban-truck-classes-flexible", "tf_class_6"),
+        ("SUDAS class 8", light, "sudas-2019-iowa-urban-truck-classes-flexible", "tf_class_8"),
+        ("SUDAS class 9", light, "sudas-2019-iowa-urban-truck-classes-flexible", "tf_class_9"),
     ];
     println!("pairing                                          car     heavy  weekday ESALs  heavy %  SN least / median / most  HERS floor  psi at {years} yr, heavy x{k}  worn");
     let read = |label: &str, car: f64, heavy: f64| {
@@ -157,6 +161,20 @@ fn main() -> Result<(), String> {
             "ts-w-working-paper-3-pdf-1998-loaded-flexible",
             "tf_3_s2",
         ),
+        (
+            "SUDAS class 5 and 9",
+            "sudas-2019-iowa-urban-truck-classes-flexible",
+            "tf_class_5",
+            "sudas-2019-iowa-urban-truck-classes-flexible",
+            "tf_class_9",
+        ),
+        (
+            "SUDAS class 6 and 9",
+            "sudas-2019-iowa-urban-truck-classes-flexible",
+            "tf_class_6",
+            "sudas-2019-iowa-urban-truck-classes-flexible",
+            "tf_class_9",
+        ),
     ];
     for (label, s1, n1, s2, n2) in &weighed {
         let tf = (su * factor(s1, n1)? + comb * factor(s2, n2)?) / (su + comb);
@@ -175,5 +193,34 @@ fn main() -> Result<(), String> {
         design.terminal,
         sudas.parameters.iter().map(|q| format!("{} {}", q.name, q.value.map_or("-".to_string(), |v| v.to_string()))).collect::<Vec<_>>().join(", ")
     );
+
+    // 4. From civic-infrastructure's 6024615 the same table's class factors and each mix's class
+    //    shares are carried too; the shares weigh the class factors back into the composites.
+    let classes = set("sudas-2019-iowa-urban-truck-classes-flexible")?;
+    let share = |name: &str| -> Result<f64, String> {
+        let q = classes.get(name).ok_or_else(|| format!("{} carries no {name}", classes.id))?;
+        (q.unit == pack::Unit::Percent).then_some(()).ok_or_else(|| format!("{name} is not in %"))?;
+        q.value.map(|v| v / 100.0).ok_or_else(|| format!("{name} has no value"))
+    };
+    for (mix, composite) in [("a", "tf_type_a"), ("b", "tf_type_b"), ("c", "tf_type_c")] {
+        let (mut weighed, mut shares) = (0.0, 0.0);
+        for class in [4, 5, 6, 8, 9] {
+            let s = share(&format!("share_class_{class}_type_{mix}"))?;
+            let specific = format!("tf_class_{class}_type_{mix}");
+            let tf = if classes.get(&specific).is_some() {
+                factor(classes.id.as_str(), &specific)?
+            } else {
+                factor(classes.id.as_str(), &format!("tf_class_{class}"))?
+            };
+            weighed += s * tf;
+            shares += s;
+        }
+        println!(
+            "SUDAS Type {}: class shares sum to {:.0}%, weighing the class factors to {weighed:.3} beside the composite {:.3}",
+            mix.to_uppercase(),
+            shares * 100.0,
+            factor("sudas-2019-iowa-urban-truck-mixes-flexible", composite)?
+        );
+    }
     Ok(())
 }

@@ -6,7 +6,7 @@
 //! factor 1.692 (2 %/yr over 50 years) beside the 15-year flexible life, and HERS-ST's Eq. 4.1,
 //! by which every resurfacing or reconstruction raises the structural number to at least
 //! NEWSNC1 + NEWSNC2 · D_f, D_f Table 4-9's thickness for the ESALs forecast over the design
-//! life, read here around the pack (`pavement-hers-thickness-*`). The probe prints, over the
+//! life, which the pack's HERS set carries. The probe prints, over the
 //! links that carry any ESALs: the growth the engine's own development produces over `rounds`
 //! rounds against the factors it could design to; the structural numbers, first improvements,
 //! improvements and street line a year over `years` at each factor; what HERS's floor would raise

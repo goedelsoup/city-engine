@@ -1,6 +1,7 @@
 ---
-pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
-status: open
+pin: 6024615042aef789d1757fed5fc590c35e980c2c
+status: answered
+answered_at: 6024615042aef789d1757fed5fc590c35e980c2c
 ---
 # Prompt for civic-infrastructure: the class-by-class rows behind SUDAS's urban truck mixes
 
@@ -10,7 +11,14 @@ never writes to a corpus.
 `model/design-esal-accumulation.yml`, the three `parameter/design-esal-accumulation-tf-type-*-2019.yml`
 nodes, `load-condition/traffic-loading-esal.yml` and the SUDAS catalog
 `wayback-20250626082346-https-www-intrans-iastate-edu-wp.md`.
-**Status:** drafted in city-engine's truck-factors Investigation, from main at `b8c66358`, with
+**Status:** question 1 answered at civic-infrastructure `6024615` (its decision `3b94bbe`),
+re-pinned in city-engine's repin-civic-infrastructure Extraction (`f8eff523`): a ninth set,
+`sudas-2019-iowa-urban-truck-classes-flexible`, carries SUDAS's class factors and each mix's class
+shares, and at `5c9e0149` the truck-factor probe recomposes the composites from them. Question 2
+is not answered in the pack, and nothing in play turns on it. The heavy vehicle's factor stays
+the selection of NHI's class 9 until the run's close asks it.
+
+**Status before this pin:** drafted in city-engine's truck-factors Investigation, from main at `b8c66358`, with
 the truck-factor probe at `ded961a6`. Not yet carried over. The engine asks for nothing it needs
 to run; it asks what would let a street's known truck mix be read at the assumptions SUDAS
 states.

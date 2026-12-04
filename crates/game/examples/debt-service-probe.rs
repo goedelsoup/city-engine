@@ -1,7 +1,7 @@
 //! What the city's ledger pays on its debt beside Fort Worth's debt service rate. First the
 //! levied rate's split into general operating and debt service and the City Charter's cap on the
-//! whole, read around civic-infrastructure's pack (`property-tax-rate-split`,
-//! `property-tax-rate-cap`, `DebtServiceDefaults`). Then, for the starter city with the ring
+//! whole, from civic-infrastructure's pack (its `general_operating`, `debt_service` and
+//! `charter_cap` design points, `DebtServiceDefaults`). Then, for the starter city with the ring
 //! round the grid (`StarterCity::ring`) built at once on an empty ledger that borrows
 //! (`BorrowingDefaults`) and run until its works open (`Game::run_works`), each budget year's interest booked, principal paid down and debt
 //! service in carried 2025 dollars, as a share of the property tax levy and as a rate per $100
@@ -9,8 +9,15 @@
 //! service together would take beside the cap, until nothing is owed, at the game's 4% and at 0
 //! and 8%, booked in steps of a hundredth of a budget year; and how long the ring would take to
 //! pay down if the city serviced it at Fort Worth's share of its levy instead of with its whole
-//! surplus. Spending is averaged over 100 years, as the viewer's is, and the lines are held as
-//! the ring leaves them.
+//! surplus. From civic-infrastructure's 6024615 the ad-valorem line also carries the city's general
+//! obligation bond terms (`go_coupon_low`, `go_coupon_high`, `go_series_2025_coupon`, `go_term`):
+//! the ledger is run at each coupon as well, and the level payment that would clear the ring in
+//! the bonds' term is set beside Fort Worth's debt service. The coupons are nominal rates and the
+//! ledger's debt is held in 2025 dollars, so they are comparators, not a reading of its rate.
+//! The debt the city's rate services and the most Texas law lets it owe are read too, the day the
+//! line carries them in a stock of money (`go_outstanding`, `debt_limit`), and set beside the
+//! ring's debt and the game's limit of budget years' takings. Spending is averaged over 100
+//! years, as the viewer's is, and the lines are held as the ring leaves them.
 //! A probe; output is evidence about the engine, never about cities.
 //!
 //!     cargo run --release -p game --example debt-service-probe
@@ -20,6 +27,21 @@ use game::{
 };
 
 const STEP: f64 = 0.01;
+
+/// The design point `key` on the pack's ad-valorem line, its value and tier, required in `unit`.
+fn bond_term(civic: &pack::Pack, key: &str, unit: pack::units::Unit) -> Result<(f64, pack::Tier), String> {
+    let p = civic
+        .revenues
+        .iter()
+        .filter(|r| r.component == pack::model::Component::AdValorem)
+        .flat_map(|r| r.design_points.iter().flatten())
+        .find(|p| p.key == key)
+        .ok_or_else(|| format!("the pack's ad-valorem line carries no {key}"))?;
+    if p.unit != pack::PointUnit::Quantity(unit) {
+        return Err(format!("{key} is in {}, not {}", p.unit, unit.symbol()));
+    }
+    Ok((p.value, p.tier))
+}
 
 /// The budget years paying `a_year` on `owed` at `rate` a year, compounded yearly, takes to owe
 /// nothing, or `None` if the payment never clears the interest.
@@ -81,8 +103,46 @@ fn main() -> Result<(), String> {
         spends / 1e3,
         (takes - spends) / 1e3
     );
+    let civic = pack::load(&root.join("packs/civic-infrastructure.json")).map_err(|e| e.to_string())?;
+    let percent = pack::units::Unit::PercentPerYear;
+    let (low, low_tier) = bond_term(&civic, "go_coupon_low", percent)?;
+    let (high, high_tier) = bond_term(&civic, "go_coupon_high", percent)?;
+    let (series, series_tier) = bond_term(&civic, "go_series_2025_coupon", percent)?;
+    let (term, term_tier) = bond_term(&civic, "go_term", pack::units::Unit::Year)?;
+    println!(
+        "Fort Worth's general obligation bonds, from the pack's ad-valorem line: coupons {low}% to {high}% ({low_tier:?}, {high_tier:?}), the 2025 series at {series}% ({series_tier:?}), a {term}-year term ({term_tier:?}); nominal rates, beside the ledger's {:.0}% on debt held in 2025 dollars",
+        pct(borrowing.rate)
+    );
+    for (key, what) in [("go_outstanding", "general obligation bonds outstanding"), ("debt_limit", "debt limit")] {
+        let stock = civic
+            .revenues
+            .iter()
+            .filter(|r| r.component == pack::model::Component::AdValorem)
+            .flat_map(|r| r.design_points.iter().flatten())
+            .find(|p| p.key == key);
+        match stock {
+            Some(p) if matches!(p.unit, pack::PointUnit::Stock(_)) => println!(
+                "  Fort Worth's {what}: {:.1} thousand {} ({:?}), {:.1} times the ring's {:.1}; the game's limit is {} budget years of takings",
+                p.unit.to_si(p.value) / 1e3,
+                p.unit,
+                p.tier,
+                p.unit.to_si(p.value) / owed,
+                owed / 1e3,
+                borrowing.limit
+            ),
+            Some(p) => return Err(format!("{key} is in {}, not a stock of money", p.unit)),
+            None => println!("  the pack carries no {key}, Fort Worth's {what}"),
+        }
+    }
+    let mut rates = vec![borrowing.rate, 0.0, 0.08];
+    for c in [low, high, series] {
+        let c = c / 100.0;
+        if !rates.iter().any(|&r| (r - c).abs() < 1e-12) {
+            rates.push(c);
+        }
+    }
     let mut whole_surplus = f64::NAN;
-    for rate in [borrowing.rate, 0.0, 0.08] {
+    for rate in rates {
         let mut a = l.clone();
         a.borrow(BorrowingDefaults { rate, ..borrowing.clone() });
         println!("at {:.0}% a year:", pct(rate));
@@ -131,5 +191,17 @@ fn main() -> Result<(), String> {
         pct(borrowing.rate),
         at_share(0.0)
     );
+    for c in [low, high] {
+        let c = c / 100.0;
+        let a_year = owed * c / (1.0 - (1.0 + c).powf(-term));
+        println!(
+            "  the level payment clearing the ring's {:.1} in the bonds' {term} years at {:.0}% is {:.1} a year, {:.1}% of the levy beside Fort Worth's {:.1}%; arithmetic beside the ledger",
+            owed / 1e3,
+            pct(c),
+            a_year / 1e3,
+            pct(a_year / levy),
+            pct(r.debt_service_share())
+        );
+    }
     Ok(())
 }

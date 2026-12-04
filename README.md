@@ -449,11 +449,11 @@ period with no growth, as civic-infrastructure's design-ESAL model accumulates t
 structural number the pack's AASHTO 1993 flexible equation gives for them, on a 7,500 psi
 subgrade at mean reliability, worn out at serviceability 2.5. The starter city's streets take
 2.89 to 3.41 (`--example street-design-probe`). The subgrade is a gameplay default
-(`pavement-subgrade-resilient-modulus-psi`), FHWA's baseline silty clay: civic-infrastructure
-holds that soil and a 3,800 psi soft clay, both out of the pack at `9db9476c` for want of a psi
-unit, which the schema holds from `00053a55`; from `3a74251f` the binding reads the default in
-psi, the unit the equation's regression takes, and the day the pack carries the two moduli the
-default must name one of them, a figure beside them refused. On the soft clay the same streets
+(`pavement-subgrade-resilient-modulus-psi`), FHWA's baseline silty clay: civic-infrastructure's
+pack carries that soil and a 3,800 psi soft clay from `6024615` (`m_r_silty_clay`,
+`m_r_soft_clay`), in psi, the unit the equation's regression takes, and from `2691ed98` the
+default names `m_r_silty_clay` and the binding reads its value from the pack, refusing a name
+the set does not carry and a figure beside the moduli. On the soft clay the same streets
 would take 3.75 to 4.38 (`--example street-design-probe -- 15 3800`), still under HERS's
 floors. The factors are the pack's, at `[inference]`
 for their unit, and so are the period, a flexible pavement's initial service life, the
@@ -504,19 +504,18 @@ weighed so, NHI's classes 5 and 9 give 0.519 and Pavement Interactive's 0.521, b
 Type A 0.492, half the default, while class 6 for the single unit gives 1.263. A smaller factor
 builds a thinner street, and the thinner street is the more sensitive to heavy traffic beyond its
 design: with the industrial parks' heavy share times 1.5, the mean serviceability after 15 years
-is 1.47 at class 9 and 0.33 at class 5. The default stands; which factor the heavy vehicle takes
+is 1.47 at class 9 and 0.33 at class 5. From `6024615` a ninth set carries SUDAS's class factors
+and each mix's class shares: its class 9, 1.273, gives 31,395 ESALs and a median structural
+number of 3.11, and weighed by QRFM's mix its classes 5 and 9 give 0.602; the class shares
+recompose each mix's composite. The default stands; which factor the heavy vehicle takes
 is the engine's choice, and the corpus's open sentence on which set fits a street is left where
 it is.
 An improvement leaves the structural number as it was. civic-infrastructure's HERS node holds
 otherwise, at `[verified]`: every resurfacing or reconstruction raises it to at least
 1.5 + 0.75 an inch of D_f, Table 4-9's thickness for the ESALs forecast over the design life,
-and the pack at `9db9476c` omits the six thicknesses for want of an inch unit, the one reason
-its omissions list gives. The schema holds the inch from `7f56928c`, as `in` converted to
-metres, and from `c06c2a4a` the binding reads the six from the HERS set the day the pack carries
-them (`df_flexible_*_esal`, the whole table in inches) and refuses the defaults beside them;
-until civic-infrastructure's generator maps the unit and the engine re-pins, the engine reads
-them around the pack as gameplay defaults (`pavement-hers-thickness-*`), each its node's figure
-in inches, for a probe and nothing in play (`--example street-redesign-probe`). On the starter city the floor is 4.5
+and the pack carries the six thicknesses from `6024615` in inches (`df_flexible_*_esal`, the
+whole table), the schema holding the inch from `7f56928c`. From `2691ed98` the binding reads them
+from the HERS set, for a probe and nothing in play (`--example street-redesign-probe`). On the starter city the floor is 4.5
 for the 49 streets forecast under 2 million ESALs and 5.25 for the 31 over, against structural
 numbers designed at 2.89 to 3.41; a street raised so at its first resurfacing lasts 146 to 423
 years at its day's ESALs and is next improved in year 193 to 547, where the game improves each
@@ -710,8 +709,9 @@ carries to 402 by CPI-U and 559 by the NHCCI; Walski's 1982 relays, 97 and 116 a
 carried by nothing, as no held series prints 1982, and ENR's prints no 2023. Carried by CPI-U
 the renewal lines a series can reach lie within 15 percent of one another and the game's at the
 low end. Every node holds its cost component, renewal or capital; the engine's cost line carries
-a field for it from `10ed2314`, empty in the pack at `9db9476` until the corpus exports it, and
-from `fe7a9850` the renewal line is refused the day it carries any other. The cost line and the
+a field for it from `10ed2314`, which the pack fills on every line from `6024615`, and from
+`fe7a9850` the renewal line is refused the day it carries any other; the replacement line the
+game reads is renewal, so nothing is refused. The cost line and the
 band stand as above.
 The city's water utility bills each of its 1,560 dwellings as one account on a 5/8 by 3/4 inch
 meter using 10.09 CCF a month, Fort Worth's billed residential average, at civic-infrastructure's
@@ -722,8 +722,8 @@ the pack's; the meter, the use and one account a dwelling are gameplay defaults.
 in 2025 dollars and the mains' renewal in 2023's, so the two are shown apart and never netted,
 and the charges pay for the whole utility, with no node to say what share renewal may draw.
 Floor for work is not billed, as the pack's volume rate is residential.
-Two figures the rate nodes hold around the pack are read as comparators, at verified, and set
-beside that bill (`--example water-bill-probe`): the billed winter volume, 6.00 CCF a month,
+Two figures the rate lines carry as design points from `6024615` are read as comparators, at
+verified, and set beside that bill (`--example water-bill-probe`): the billed winter volume, 6.00 CCF a month,
 which Fort Worth reads as indoor use, and the utility's target of 30 percent of water revenue
 taken through its fixed charges. The service charge is 34.0 percent of the game's bill, above
 the target; at the indoor volume alone the bill is 27.43 a month, 329.16 a year, so of a year's
@@ -848,21 +848,29 @@ budget year's takings it would have to save 5.24 budget years before the ring is
 (`--example borrowing-probe`).
 The ledger splits what it pays on that debt into interest and principal at each budget-year close,
 and the budget readout gives the latest closed year's debt service as a share of the property tax
-levy and as a rate per $100 of the taxable base, beside Fort Worth's own rate split read around
-civic-infrastructure's pack: $0.5250 of its $0.6725 for general operating and $0.1475 for debt
-service, with the City Charter's $1.90 cap on the whole, both gameplay defaults the binding
-refuses the day the pack carries the split, as lines or as design points of the rate line, and
-both comparators the game plays nothing by. The
+levy and as a rate per $100 of the taxable base, beside Fort Worth's own rate split, which
+civic-infrastructure's pack carries as design points of the rate line from `6024615`: $0.5250 of
+its $0.6725 for general operating and $0.1475 for debt service, with the City Charter's $1.90 cap
+on the whole, comparators the game plays nothing by. The
 city levies the whole rate and repays with its whole surplus, so with the ring built and open its
 debt service is 110.6% of the levy a year, 0.7440 per $100 against Fort Worth's 0.1475, and
 spending and service together would take 0.92 per $100 under the cap; at Fort Worth's share of the
 levy, 446.5 thousand a year, the ring would never be paid down at 4%, the interest on it alone
 being more, and would take 31.7 budget years at no interest (`--example debt-service-probe`).
+The same line carries the city's general obligation bonds' coupons, 2% to 5% and the 2025 series
+at 5%, and a 20-year term at inference; nominal rates beside a ledger held in 2025 dollars, so
+the ledger's 4% stays a gameplay default and the probe runs it at each coupon beside: the ring is
+paid down in 6.72 budget years at 2% and 7.51 at 5% against 7.22 at 4%, and the level payment
+clearing it in the bonds' 20 years would take 42.6% to 55.9% of the levy against Fort Worth's
+21.9%. The debt the rate services and the most Texas law lets the city owe are held in the
+corpus's node and not yet in the pack; the schema takes a stock of money in one year's dollars as
+a design point's unit from `c435ac1d` (`USD2025`, `1000 USD2025`), and the probe reads
+`go_outstanding` and `debt_limit` the day the line carries them.
 The same pack's rate node holds the 7.25-cent pay-as-you-go portion of the rate that Fort Worth
 dedicates to street maintenance and other capital needs, and its own ceiling of about $10,000 a
-lane-mile a year if all of it went to streets; both are read around the pack as gameplay defaults
-the binding refuses the day the pack carries the portion, as a line or as a design point of the
-rate line, and the budget readout sets the street
+lane-mile a year if all of it went to streets; the pack carries the portion as a design point of
+the rate line from `6024615`, at inference, and the ceiling stays a gameplay default, for the pack
+carries the lane-miles and no ceiling in money; the budget readout sets the street
 improvements line beside them: as founded the streets take 22.9% of the levy, 0.1538 per $100 of
 the taxable base against the portion's 0.0725, and 22.5 thousand a lane-mile against the ceiling's
 10.0; with the ring open, 16.1%, 0.1085 and 11.1 thousand over 29.5 lane-miles, the ring drawing
@@ -2100,7 +2108,7 @@ Fields: corpus node count, open questions, catalog entries, claim counts, genesi
         a built index are both facts about one machine. Ask `yidam phases`,
         `yidam index-status`, or `yidam status --format json`, for those.
 -->
-**368 nodes** · 21 open · 350 sources · claims 2958v / 1188i / 41o · edges 897v / 24i / 0o · genesis 2026-10-18
+**368 nodes** · 21 open · 351 sources · claims 2989v / 1188i / 41o · edges 897v / 24i / 0o · genesis 2026-10-18
 <!-- /REGEN -->
 
 ### Artifacts

@@ -43,6 +43,16 @@ description: |
   [verified] Source: the debt service probe at 23b9022e. The rate now decides whether a city
   paying as Fort Worth pays could ever repay the ring, where the engine's whole-surplus repayment
   still makes it count for under two and a half budget years across 0% to 8%. [inference]
+  Re-read at 2691ed98, civic-infrastructure re-pinned at 6024615. The ad-valorem line carries Fort
+  Worth's general-obligation coupons as design points, go_coupon_low 2 and go_coupon_high 5 %/yr
+  and go_series_2025_coupon 5 %/yr at verified, and go_term 20 yr at inference. They are nominal
+  coupons while the ledger's debt is held in 2025 dollars, so they are comparators and not a
+  reading of this rate; the gap stays absent, for no real rate is carried. The debt-service probe
+  at 5c9e0149 runs the ledger at each: the ring is paid down in 6.72 budget years at 2% and 7.51 at
+  5% against 7.22 at 4%, and the level payment clearing it in 20 years is 42.6% to 55.9% of the
+  levy against Fort Worth's 21.9%. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) and [the debt-service
+  probe](../../catalog/ce-debt-service-probe.md) at 5c9e0149.
 properties:
   choice_kind: gameplay-default
   key: ledger-borrowing-rate

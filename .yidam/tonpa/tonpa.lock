@@ -1,19 +1,10 @@
 [[package]]
-name = "civic-infrastructure"
-url = "../civic-infrastructure"
-sha256 = "bce6e7276092500379927a2b1a81004f6044800b6ce33b9a765db61cbb772449"
-commit = "9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b"
-genesis = "2026-10-18"
-nodes = 272
-rev = "9db9476cb6acf7ff5a83a65f6c7868d479c6dd8b"
-
-[[package]]
 name = "land-use-activity"
 url = "../land-use-activity"
 sha256 = "b5da7242f530f1518e099e3ac9410eb4f7f237533d0128cb9d5b43a15be0b126"
 commit = "3a58d626e2d09e0172118f5bc2e079462921fc47"
 genesis = "2026-10-18"
-nodes = 1114
+nodes = 1062
 rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"
 
 [[package]]
@@ -22,7 +13,7 @@ url = "../traffic-design"
 sha256 = "d9fd7602ab086dcfe669ba0da2797c62a39b2c9cc4028f487c4d15b68bbad614"
 commit = "7df02bdad0414150cc0df77eea7a03c457bb75dc"
 genesis = "2026-09-30"
-nodes = 811
+nodes = 744
 rev = "7df02bdad0414150cc0df77eea7a03c457bb75dc"
 
 [[package]]
@@ -31,7 +22,7 @@ url = "../travel-demand"
 sha256 = "5e0787aa715d1f8353bed7d62dc9b96ed3caffd5a17732175fa200d2dec0bf5c"
 commit = "b4522b05f3443982e0f03eb75dff9fb0db951abf"
 genesis = "2026-10-18"
-nodes = 233
+nodes = 190
 rev = "b4522b05f3443982e0f03eb75dff9fb0db951abf"
 
 [[package]]
@@ -40,7 +31,7 @@ url = "../urban-environment-health"
 sha256 = "bc0beb61f918a0321befad28818aa372a134aef135ddb111d7723f10edb9f97a"
 commit = "3443843a876ea9eb837c144b90f6c5de53b44aaa"
 genesis = "2026-10-18"
-nodes = 146
+nodes = 106
 rev = "3443843a876ea9eb837c144b90f6c5de53b44aaa"
 
 [[package]]
@@ -49,5 +40,14 @@ url = "../urban-land-markets"
 sha256 = "a33e8aa4bb2e195a06eea425a66d1c04a2545349c89c81fbec186ae295de3d20"
 commit = "5848c0095049b131bebf06236db0e8ca70520662"
 genesis = "2026-10-18"
-nodes = 259
+nodes = 222
 rev = "5848c0095049b131bebf06236db0e8ca70520662"
+
+[[package]]
+name = "civic-infrastructure"
+url = "../civic-infrastructure"
+sha256 = "3f538d939a40983778f8a608b7618f5223536108465e31d9a627ec99b1abbeeb"
+commit = "6024615042aef789d1757fed5fc590c35e980c2c"
+genesis = "2026-10-18"
+nodes = 253
+rev = "6024615042aef789d1757fed5fc590c35e980c2c"

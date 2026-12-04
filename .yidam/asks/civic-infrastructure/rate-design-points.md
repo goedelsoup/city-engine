@@ -1,6 +1,7 @@
 ---
-pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
-status: open
+pin: 6024615042aef789d1757fed5fc590c35e980c2c
+status: answered
+answered_at: 6024615042aef789d1757fed5fc590c35e980c2c
 ---
 # Prompt for civic-infrastructure: the design points of its rate lines
 
@@ -13,7 +14,14 @@ city-engine never writes to a corpus.
 `revenue-rate/fort-worth-water-service-charge-fixed-2025.yml`, and the pack, which exports the
 fiscal 2025 ad-valorem rate, the residential volume blocks and the service charge by meter size
 as rate lines and none of the figures those nodes hold beside them.
-**Status:** drafted in city-engine's budget-comparators Synthesis, from main at `bb72f4ab`. The
+**Status:** answered at civic-infrastructure `6024615` (its decision `4485de7`), re-pinned in
+city-engine's repin-civic-infrastructure Extraction (`f8eff523`). Each revenue line carries its
+node's design points: the split, the PAYGo portion at inference, both caps and the lane-miles on
+the ad-valorem line, the billed volumes on the volume line, the fixed revenue target on the fixed
+line. From `2691ed98` the binding reads them by key and six defaults are retired; the PAYGo
+ceiling a lane-mile stays a default, for no ceiling in money is carried.
+
+**Status before this pin:** drafted in city-engine's budget-comparators Synthesis, from main at `bb72f4ab`. The
 question had an engine half, a field the pack's schema did not carry; the field exists from
 city-engine `ca8bf504`, `design_points` on a revenue line, and from `e6ba169b` the binding refuses
 each default below the day a line carries a point read from its node. Ready to carry over. Not

@@ -1,6 +1,6 @@
 //! What the starter city's water utility bills its dwellings, beside what renewing its mains
 //! costs. Each dwelling has `water-accounts-per-dwelling` accounts on a `water-meter-size` meter,
-//! each using `water-use-per-account` a month, billed at civic-infrastructure's fixed charge and
+//! each using the volume rate's `billed_water_usage` a month, billed at civic-infrastructure's fixed charge and
 //! volumetric blocks (`Game::water_charges`); the mains are renewed as `water-renewal-probe`
 //! renews them, over `years` if given, else 100. The charges are in the rates' year's dollars
 //! and the renewal in the cost's, and the two are printed apart and never netted: the engine

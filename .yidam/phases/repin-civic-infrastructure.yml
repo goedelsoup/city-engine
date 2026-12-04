@@ -1,9 +1,9 @@
 format_version: 1
 phase: repin-civic-infrastructure
-type: Investigation
+type: Extraction
 input:
-  commit: 86177d8a7a300f67a96d8039d1b843ef314c6343
+  commit: 5c65e121be8d6da9a7c8172157f31bafb83aacbf
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
-  config_sha256: 97d482ef0b647994db1684c02bca8178fa39e0156e1583dc5f1902e9de145630
+  config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
   kuten: inquiry
   kuten_revision: 2

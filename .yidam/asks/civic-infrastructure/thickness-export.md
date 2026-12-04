@@ -1,6 +1,7 @@
 ---
-pin: d8b44cf7e4e90b193cee8880ebf5b68376cd9c4e
-status: open
+pin: 6024615042aef789d1757fed5fc590c35e980c2c
+status: answered
+answered_at: 6024615042aef789d1757fed5fc590c35e980c2c
 ---
 # Prompt for civic-infrastructure: the inch and the psi, Table 4-9's thicknesses and the baseline moduli
 
@@ -12,7 +13,13 @@ city-engine never writes to a corpus.
 `parameter/hers-pavement-improvement-df-flexible-<band>-esal.yml` nodes,
 `model/aashto-1993-flexible-structural-number.yml` and its two
 `parameter/aashto-1993-flexible-structural-number-m-r-<soil>-clay.yml` nodes.
-**Status:** drafted in city-engine's inch-unit Extraction, from main at `5befabac`; the psi
+**Status:** answered at civic-infrastructure `6024615`, re-pinned in city-engine's
+repin-civic-infrastructure Extraction (`f8eff523`). The generator maps `in` and `psi`: the HERS-ST
+set carries the six Table 4-9 thicknesses and the AASHTO set both moduli, at verified. From
+`2691ed98` the binding reads the thicknesses from the pack and the six defaults are retired, and
+`pavement-subgrade-resilient-modulus-psi` names `m_r_silty_clay` in place of its 7,500.
+
+**Status before this pin:** drafted in city-engine's inch-unit Extraction, from main at `5befabac`; the psi
 added in its psi-unit Extraction, from main at `c184440f`. The engine's half is done for both:
 the schema holds `in` from city-engine `7f56928c` and `psi` from `00053a55`; the binding reads
 the six thicknesses from the pack from `c06c2a4a` and picks the modulus from it from `3a74251f`.

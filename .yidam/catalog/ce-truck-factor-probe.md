@@ -76,3 +76,10 @@ NHI's class 5: a street designed for fewer ESALs has the lower structural number
 AASHTO equation's serviceability loss grows faster with load at a lower one. SUDAS's composites
 are computed at SN 3.25 and terminal 2.25; the game's streets at the default are designed at
 SN 2.890 to 3.406 to terminal 2.5.
+
+Re-read at 5c9e0149, civic-infrastructure at 6024615. The ninth set's SUDAS class factors are run
+as the heavy vehicle's beside NHI's light vehicle: class 5 0.344 gives 8,594 ESALs, class 6 0.687
+17,012, class 8 1.315 32,426, class 9 1.273 31,395 with a median SN of 3.111, against 26,903 and
+3.032 at the default's 1.09. QRFM-weighed, classes 5 and 9 give 0.602 and classes 6 and 9 0.850.
+The class shares recompose each mix's composite: Type A 0.491 against 0.492, B 0.677 and C 0.919
+exactly.

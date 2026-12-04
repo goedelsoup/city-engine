@@ -505,6 +505,31 @@ fn a_design_point_has_a_key_a_unit_the_schema_knows_its_own_tier_and_a_source_an
     assert!(invalid(&|p| p[3]["year"] = json!("2025")));
 }
 
+#[test]
+fn a_design_point_may_be_a_stock_of_money_in_one_year_s_dollars_carrying_its_year_in_its_unit() {
+    let with_stock = |unit: &str, year: Option<&str>| {
+        let mut v = with_points(with_revenue(traffic_design()));
+        let mut stock = v["revenues"][0]["design_points"][0].clone();
+        stock["key"] = json!("a debt outstanding");
+        stock["value"] = json!(826_890.0);
+        stock["unit"] = json!(unit);
+        if let Some(y) = year {
+            stock["year"] = json!(y);
+        }
+        v["revenues"][0]["design_points"].as_array_mut().unwrap().push(stock);
+        load(&v)
+    };
+    let pack = with_stock("1000 USD2025", None).unwrap();
+    let debt = pack.revenues[0].point("a debt outstanding").unwrap();
+    assert_eq!(debt.unit, pack::PointUnit::Stock(pack::MoneyStock { thousands: true, year: 2025 }));
+    assert!((debt.unit.to_si(debt.value) - 826_890_000.0).abs() < 1e-6);
+    assert!(with_stock("USD2025", None).is_ok());
+    // The year is in the unit, so none stands beside it; a stock is per nothing and dated.
+    assert!(matches!(with_stock("USD2025", Some("FY2025")), Err(LoadError::Invalid(_))));
+    assert!(matches!(with_stock("USD", None), Err(LoadError::Schema(_))));
+    assert!(matches!(with_stock("USD2025/yr", None), Err(LoadError::Schema(_))));
+}
+
 /// A dwelling's market value by jurisdiction, cited to the IDM model's own sources; only the
 /// shape is under test.
 fn with_value(mut v: Value) -> Value {

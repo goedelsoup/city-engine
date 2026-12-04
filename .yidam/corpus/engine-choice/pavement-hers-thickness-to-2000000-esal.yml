@@ -1,5 +1,5 @@
 class: engine-choice
-label: "HERS thickness after improvement, 500,001 to 2,000,000 ESALs: 4.0 in"
+label: "HERS thickness after improvement, 500,001 to 2,000,000 ESALs: 4.0 in (retired)"
 description: |
   A gameplay default, not a corpus claim, read around civic-infrastructure's pack: HERS-ST's
   Table 4-9 flexible thickness after improvement for a section forecast to carry 500,001 to 2,000,000
@@ -32,6 +32,13 @@ description: |
   national section's forecast ESALs stands 1.4 to 2.1 above a street designed by the AASHTO
   equation for its own, so whether the step holds for a city street is the open question the
   engine asks, not a defect in the table. [inference]
+  Retired at 2691ed98. civic-infrastructure's pack, re-pinned at 6024615, maps the inch, and the
+  HERS-ST model's set carries df_flexible_2000000_esal, 4.0 in at verified, so the binding reads the
+  thickness for a section up to 2,000,000 ESALs from the pack. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) and [the binding crate](../../catalog/ce-binding.md),
+  both read at 2691ed98. The gameplay defaults no longer hold the entry. [verified] Source:
+  [gameplay defaults](../../catalog/ce-gameplay-defaults.md) at 2691ed98. The rest gives the
+  entry while it stood.
 properties:
   choice_kind: gameplay-default
   key: pavement-hers-thickness-to-2000000-esal
