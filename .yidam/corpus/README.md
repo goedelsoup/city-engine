@@ -209,7 +209,7 @@ Sorted by: kind, then alphabetically.
 | [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 45 |
 | [least-junction-spacing.yml](engine-choice/least-junction-spacing.yml) | engine-choice | Least junction spacing: a street by points that would make junctions nearer than 40 m is refused | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 39 |
 | [least-meeting-angle.yml](engine-choice/least-meeting-angle.yml) | engine-choice | Least meeting angle: a street by points that would meet another at less than 45° is refused | 4 | 6v / 3i / 0o | 2v / 0i / 0o | 56 |
-| [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 4 | 8v / 4i / 0o | 2v / 0i / 0o | 71 |
+| [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 4 | 9v / 4i / 0o | 2v / 0i / 0o | 74 |
 | [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to six budget years of its carried takings | 3 | 9v / 3i / 0o | 2v / 0i / 0o | 59 |
 | [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 5 | 12v / 5i / 0o | 3v / 0i / 0o | 89 |
 | [ledger-years-per-game-day.yml](engine-choice/ledger-years-per-game-day.yml) | engine-choice | Ledger years per game day: the city's ledger books a budget year over each game day | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
@@ -288,7 +288,7 @@ Sorted by: kind, then alphabetically.
 | [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 49 |
 | [pavement-design-load.yml](engine-choice/pavement-design-load.yml) | engine-choice | Pavement design load: designed for the founding ESALs, worn by today's | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 65 |
 | [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: the pack's initial service life, 15 years | 4 | 10v / 2i / 0o | 3v / 0i / 0o | 58 |
-| [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 74 |
+| [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 11v / 3i / 0o | 3v / 0i / 0o | 77 |
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-esal-per-heavy-vehicle.yml](engine-choice/pavement-esal-per-heavy-vehicle.yml) | engine-choice | Pavement ESALs per heavy vehicle: 1 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-hers-functional-class.yml](engine-choice/pavement-hers-functional-class.yml) | engine-choice | HERS functional class: urban collector | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 37 |
@@ -301,7 +301,7 @@ Sorted by: kind, then alphabetically.
 | [pavement-improvement-period-years.yml](engine-choice/pavement-improvement-period-years.yml) | engine-choice | Pavement improvement period: 1 year | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: the pack's 0 at 50 percent | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 48 |
-| [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 5 | 5v / 0i / 0o | 3v / 0i / 0o | 54 |
+| [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 5 | 6v / 0i / 0o | 3v / 0i / 0o | 57 |
 | [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: SUDAS's 2.5 for a major collector or arterial | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s (retired) | 5 | 8v / 2i / 0o | 2v / 0i / 0o | 62 |
