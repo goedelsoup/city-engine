@@ -20,7 +20,7 @@ Sorted by: kind, then alphabetically.
 -->
 | Instance | Class | Label | Links out | Claims | Edges | Lines |
 |---|---|---|---|---|---|---|
-| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 34v / 0i / 0o | 2v / 0i / 0o | 226 |
+| [binding.yml](component/binding.yml) | component | binding — pack values into sim-core's inputs | 3 | 35v / 0i / 0o | 2v / 0i / 0o | 230 |
 | [conformance.yml](component/conformance.yml) | component | conformance — the conformance harness | 14 | 8v / 0i / 0o | 13v / 0i / 0o | 83 |
 | [game.yml](component/game.yml) | component | game — the headless game loop | 10 | 86v / 7i / 0o | 9v / 0i / 0o | 487 |
 | [pack.yml](component/pack.yml) | component | pack — the engine-pack loader | 4 | 10v / 1i / 0o | 3v / 0i / 0o | 73 |
@@ -54,7 +54,7 @@ Sorted by: kind, then alphabetically.
 | [source-terms.yml](contract-term/source-terms.yml) | contract-term | Source terms | 2 | 3v / 0i / 0o | 1v / 0i / 0o | 23 |
 | [tolerance-kinds.yml](contract-term/tolerance-kinds.yml) | contract-term | Tolerance kinds | 2 | 2v / 0i / 0o | 1v / 0i / 0o | 20 |
 | [units.yml](contract-term/units.yml) | contract-term | Units | 2 | 15v / 6i / 0o | 1v / 0i / 0o | 97 |
-| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 76v / 9i / 0o | 2v / 0i / 0o | 403 |
+| [civic-infrastructure.yml](corpus-binding/civic-infrastructure.yml) | corpus-binding | civic-infrastructure binding | 3 | 79v / 9i / 0o | 2v / 0i / 0o | 418 |
 | [land-use-activity.yml](corpus-binding/land-use-activity.yml) | corpus-binding | land-use-activity binding | 4 | 55v / 7i / 1o | 3v / 0i / 0o | 256 |
 | [traffic-design.yml](corpus-binding/traffic-design.yml) | corpus-binding | traffic-design binding | 3 | 54v / 2i / 0o | 2v / 0i / 0o | 252 |
 | [travel-demand.yml](corpus-binding/travel-demand.yml) | corpus-binding | travel-demand binding | 2 | 42v / 9i / 0o | 1v / 0i / 0o | 199 |
@@ -209,7 +209,7 @@ Sorted by: kind, then alphabetically.
 | [lden-night-penalty.yml](engine-choice/lden-night-penalty.yml) | engine-choice | Lden night penalty: 10 dB, the node's (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 45 |
 | [least-junction-spacing.yml](engine-choice/least-junction-spacing.yml) | engine-choice | Least junction spacing: a street by points that would make junctions nearer than 40 m is refused | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 39 |
 | [least-meeting-angle.yml](engine-choice/least-meeting-angle.yml) | engine-choice | Least meeting angle: a street by points that would meet another at less than 45° is refused | 4 | 6v / 3i / 0o | 2v / 0i / 0o | 56 |
-| [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 4 | 7v / 4i / 0o | 2v / 0i / 0o | 61 |
+| [ledger-borrowing-rate.yml](engine-choice/ledger-borrowing-rate.yml) | engine-choice | Ledger borrowing rate: 4% a budget year on what the city owes in carried 2025 dollars | 4 | 8v / 4i / 0o | 2v / 0i / 0o | 71 |
 | [ledger-debt-limit-years.yml](engine-choice/ledger-debt-limit-years.yml) | engine-choice | Ledger debt limit: a build may leave the city owing up to six budget years of its carried takings | 3 | 9v / 3i / 0o | 2v / 0i / 0o | 59 |
 | [ledger-price-index.yml](engine-choice/ledger-price-index.yml) | engine-choice | Ledger price index: CPI-U carries every account into 2025 dollars, the game's choice and a second-best for costs | 5 | 12v / 5i / 0o | 3v / 0i / 0o | 89 |
 | [ledger-years-per-game-day.yml](engine-choice/ledger-years-per-game-day.yml) | engine-choice | Ledger years per game day: the city's ledger books a budget year over each game day | 3 | 4v / 1i / 0o | 2v / 0i / 0o | 31 |
@@ -288,20 +288,20 @@ Sorted by: kind, then alphabetically.
 | [pavement-design-growth-factor.yml](engine-choice/pavement-design-growth-factor.yml) | engine-choice | Pavement design growth factor: 1 | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 49 |
 | [pavement-design-load.yml](engine-choice/pavement-design-load.yml) | engine-choice | Pavement design load: designed for the founding ESALs, worn by today's | 4 | 7v / 2i / 0o | 3v / 0i / 0o | 65 |
 | [pavement-design-period-years.yml](engine-choice/pavement-design-period-years.yml) | engine-choice | Pavement design period: the pack's initial service life, 15 years | 4 | 10v / 2i / 0o | 3v / 0i / 0o | 58 |
-| [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 9v / 3i / 0o | 3v / 0i / 0o | 65 |
+| [pavement-esal-heavy-factor.yml](engine-choice/pavement-esal-heavy-factor.yml) | engine-choice | Pavement heavy factor: NHI-05-037's class 9 | 4 | 10v / 3i / 0o | 3v / 0i / 0o | 74 |
 | [pavement-esal-per-car.yml](engine-choice/pavement-esal-per-car.yml) | engine-choice | Pavement ESALs per car: 0 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 34 |
 | [pavement-esal-per-heavy-vehicle.yml](engine-choice/pavement-esal-per-heavy-vehicle.yml) | engine-choice | Pavement ESALs per heavy vehicle: 1 (retired) | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-hers-functional-class.yml](engine-choice/pavement-hers-functional-class.yml) | engine-choice | HERS functional class: urban collector | 4 | 5v / 0i / 0o | 3v / 0i / 0o | 37 |
-| [pavement-hers-thickness-over-7000000-esal.yml](engine-choice/pavement-hers-thickness-over-7000000-esal.yml) | engine-choice | HERS thickness after improvement, over 7,000,000 ESALs: 5.5 in | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 54 |
-| [pavement-hers-thickness-to-150000-esal.yml](engine-choice/pavement-hers-thickness-to-150000-esal.yml) | engine-choice | HERS thickness after improvement, 50,001 to 150,000 ESALs: 2.5 in | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 54 |
-| [pavement-hers-thickness-to-2000000-esal.yml](engine-choice/pavement-hers-thickness-to-2000000-esal.yml) | engine-choice | HERS thickness after improvement, 500,001 to 2,000,000 ESALs: 4.0 in | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 54 |
-| [pavement-hers-thickness-to-50000-esal.yml](engine-choice/pavement-hers-thickness-to-50000-esal.yml) | engine-choice | HERS thickness after improvement, up to 50,000 ESALs: 1.5 in | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 54 |
-| [pavement-hers-thickness-to-500000-esal.yml](engine-choice/pavement-hers-thickness-to-500000-esal.yml) | engine-choice | HERS thickness after improvement, 150,001 to 500,000 ESALs: 3.0 in | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 54 |
-| [pavement-hers-thickness-to-7000000-esal.yml](engine-choice/pavement-hers-thickness-to-7000000-esal.yml) | engine-choice | HERS thickness after improvement, 2,000,001 to 7,000,000 ESALs: 5.0 in | 5 | 4v / 1i / 0o | 3v / 0i / 0o | 54 |
+| [pavement-hers-thickness-over-7000000-esal.yml](engine-choice/pavement-hers-thickness-over-7000000-esal.yml) | engine-choice | HERS thickness after improvement, over 7,000,000 ESALs: 5.5 in (retired) | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 61 |
+| [pavement-hers-thickness-to-150000-esal.yml](engine-choice/pavement-hers-thickness-to-150000-esal.yml) | engine-choice | HERS thickness after improvement, 50,001 to 150,000 ESALs: 2.5 in (retired) | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 61 |
+| [pavement-hers-thickness-to-2000000-esal.yml](engine-choice/pavement-hers-thickness-to-2000000-esal.yml) | engine-choice | HERS thickness after improvement, 500,001 to 2,000,000 ESALs: 4.0 in (retired) | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 61 |
+| [pavement-hers-thickness-to-50000-esal.yml](engine-choice/pavement-hers-thickness-to-50000-esal.yml) | engine-choice | HERS thickness after improvement, up to 50,000 ESALs: 1.5 in (retired) | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 61 |
+| [pavement-hers-thickness-to-500000-esal.yml](engine-choice/pavement-hers-thickness-to-500000-esal.yml) | engine-choice | HERS thickness after improvement, 150,001 to 500,000 ESALs: 3.0 in (retired) | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 61 |
+| [pavement-hers-thickness-to-7000000-esal.yml](engine-choice/pavement-hers-thickness-to-7000000-esal.yml) | engine-choice | HERS thickness after improvement, 2,000,001 to 7,000,000 ESALs: 5.0 in (retired) | 5 | 6v / 1i / 0o | 3v / 0i / 0o | 61 |
 | [pavement-improvement-period-years.yml](engine-choice/pavement-improvement-period-years.yml) | engine-choice | Pavement improvement period: 1 year | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 40 |
 | [pavement-reliability-z-r.yml](engine-choice/pavement-reliability-z-r.yml) | engine-choice | Pavement reliability Z_R: the pack's 0 at 50 percent | 4 | 4v / 1i / 0o | 3v / 0i / 0o | 39 |
 | [pavement-structural-number.yml](engine-choice/pavement-structural-number.yml) | engine-choice | Pavement structural number: 4.61 (retired) | 4 | 6v / 1i / 0o | 3v / 0i / 0o | 48 |
-| [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 5 | 4v / 0i / 0o | 3v / 0i / 0o | 46 |
+| [pavement-subgrade-resilient-modulus-psi.yml](engine-choice/pavement-subgrade-resilient-modulus-psi.yml) | engine-choice | Pavement subgrade resilient modulus: 7,500 psi | 5 | 5v / 0i / 0o | 3v / 0i / 0o | 54 |
 | [pavement-terminal-serviceability.yml](engine-choice/pavement-terminal-serviceability.yml) | engine-choice | Pavement terminal serviceability: SUDAS's 2.5 for a major collector or arterial | 4 | 5v / 1i / 0o | 3v / 0i / 0o | 44 |
 | [pedestrian-arrivals.yml](engine-choice/pedestrian-arrivals.yml) | engine-choice | Pedestrian arrivals: 60 walkers an hour at each sidewalk end, walking to another | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 29 |
 | [pedestrian-clearance-speed.yml](engine-choice/pedestrian-clearance-speed.yml) | engine-choice | Pedestrian clearance speed: a crossing's clearance timed at the MUTCD's 1.07 m/s (retired) | 5 | 8v / 2i / 0o | 2v / 0i / 0o | 62 |
@@ -310,8 +310,8 @@ Sorted by: kind, then alphabetically.
 | [pedestrian-walk-interval.yml](engine-choice/pedestrian-walk-interval.yml) | engine-choice | Pedestrian walk interval: a crossing shows WALK for the MUTCD's 7 s floor | 4 | 6v / 2i / 0o | 2v / 0i / 0o | 38 |
 | [pro-forma-defaults.yml](engine-choice/pro-forma-defaults.yml) | engine-choice | Pro forma parameters: the GLA toolkit's profit and fees, three picks in the pack's bands, and its value over cost | 4 | 15v / 6i / 0o | 3v / 0i / 0o | 107 |
 | [property-tax-base.yml](engine-choice/property-tax-base.yml) | engine-choice | Property tax base: the Fort Worth apartment appraised value a flat, from 23b9022e | 8 | 13v / 5i / 0o | 4v / 0i / 0o | 109 |
-| [property-tax-rate-cap.yml](engine-choice/property-tax-rate-cap.yml) | engine-choice | Property tax rate cap: Fort Worth's City Charter cap of $1.90 per $100, debt service included, a comparator | 6 | 5v / 1i / 0o | 3v / 0i / 0o | 54 |
-| [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator | 10 | 8v / 1i / 0o | 4v / 0i / 0o | 78 |
+| [property-tax-rate-cap.yml](engine-choice/property-tax-rate-cap.yml) | engine-choice | Property tax rate cap: Fort Worth's City Charter cap of $1.90 per $100, debt service included, a comparator (retired) | 6 | 7v / 1i / 0o | 3v / 0i / 0o | 61 |
+| [property-tax-rate-split.yml](engine-choice/property-tax-rate-split.yml) | engine-choice | Property tax rate split: Fort Worth's $0.5250 general operating and $0.1475 debt service of its $0.6725, a comparator (retired) | 10 | 10v / 1i / 0o | 4v / 0i / 0o | 85 |
 | [quarterly-index-year.yml](engine-choice/quarterly-index-year.yml) | engine-choice | Quarterly index year: a quarterly price index series' year is the mean of the quarters it prints, the game's step and not the corpus's, read by nothing in play | 7 | 3v / 3i / 0o | 3v / 0i / 0o | 66 |
 | [regional-growth.yml](engine-choice/regional-growth.yml) | engine-choice | Regional growth: Dallas–Fort Worth's payroll jobs, 0.97% a year, compounded over a round | 5 | 9v / 6i / 0o | 3v / 0i / 0o | 67 |
 | [retail-floor-value.yml](engine-choice/retail-floor-value.yml) | engine-choice | Retail floor value: the Fort Worth retail appraised value a square foot of gross floor | 5 | 3v / 1i / 0o | 3v / 0i / 0o | 39 |
@@ -340,7 +340,7 @@ Sorted by: kind, then alphabetically.
 | [street-construction-days.yml](engine-choice/street-construction-days.yml) | engine-choice | Street construction days: a built street opens a game day after its works start | 3 | 3v / 1i / 0o | 2v / 0i / 0o | 28 |
 | [street-cost-urban-area-size.yml](engine-choice/street-cost-urban-area-size.yml) | engine-choice | Street cost urban area size: small urban | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 33 |
 | [street-paygo-per-lane-mile.yml](engine-choice/street-paygo-per-lane-mile.yml) | engine-choice | Street PAYGo ceiling a lane-mile: at most about $10,000 a lane-mile a year, the rate node's own inference, a comparator | 9 | 6v / 1i / 0o | 4v / 0i / 0o | 72 |
-| [street-paygo-rate.yml](engine-choice/street-paygo-rate.yml) | engine-choice | Street PAYGo rate: Fort Worth's 7.25-cent pay-as-you-go portion of its $0.6725, a comparator for the street line | 10 | 5v / 1i / 0o | 4v / 0i / 0o | 72 |
+| [street-paygo-rate.yml](engine-choice/street-paygo-rate.yml) | engine-choice | Street PAYGo rate: Fort Worth's 7.25-cent pay-as-you-go portion of its $0.6725, a comparator for the street line (retired) | 10 | 7v / 1i / 0o | 4v / 0i / 0o | 81 |
 | [transformer-homes-per-unit.yml](engine-choice/transformer-homes-per-unit.yml) | engine-choice | Transformer homes per unit: KUA's 2 to 3 on a 25 kVA unit, a comparator | 4 | 4v / 1i / 0o | 2v / 0i / 0o | 37 |
 | [transformer-initial-peak-load-triangle.yml](engine-choice/transformer-initial-peak-load-triangle.yml) | engine-choice | Transformer initial peak load: DOE's triangle, 50, 75 and 130 percent, the node's | 8 | 5v / 1i / 0o | 3v / 0i / 0o | 56 |
 | [transformer-load-cycle.yml](engine-choice/transformer-load-cycle.yml) | engine-choice | Transformer load cycle: steady, or the block's trip ends by hour | 9 | 5v / 3i / 0o | 4v / 0i / 0o | 74 |
@@ -359,8 +359,8 @@ Sorted by: kind, then alphabetically.
 | [ttc-push-cap.yml](engine-choice/ttc-push-cap.yml) | engine-choice | TTC push cap: a walker's drive from rest, and no push between overlapping discs | 4 | 3v / 1i / 0o | 3v / 0i / 0o | 35 |
 | [vehicle-yielding-to-walkers.yml](engine-choice/vehicle-yielding-to-walkers.yml) | engine-choice | Vehicle yielding to walkers: a micro vehicle holds for anyone on its half of a crossing, or heading for it | 7 | 16v / 23i / 1o | 3v / 0i / 0o | 163 |
 | [water-accounts-per-dwelling.yml](engine-choice/water-accounts-per-dwelling.yml) | engine-choice | Water accounts per dwelling: one | 6 | 4v / 2i / 0o | 3v / 0i / 0o | 48 |
-| [water-fixed-revenue-share.yml](engine-choice/water-fixed-revenue-share.yml) | engine-choice | Water fixed revenue share: 30 percent, the utility's target for its fixed charges, a comparator read by nothing in play | 9 | 5v / 3i / 0o | 3v / 0i / 0o | 72 |
-| [water-indoor-use-per-account.yml](engine-choice/water-indoor-use-per-account.yml) | engine-choice | Water indoor use per account: 6.00 CCF a month, Fort Worth's billed winter volume, a comparator read by nothing in play | 8 | 5v / 2i / 0o | 3v / 0i / 0o | 71 |
+| [water-fixed-revenue-share.yml](engine-choice/water-fixed-revenue-share.yml) | engine-choice | Water fixed revenue share: 30 percent, the utility's target for its fixed charges, a comparator read by nothing in play (retired) | 9 | 7v / 3i / 0o | 3v / 0i / 0o | 79 |
+| [water-indoor-use-per-account.yml](engine-choice/water-indoor-use-per-account.yml) | engine-choice | Water indoor use per account: 6.00 CCF a month, Fort Worth's billed winter volume, a comparator read by nothing in play (retired) | 8 | 7v / 2i / 0o | 3v / 0i / 0o | 78 |
 | [water-main-a-cast-iron-1961-71.yml](engine-choice/water-main-a-cast-iron-1961-71.yml) | engine-choice | Water main a for cast iron of 1961–71: 0.046 a year, Kleiner, McDonald and Rajani 2003's fit, a comparator read by nothing in play | 8 | 4v / 1i / 0o | 3v / 0i / 0o | 56 |
 | [water-main-a-ductile-iron-1972-77.yml](engine-choice/water-main-a-ductile-iron-1972-77.yml) | engine-choice | Water main a for ductile iron of 1972–77: 0.037 a year, Kleiner, McDonald and Rajani 2003's fit, a comparator read by nothing in play | 8 | 4v / 1i / 0o | 3v / 0i / 0o | 54 |
 | [water-main-age-at-founding.yml](engine-choice/water-main-age-at-founding.yml) | engine-choice | Water main age at founding: new | 4 | 6v / 0i / 0o | 2v / 0i / 0o | 39 |
@@ -374,7 +374,7 @@ Sorted by: kind, then alphabetically.
 | [water-main-replacement-cost-key.yml](engine-choice/water-main-replacement-cost-key.yml) | engine-choice | Water main replacement cost band: 6–8 in | 6 | 5v / 1i / 0o | 4v / 0i / 0o | 48 |
 | [water-main-replacement-cost.yml](engine-choice/water-main-replacement-cost.yml) | engine-choice | Water main replacement cost: Fort Worth's 2023 estimate | 7 | 6v / 1i / 0o | 5v / 0i / 0o | 65 |
 | [water-meter-size.yml](engine-choice/water-meter-size.yml) | engine-choice | Water meter size: 5/8 by 3/4 inch | 6 | 4v / 1i / 0o | 3v / 0i / 0o | 42 |
-| [water-use-per-account.yml](engine-choice/water-use-per-account.yml) | engine-choice | Water use per account: 10.09 CCF a month | 6 | 6v / 2i / 0o | 3v / 0i / 0o | 53 |
+| [water-use-per-account.yml](engine-choice/water-use-per-account.yml) | engine-choice | Water use per account: 10.09 CCF a month (retired) | 6 | 8v / 2i / 0o | 3v / 0i / 0o | 60 |
 | [webster-design-flows.yml](engine-choice/webster-design-flows.yml) | engine-choice | Webster design flows: the critical hour's busiest approaches | 4 | 4v / 0i / 0o | 3v / 0i / 0o | 36 |
 | [webster-green-split.yml](engine-choice/webster-green-split.yml) | engine-choice | Webster green split: proportional to flow ratio | 4 | 4v / 2i / 0o | 3v / 0i / 0o | 39 |
 | [who-heat-derivation-precision.yml](engine-choice/who-heat-derivation-precision.yml) | engine-choice | WHO HEAT derivation precision | 2 | 3v / 1i / 0o | 1v / 0i / 0o | 19 |
