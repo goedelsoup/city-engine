@@ -54,6 +54,9 @@ description: |
   stands until the run's close asks it. [verified] Source: [civic-infrastructure's
   pack](../../catalog/pack-civic-infrastructure.md) and [the truck-factor
   probe](../../catalog/ce-truck-factor-probe.md) at 5c9e0149.
+  At the run's end, after the merge at 040ca7fa, the heavy vehicle was kept at NHI's class 9,
+  1.09, by choice; SUDAS's 1.273 stays a comparator beside it. [verified] Source: the person's
+  answer at the run's close.
 properties:
   choice_kind: gameplay-default
   key: pavement-esal-heavy-factor
