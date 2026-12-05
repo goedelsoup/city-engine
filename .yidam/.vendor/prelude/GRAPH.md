@@ -51,6 +51,11 @@ Corpus nodes represent derived knowledge; catalog nodes represent its provenance
 from a corpus node to a catalog node reads as "this concept draws on this source." Catalog
 nodes do not contain derived knowledge — only enough to locate and characterize the source.
 
+**A label tells a node from its siblings.** `label-shared` warns on two instances of one class,
+or two classes, whose labels match once case and prose punctuation are folded. Signs, digits,
+decimal points and a leading `?` are kept. A pair is not reported once either links the other,
+by a `links:` entry or, between classes, an `edges:` target. [why](GRAPH.evidence.md#label-shared)
+
 ### An open question is marked in its label
 
 **A node whose `label` begins with `?` is a question the corpus has not closed:**
@@ -105,6 +110,14 @@ against it:
 | `missing-property` | a declared property the instance omits | only where the class says `required: true` |
 | `claim-property-undeclared` | a value spelling a standing in a property the class did not declare `type: claim` | no |
 | `property-type-unknown` | a declared `type` no check reads, so its values pass unchecked | no |
+| `metric-declaration-invalid` | a `metrics:` entry nobody could compute | yes |
+| `alias-declaration-invalid` | an `aliases:` entry that is unreadable or repeats a name, or an `alias_properties:` entry naming no property of names | only on a class |
+| `alias-collides` | an alias already naming another instance of the class, or another class | only on a class |
+| `metric-sums-a-ratio` | a `sum` metric over a property whose `unit` is a percentage or ratio | no |
+| `edge-cardinality-invalid` | an edge `cardinality:` outside the four, or entries of one relationship and direction disagreeing | yes |
+| `edge-target-not-a-string` | an edge `target:` that is a number, a boolean, a list or a mapping, which names no class | yes |
+| `edge-cardinality-exceeded` | an instance reaching multiple nodes through a `one` or `zero-or-one` edge | yes |
+| `edge-cardinality-unmet` | an instance reaching no node through a `one` or `one-or-more` edge | no |
 
 A standing in an undeclared property is counted by nothing. `claim-property-undeclared` never
 gates, because the repair is sometimes to rename the property rather than declare it.
@@ -151,6 +164,11 @@ said nothing about properties and none are checked; a class with no `edges:` has
 about edges and none are licensed. The same rule decides which classes are source classes for
 `orphan-in`. [why](GRAPH.evidence.md#silence-is-not-a-contract)
 
+**Two classes of one shape cannot be told apart by their instances.** `class-shape-shared`
+warns on each when both declare the same properties, by name and `type`, and the same edges, by
+relationship, target and direction, a self-edge counting as self. A class with no `properties:`
+is not compared. Declaring what differs clears it. [why](GRAPH.evidence.md#class-shape-shared)
+
 ### Which classes are source classes, and which end declares it
 
 A **source class** is one the ontology says nothing points at. Its instances have no inbound
@@ -183,6 +201,11 @@ Two cases the derivation deliberately leaves alone:
 the author. Its instances link only to their class by design. `only-instance-of` warns on any other node whose
 only link is to its class, and names the relationships its class says it authors.
 [why](GRAPH.evidence.md#sink-classes)
+
+A node may leave one of those relationships unwritten on purpose. It lists it under
+`withholds:`, each entry a `relationship:` and a `span:` quoting the sentence of its own prose
+that says why the edge would be false. The check stops naming it. A span the prose does not
+hold withholds nothing. [why](GRAPH.evidence.md#withheld-edges)
 
 **A non-empty `edges:` is not a contract either.** Naming the relationships a class enters
 into says *these exist*; on its own it never said *and no others may*. `edge_policy:` is what
@@ -261,7 +284,8 @@ corpus, and one must not arrive as a side effect of the other.
 `edge-standing-unheld` reads an edge's standing against the ones its **own endpoints** declare.
 A node's standing here is a top-level property its class declared `type: claim` — the node's
 own grade, not the weakest marker in its prose. A node that declares no such property has no standing and
-is compared to nothing. The end an edge is measured against is the **weaker** of the two that
+is compared to nothing. **Neither is a node whose label begins with `?`**: a question's grade says
+whether it is answered, not what an edge into it rests on. The end an edge is measured against is the **weaker** of the two that
 declare one, and the edge's own standing is the **strongest** it spells. It never gates.
 [why](GRAPH.evidence.md#edge-standing-unheld)
 
@@ -344,6 +368,9 @@ runs one way only: a retrievable identifier is not thereby prose.
 **`embed` is the only reader.** Flagging a property changes what is retrievable and changes no
 report — so **re-run `yidam index-build`**. **Absent means false**, so a class that flags
 nothing emits byte-identical embeddings to a corpus written before the field existed.
+
+**A node's other names are embedded after its label**, as `(also <names>)`: its `aliases:` and
+its class's `alias_properties:` values. A node declaring none embeds what it did before.
 
 **`description` is always in the set**, including for a class that declares `prose:` and omits
 it. Silence is not a contract, here as everywhere: naming `findings` says findings is prose, and
@@ -491,6 +518,9 @@ edge is licensed depends on where its target resolves and no schema can see that
 [why](GRAPH.evidence.md#schema-no-stricter)
 
 ### Changing a class
+
+Read `yidam fit` first: it lists, per class, what the instances author and the class does not
+declare, and what the class declares and no instance uses.
 
 `yidam migrate` does both halves of a class change as one event:
 

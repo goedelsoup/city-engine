@@ -24,6 +24,8 @@ After bootstrap, a derived repository has two tiers:
 - `.yidam/corpus/` — the living knowledge graph
 - `.yidam/tonpa.toml` and `.yidam/tonpa/` — the corpora this one depends on, and where they land
 - `.yidam/asks/` — questions this repository put to those corpora *(created on first use)*
+- `.yidam/roles/` — rules written once, in their own terms, for other corpora *(created on first use)*
+- `.yidam/intersections/` — which of this repository's terms a role's terms mean *(created on first use)*
 - `.yidam/decisions/` — structured records of choices made during this repo's life
 - `.yidam/capabilities.toml` — what may run here, what it reads and what it writes
 - `.yidam/runs/` — one receipt per capability: what ran, against what, producing which bytes
@@ -459,6 +461,27 @@ Authored, committed, never a corpus node. The format is in
 
 ---
 
+## `.yidam/roles/` (optional)
+
+A rule corpus's norms, written in a vocabulary of the role's own, one directory per role.
+
+**What belongs here:** `<role>/role.toml` naming the norm class, the property holding each
+norm's query, and the role's classes, properties and relationships; `<role>/fixtures/*.toml`,
+small subjects in the role's terms; and each norm's `.rego` judge, `_test.rego` and `.glu`
+measure. `yidam intersect check` runs every norm against every fixture.
+
+---
+
+## `.yidam/intersections/` (optional)
+
+One binding per file, `<name>.toml`: a subject corpus, one layer naming a role in a dependency,
+and which of the subject's classes, properties and relationships each role term means.
+`yidam intersect run <name>` reports which subject nodes each norm applies to, and every term
+the binding leaves unbound as a gap. `yidam intersect check` fails on a gap. With `--land`, and
+every seat pinned or local at `HEAD`, the run commits its rows under `.yidam/runs/intersect/`.
+
+---
+
 ## `.yidam/decisions/`
 
 Structured records of choices made during this repository's life — from the genesis bootstrap
@@ -670,7 +693,7 @@ naming both paths, and an unrecognized subcommand adds which binary refused it. 
 What a pipeline may do in this repository, and the record that it did it.
 
 The commit vocabulary in [GRAPH.md](../GRAPH.md) names acts a *pipeline* performs rather than
-acts a person performs — `extract`, `refresh`, `compute`, `reconcile`. A repository with no
+acts a person performs, e.g. `extract`, `refresh`, `compute`, `reconcile`. A repository with no
 manifest has none of them, which is the ordinary state: the agent invokes a calculator by hand
 and a person writes the subject line afterwards. **That is the moment provenance is invented
 rather than recorded**, and a manifest is how a repository says which of those acts it can
@@ -779,8 +802,8 @@ calculator told otherwise would report every link out of its own subtree as brok
 calculator reads, so it makes their steps stale, exactly as editing a calculator's own script
 does. [why](directories.evidence.md#resolved-corpus-in-the-input-state)
 
-A step whose `reads` admit no corpus node is handed no `$YIDAM_GRAPH` and the name is removed from
-the environment rather than left empty, so a script may test for it. `disclosure-envelope` above
+A step whose `reads` admit no corpus node is handed no `$YIDAM_GRAPH` at all, rather than an
+empty one, so a script may test for it. `disclosure-envelope` above
 is such a step: it reads the first step's answer, not the first step's inputs.
 
 ### `after` — what must be up to date first
@@ -810,9 +833,9 @@ the age is measured from the commit that last carried the receipt.
 the binary. A capability with no `ageing_days` is decided by its input state alone, which is
 right for anything that is a function of what it reads.
 
-**The verb decides where a run's commit goes, and nothing else does.** An operational verb —
-`compute`, `extract`, `refresh`, `reconcile` — advances the branch you invoked the run from. An
-epistemic verb — `establish`, `revise`, `resolve` — lands on `propose/<head>` instead, and your
+**The verb decides where a run's commit goes, and nothing else does.** An operational verb, e.g.
+`compute` or `extract` (GRAPH.md lists all), advances the branch you invoked the run from. An
+epistemic verb, e.g. `establish` or `revise`, lands on `propose/<head>` instead, and your
 branch does not move. So a run *can* open a question about a number, and the proposal branch is
 where to look for what it produced: merge it to accept it, delete it to reject it. Nothing merges
 itself.
@@ -820,8 +843,8 @@ itself.
 **There is no path, and no config value, by which a run advances the current branch with an
 epistemic commit.** [why](directories.evidence.md#epistemic-runs-have-no-escape-hatch)
 
-**Credentials are named, never carried.** A capability declares which secret it needs by name;
-the value arrives from the environment. A committed file is not a place for a secret — the same
+**Credentials are named, never carried.** A capability declares which secret it needs by name,
+in `pass_env`; the value arrives from the environment. Nothing undeclared does. A committed file is not a place for a secret — the same
 rule `.yidam/vault` states for bytes.
 
 ### `.yidam/runs/`
@@ -844,6 +867,12 @@ real one — and it is what an `ageing_days` interval is measured against.
 A step re-run under an ageing rule whose answer had not moved is the one case that commits
 without changing an output: the receipt names a new input commit, and that commit is the record
 that somebody looked. [why](directories.evidence.md#receipt-records-a-look)
+
+`yidam intersect run <name> --land` keeps a receipt of another shape,
+`.yidam/runs/intersect/<name>/record.json`: each row of the report with the binding, the rule
+files and the pins it rests on. It says what those files returned, not what you assert, and
+nothing in the corpus reads it. A `[[derive.records]]` mapping with `package` makes
+`yidam derive check` fail with `derive-record-stale` once any of them has moved.
 
 **Where the output goes is your decision and it is a real one.** Writing a derived figure onto a
 node asserts, silently and for every instance, that the figure is a measurement. Prefer a
