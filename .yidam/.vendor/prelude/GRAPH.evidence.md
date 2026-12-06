@@ -19,6 +19,24 @@ It is named after the commit it was computed against, for the reason the residen
 commits: a date is a function of when you ran the command, and a commit is a function of the
 repository. See [commits-not-days](#commits-not-days).
 
+## label-shared
+
+Across 19 derived corpora (11,372 instance files, #1911), 95 instances share their exact label
+with another of their class, in 35 groups. All are in one corpus, where one measure is sliced
+several ways under one label, and no pair links its twin. A reader of any index or report sees
+the same line twice and cannot tell which node it opens. Among the 238 classes, 1,508
+same-corpus pairs, none share a label.
+
+Dropping all punctuation found four more pairs, and all four were false: a sign (`+0.02`
+against `−0.02`) and a superscript (`ρ²` against `ρ`). So the fold is a short named set of
+prose punctuation, and everything else is kept. An unknown symbol is kept too, which errs
+toward a missed pair rather than a false one.
+
+The exemption is a link because two nodes the graph already relates were told apart by
+whoever wrote the edge. Instances of different classes are not compared, because an
+organization and its site may share a name. The issue's own case, a father and son in
+allen-county-ohio, carries two labels and links both ways, so no label check reaches it.
+
 ## quote-the-question-label
 
 A bare `?` followed by a space is YAML's explicit-key indicator, so the unquoted form is not a
@@ -164,6 +182,19 @@ line marked finished may already hold real gaps, and finding them is the point.
 Reading either silence as *and therefore none are permitted* would flood every corpus whose
 ontology is not filled in — which is the corpus with the least reason to trust its graph.
 
+## class-shape-shared
+
+Across the same 19 corpora, no two of 238 classes declare the same property set, even with
+edges ignored, and none share a description. The 85 classes in this repository's 63 fixture
+corpora share no label and no shape. The near levels found nothing worth a warning: a
+property-name overlap of 80% or more found one pair of distinct classes, and names one token
+apart found four, each a class and its specialisation. So only the exact shape is checked, and
+slug, description and embedding similarity are not.
+
+The check reports a class copied and never told apart. Declaring the property or edge that
+differs is the repair, so it needs no exemption. A class with no properties has no shape to
+compare; three of the 238 declare none.
+
 ## both-ends-are-read
 
 Reporting a source class's instances as orphans reports the ontology working. In one derived
@@ -192,6 +223,20 @@ A sink may be named from the other end. `examples/property`'s `party` writes `ed
 `instrument` declares `grantor` and `grantee` at it. Requiring the class's own list to be
 non-empty reported a party the ontology says is only pointed at. Reading both ends changed
 nothing in the sixteen corpora.
+
+## withheld-edges
+
+The sink-class figures count nodes by class. They do not say how many of the 51 were stubs and
+how many were left bare on purpose. A derived civic corpus for one county found seven of the
+second kind (#2052). They were officers of a district larger than the county, whose residence
+it had refused to research, and organizations whose seat lies outside the county. Each said in
+its prose why the edge was absent. The only edit that would silence the check was a false or
+refused edge.
+
+The class exemption cannot reach them, because the same class holds nodes that author the
+edge. So the statement is made per node. It must quote the reason, because an entry with no
+argument behind it would mute the check for exactly the stubs and bulk imports it exists to
+find.
 
 ## edge-policy
 
@@ -239,6 +284,17 @@ nodes is not a defect: that is a corpus saying it knows both things and not that
 related, which is what the vocabulary is for. And it never gates — both sides of the comparison
 are opted into separately, so a corpus can adopt edge tags on a graph whose nodes were graded
 years earlier and inherit findings it did not create.
+
+A `?` node is skipped because its grade measures something else. One derived corpus declared
+`question.claim_tag` as `type: claim`: of seventeen questions, eight read `open` and nine
+`verified`, and the nine are exactly the ones carrying a resolution. An edge from a measure into
+an open question says the measure bears on it, which the corpus knows before the answer. Four
+such edges were reported, and both repairs were false: demoting the edge says the corpus does
+not know what its question asks, and promoting the node says the question is answered.
+
+The `?` is the recogniser because the prelude already has it. RFC-0037 declined a question
+class, and three corpora spell one three ways. Skipping only withdraws a finding, so the marker
+still gates nothing.
 
 ## edge-source-unresolved
 
