@@ -16,6 +16,7 @@ properties:
 edge_policy: exhaustive
 edges:
   - relationship: depends-on
+    acyclic: true
     target: component
     direction: out
     description: Another component this one calls or reads types from.

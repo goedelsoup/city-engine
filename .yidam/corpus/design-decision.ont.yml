@@ -19,6 +19,7 @@ edges:
     direction: out
     description: A component whose shape the decision fixes.
   - relationship: supersedes
+    acyclic: true
     target: design-decision
     direction: out
     description: An earlier decision this one replaces.

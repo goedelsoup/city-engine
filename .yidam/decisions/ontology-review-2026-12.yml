@@ -1,0 +1,40 @@
+id: ontology-review-2026-12
+summary: Every class read against its instances — engine choices declare `depends-on`, two relationships are declared acyclic, `related-to` stays undeclared
+reviews: ontology
+context: |
+  The first recorded review of the ontology, 1176 corpus commits after its first class file.
+  `yidam fit` at ae4ce008 read 7 classes, 368 instances and 1249 links between them. Five
+  classes fit what they declare. Nothing declared goes unused. Three undeclared relationships
+  remained, on the two classes `edge-policy` left characteristic:
+    design-decision related-to: 141 links from 36 nodes
+    engine-choice related-to: 235 links from 116 nodes
+    engine-choice depends-on: 11 links from 6 nodes, nine onto engine choices, one onto a
+    design decision and one onto a component
+  When `edge-policy` was decided, related-to stood on 66 links and depends-on on the same 11.
+  Of the 376 related-to links now, 234 are 117 pairs written from both ends.
+  yidam 0.34.0 lets an edge declare that it never loops, and `edge-cycle` then gates on it.
+decision: |
+  engine-choice declares `depends-on` onto engine-choice, design-decision and component.
+  `acyclic: true` on component depends-on component and on design-decision supersedes
+  design-decision.
+  `related-to` stays undeclared on both classes, and both stay characteristic.
+  No class is added, split, merged or retired.
+  `[due] ontology_after = 200` asks for the next review.
+rationale: |
+  All eleven depends-on links say one thing, that a choice is built on what it names, which
+  is a direction a reader can follow and related-to does not give. Declaring it lets a query
+  name it and holds its targets to the three classes.
+  related-to has grown almost sixfold and its reason has not changed: it marks a neighbouring
+  reason, and a declaration per target class would say only that a reason may neighbour
+  anything. Its growth makes it no more specific.
+  Components are crates and modules. Cargo refuses a ring of crates, and a ring of modules,
+  which Rust allows, would be a fault in the engine's layering worth stopping on. A decision
+  cannot replace one that replaced it. No such loop exists today, so the key costs
+  nothing and turns a later one into a gate failure. related-to is left out of it, since it
+  runs both ways by design.
+  Writing related-to from both ends is what `orphan-in` declined for constrains, as two places
+  to drift apart. The pairs are recorded here and left standing: `yidam neighbors` shows a
+  link from either end, so dropping one side loses nothing, but which side to keep is a
+  question about 117 pairs and not about a class.
+  200 is upstream's own example, and is a count of commits because instances strain a class
+  and days do not.

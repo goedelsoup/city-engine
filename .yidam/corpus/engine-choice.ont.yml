@@ -24,3 +24,15 @@ edges:
     target: corpus-binding
     direction: out
     description: The corpus whose open or missing value a gameplay default replaces.
+  - relationship: depends-on
+    target: engine-choice
+    direction: out
+    description: Another choice this one is built on, so a change to that one changes what this one gives.
+  - relationship: depends-on
+    target: design-decision
+    direction: out
+    description: A decision this choice is built on, and would need re-reading if it were superseded.
+  - relationship: depends-on
+    target: component
+    direction: out
+    description: A component whose output this choice takes as given, where it does not set a value that component reads.
