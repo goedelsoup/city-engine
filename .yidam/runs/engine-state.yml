@@ -1,4 +1,4 @@
-format_version: 2
+format_version: 3
 step: engine-state
 kind: calculator
 verb: compute
@@ -12,11 +12,11 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: fe097ee565c024af96ea34a3809bdec7fbbf678de2acb5a10d3ef33e6694f879
+input_state: 6bf4c9088e11635aa918b95d2424fa6ed44675269061e9eb6c6512d049fe4293
 input:
-  commit: 040ca7fa5d01bfc7793094d01754e7e128ef91de
+  commit: 61d1dbc490521f358a5c471bfbe11e43a274d4b5
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
-  config_sha256: 29dfc69dbd3d1952c0a7db9876a0b71caff4160998c437beb5c4532d5110441d
+  config_sha256: 97244ccf580d7bd916d37cfc172d6ab8dd075e43251ebd20e49523611ee00934
   reads:
   - Cargo.toml
   - Cargo.lock
@@ -686,4 +686,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: 08afb68f3c267ff6e8dcbdb463993d2be71b7d0de4714d307d3ae16070978be7
+  sha256: aeff2490dee6a632e08eb9b63cb64c93ef28b85bd1300700a2dba4af2cad51bb
