@@ -12,11 +12,11 @@ run:
 - conformance
 - --bin
 - engine-state
-input_state: 6bf4c9088e11635aa918b95d2424fa6ed44675269061e9eb6c6512d049fe4293
+input_state: 985bc5e64e3dda1694c36752aadb0167003e927cbd8a9de387a53d322a8271ed
 input:
-  commit: 61d1dbc490521f358a5c471bfbe11e43a274d4b5
+  commit: 9c871bcb15686b6ba4b431aebdc2cd2427dfc798
   manifest_sha256: 7b621d86227f225c1aae44af2ab2e158dc7d6239a45a51972903c8de562ab25e
-  config_sha256: 97244ccf580d7bd916d37cfc172d6ab8dd075e43251ebd20e49523611ee00934
+  config_sha256: 6bee47851010409d3bfd92804c21b8fc7b9b64cb8e3a9441e80474148d9ac34c
   reads:
   - Cargo.toml
   - Cargo.lock
@@ -686,4 +686,4 @@ writes:
 - .yidam/computed/**
 outputs:
 - path: .yidam/computed/engine-state.yml
-  sha256: aeff2490dee6a632e08eb9b63cb64c93ef28b85bd1300700a2dba4af2cad51bb
+  sha256: 6d2fc87ce747d7b5772b38f0d4423c43e641e035eea624fb309c0ec4c5f57602
