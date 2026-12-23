@@ -179,6 +179,11 @@ yidam neighbors corpus-binding/traffic-design        # one binding: who reads it
 yidam pack 'scenario-kind <-observed-in- divergence' --budget 4000   # that answer as prose
 ```
 
+To read a node, use the command line rather than the file. `yidam show <class>/<slug>`
+prints its label, description and links, and `--select` narrows it to the fields you name,
+such as `properties.<name>` or `body`. `yidam claims --node <class>/<slug>` lists what it
+asserts and at which standing. Open the YAML to edit it.
+
 **When `query` comes back empty it says why**, derived from what the corpus states rather than
 guessed — *the class is not declared*, *it is declared and holds nothing*, *it holds instances
 and none carries that value (and here are the values it does carry)*, *nothing authors that
