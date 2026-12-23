@@ -402,9 +402,20 @@ description: |
   answers the corpus's draft in [the money-stock answer](../../catalog/oq-ci-money-stock-unit.md),
   and the debt-service, main-break-rates, transformer-loading and outstanding drafts stay open.
   [verified] Source: the drafts, re-read at 6024615.
+  **Re-pinned at 549c0a1.** The pack is copied from civic-infrastructure's computed pack, written
+  at 549c0a1, ten commits past 6024615, and differs from the one it replaces in its corpus_commit
+  alone: 5 models, 16 parameter sets, 2 effects, 49 costs, 3 revenue lines and 3 price indices,
+  as before. [verified] Source: [civic-infrastructure's
+  pack](../../catalog/pack-civic-infrastructure.md) at 549c0a1, read and not written. The commits
+  between touch no instance node, so nothing the engine reads from the corpus moves. Five class
+  files gain edge bounds: a cost, a rate line and a price index each name one jurisdiction, a
+  rate line one instrument and a parameter one model, and a jurisdiction sits within at most one
+  other. [verified] Source: the same, git's diff from 6024615 to 549c0a1. The step now declares
+  its pack under stamps_input_commit, so a later run whose answer holds leaves corpus_commit, and
+  this pin, where they are. [verified] Source: the same, its decision engine-pack-corpus-commit.
 properties:
   corpus: civic-infrastructure
-  pack_commit: 6024615042aef789d1757fed5fc590c35e980c2c
+  pack_commit: 549c0a1b5eb02a2daacb500a7aef493f2f82ebe6
 links:
   - target: ../component/pack.yml
     relationship: read-by

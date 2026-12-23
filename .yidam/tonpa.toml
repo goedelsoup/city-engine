@@ -1,6 +1,6 @@
 [dependencies.civic-infrastructure]
 path = "../civic-infrastructure"
-rev = "6024615042aef789d1757fed5fc590c35e980c2c"
+rev = "549c0a1b5eb02a2daacb500a7aef493f2f82ebe6"
 
 [dependencies.land-use-activity]
 path = "../land-use-activity"

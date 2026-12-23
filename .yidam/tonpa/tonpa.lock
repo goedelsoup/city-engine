@@ -46,8 +46,8 @@ rev = "5848c0095049b131bebf06236db0e8ca70520662"
 [[package]]
 name = "civic-infrastructure"
 url = "../civic-infrastructure"
-sha256 = "3f538d939a40983778f8a608b7618f5223536108465e31d9a627ec99b1abbeeb"
-commit = "6024615042aef789d1757fed5fc590c35e980c2c"
+sha256 = "c6c1905d2ba017a4ca888a201fb11d9a6b059cbdfa78d5cbf0ca647f0e1baff3"
+commit = "549c0a1b5eb02a2daacb500a7aef493f2f82ebe6"
 genesis = "2026-10-18"
 nodes = 253
-rev = "6024615042aef789d1757fed5fc590c35e980c2c"
+rev = "549c0a1b5eb02a2daacb500a7aef493f2f82ebe6"
