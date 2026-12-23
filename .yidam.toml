@@ -13,7 +13,7 @@
 # See .yidam/.vendor/prelude/guidelines/directories.md for the re-vendor procedure.
 
 [yidam]
-origin    = "/Users/cparent/Code/goedelsoup/yidam"
+origin    = "git@github.com:goedelsoup/yidam.git"
 commit    = "e262dad0325dbcd9b395a5c8f553de2f909e3e75"
 template  = "v0.24.0"
 committed = "2026-12-22"
