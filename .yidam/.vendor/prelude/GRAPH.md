@@ -104,6 +104,7 @@ against it:
 | `undeclared-property` | a property the class never declared | yes |
 | `property-type` | a value contradicting the declared `type` | yes |
 | `unlicensed-edge` | a relationship the class does not declare | only under `edge_policy: exhaustive` |
+| `edge-key-undeclared` | an edge key beyond `target`, `relationship`, `note`, `claim_tag` and `source`, which no tool reads | no |
 | `edge-target-class` | an edge resolving to a node of the wrong class | yes |
 | `interval-overlap` | more instances holding one target at once than it seats, or an end before its start | only where the class declares `interval:` |
 | `interval-gap` | a span inside a finished line of holders that fewer hold than it seats | no, and only on a target marking its line finished |
@@ -118,6 +119,7 @@ against it:
 | `edge-target-not-a-string` | an edge `target:` that is a number, a boolean, a list or a mapping, which names no class | yes |
 | `edge-cardinality-exceeded` | an instance reaching multiple nodes through a `one` or `zero-or-one` edge | yes |
 | `edge-cardinality-unmet` | an instance reaching no node through a `one` or `one-or-more` edge | no |
+| `edge-cycle` | nodes reaching one another through an edge declared `acyclic: true` | yes |
 
 A standing in an undeclared property is counted by nothing. `claim-property-undeclared` never
 gates, because the repair is sometimes to rename the property rather than declare it.
@@ -339,7 +341,7 @@ property, because a property belongs to the class that declared it.
 `method` and `identifier` are both strings. A `type: prose` would also change the compiled
 class schema, which three SDKs are held to.
 
-**Flagging one changes what reports measure, so re-run `yidam index-build`.** `node-too-long`
+**Flagging one changes what reports measure, so re-run `yidam index build`.** `node-too-long`
 counts those lines, `missing-description` stops reporting a node whose whole substance is a
 transcription in a property, and `yidam embed` composes it.
 [why](GRAPH.evidence.md#prose-in-a-property)
@@ -366,7 +368,7 @@ a query**, and `prose: true` is the wrong way to reach them.
 runs one way only: a retrievable identifier is not thereby prose.
 
 **`embed` is the only reader.** Flagging a property changes what is retrievable and changes no
-report — so **re-run `yidam index-build`**. **Absent means false**, so a class that flags
+report — so **re-run `yidam index build`**. **Absent means false**, so a class that flags
 nothing emits byte-identical embeddings to a corpus written before the field existed.
 
 **A node's other names are embedded after its label**, as `(also <names>)`: its `aliases:` and
