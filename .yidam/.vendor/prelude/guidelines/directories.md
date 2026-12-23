@@ -512,6 +512,10 @@ rationale: |
 sangha for subsequent choices. Decision files are permanent records — they are not updated when
 a decision is superseded; the new one names the prior one by `id` in `supersedes:`.
 
+A record of reading the ontology is marked `reviews: ontology`, whether or not a class changed.
+A class change put to a person and refused is named under `declines:`, as `class:` with `edge:`,
+`values:` or `edge_policy:`, and `yidam propose` does not draft it again.
+
 ---
 
 ## `.yidam/sangha/` (collective governance only)
