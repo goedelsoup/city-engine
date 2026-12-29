@@ -3961,11 +3961,13 @@ mod tests {
 
     /// The free map lays out as it did when it was founded: its digest was recorded at the
     /// commit that introduced the map, as [`the_grid_maps_lay_out_as_they_did`] records the
-    /// grids'. A failure writes what it laid out to `target/laid-out-free.txt`.
+    /// grids'. Its streets run at angles, so its lengths come from `hypot`, whose last digit is
+    /// the platform's own: the digest is over the text [`rounded`], and is one on macOS and on
+    /// Linux. A failure writes what it laid out, rounded, to `target/laid-out-free.txt`.
     #[test]
     fn the_free_map_lays_out_as_it_did() {
-        let text = laid_out(&free());
-        let (got, want) = (digest(&text), 0x2abdea206f019d53u64);
+        let text = rounded(&laid_out(&free()));
+        let (got, want) = (digest(&text), 0xbd54e64472950380u64);
         if got != want {
             let _ = std::fs::write(pack::repo_root().unwrap().join("target/laid-out-free.txt"), &text);
         }
@@ -4051,6 +4053,23 @@ mod tests {
             "[grid]\ncolumns = 4\nrows = 4\nblock = 120.0\nedge = 200.0\nlanes = 2\nlane_width = 3.6\nsidewalk = 3.0\n\n[map]"
         )
         .contains("not both"));
+    }
+
+    /// `text` with every decimal in it rounded to six places, a micrometre where it is a length.
+    fn rounded(text: &str) -> String {
+        use std::fmt::Write;
+        let numeric = |c: char| c.is_ascii_digit() || matches!(c, '.' | 'e' | '-');
+        let mut s = String::new();
+        for piece in text.split_inclusive(|c| !numeric(c)) {
+            let token = piece.trim_end_matches(|c| !numeric(c));
+            match token.parse::<f64>() {
+                // Adding zero makes a negative zero positive.
+                Ok(x) if token.contains(['.', 'e']) => write!(s, "{:.6}", (x * 1e6).round() / 1e6 + 0.0).unwrap(),
+                _ => s.push_str(token),
+            }
+            s.push_str(&piece[token.len()..]);
+        }
+        s
     }
 
     /// FNV-1a over `text`.
