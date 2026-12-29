@@ -1589,7 +1589,8 @@ impl Ledger {
     /// nothing, or 0; `None` if it does not borrow or an account's year is not carried.
     pub fn owed(&self) -> Option<f64> {
         let (b, _) = self.borrowing.as_ref()?;
-        Some((-self.carried(&b.carry)?).max(0.0))
+        // Of two zeros `max` may give either, by the platform; adding zero makes a negative one positive.
+        Some((-self.carried(&b.carry)?).max(0.0) + 0.0)
     }
 
     /// The interest it has paid since it began to borrow, in the carried year's dollars.
@@ -8399,6 +8400,7 @@ mod tests {
         let l = g.ledger().unwrap();
         let takes = carried(l.lines(), &borrowing.carry).unwrap().1;
         assert_eq!((l.owed(), l.debt_limit()), (Some(0.0), Some(6.0 * takes)));
+        assert!(l.owed().unwrap().is_sign_positive(), "nothing owed reads 0, not -0");
         let ring = g.city().ring();
         g.build(&ring, &StreetBuildingDefaults { construction: 0.0, ..b }).expect("the ring is within the limit");
         let l = g.ledger().unwrap();
