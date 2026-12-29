@@ -653,6 +653,11 @@ jobs:
     needs: detect
     if: needs.detect.outputs.crates == 'true'
     runs-on: ubuntu-latest
+    # `cargo test` links every example as a program of its own, and `game` has over two hundred.
+    # Built for Linux they average 105 MB each with debug data and 16 MB without, about 25 GB
+    # against 4 GB, and the runner's disk filled. Panics still name their file and line.
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.88.0
