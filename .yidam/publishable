@@ -1,0 +1,17 @@
+Who may read this corpus: anyone.
+
+It is published to be read at https://tonpa.rigp.ai/goedelsoup/city-engine, and as a bundle that other corpora can install.
+The bundle is attached to a release here when a `v*` tag is pushed.
+
+Why that is acceptable:
+
+- This repository is already public, so publishing shows nothing that was not already readable.
+- It is about how a city-builder game engine is designed, and which research its numbers rest on. It describes software
+  and published research, not private people.
+- The simulated cities are invented. What the engine produces is evidence about the engine, not about any real place.
+- The six research corpora it draws on are public too, and each says for itself who may read it.
+
+The code is licensed under MIT or Apache-2.0, at the reader's choice. Neither covers the published research that the six
+corpora take their figures from.
+
+Published copies cannot be recalled.
