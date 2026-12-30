@@ -1,23 +1,29 @@
 [dependencies.civic-infrastructure]
 path = "../civic-infrastructure"
+remote = "https://github.com/goedelsoup/civic-infrastructure.git"
 rev = "549c0a1b5eb02a2daacb500a7aef493f2f82ebe6"
 
 [dependencies.land-use-activity]
 path = "../land-use-activity"
+remote = "https://github.com/goedelsoup/land-use-activity.git"
 rev = "3a58d626e2d09e0172118f5bc2e079462921fc47"
 
 [dependencies.traffic-design]
 path = "../traffic-design"
+remote = "https://github.com/goedelsoup/traffic-design.git"
 rev = "7df02bdad0414150cc0df77eea7a03c457bb75dc"
 
 [dependencies.travel-demand]
 path = "../travel-demand"
+remote = "https://github.com/goedelsoup/travel-demand.git"
 rev = "b4522b05f3443982e0f03eb75dff9fb0db951abf"
 
 [dependencies.urban-environment-health]
 path = "../urban-environment-health"
+remote = "https://github.com/goedelsoup/urban-environment-health.git"
 rev = "3443843a876ea9eb837c144b90f6c5de53b44aaa"
 
 [dependencies.urban-land-markets]
 path = "../urban-land-markets"
+remote = "https://github.com/goedelsoup/urban-land-markets.git"
 rev = "5848c0095049b131bebf06236db0e8ca70520662"
